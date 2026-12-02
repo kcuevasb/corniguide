@@ -64,5 +64,8 @@ KEPA look (plan `docs/superpowers/plans/2026-12-02-kepa-look.md`, route: direct 
 - 2026-12-02: player confirmed KEPA opens from Extras and the settings screen works; the style sample covered the values.
 - K11 (user request) 0.7.0: sample moved under the rows (banner shrunk to fit), KEPA mark and version on the title screen beside Team Cherry's, debug layout log removed. Build 0 errors, dotnet 60/60, deployed; in-game check pending. Not reviewed.
 
+- 0.7.0 in game: title mark shown but misaligned. 0.7.1 (user request): name in lower case "kepa", game's version font borrowed at runtime, positions matched to Team Cherry's mark; ModMenu's empty "Mods" button removed through its own RemoveModsButton when no other plugin is installed. Build 0 errors, dotnet 60/60, deployed; in-game check pending. Not reviewed.
+- Pending: new title logo (user wants Cornifer's glasses or head silhouette); sketches offered, no choice yet.
+
 ## Next step
-Player restarts the game and checks the title mark and the sample in all three styles.
+Player restarts the game and checks Options (no "Mods") and the title mark; picks a logo.

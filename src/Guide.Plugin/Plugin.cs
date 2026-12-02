@@ -10,7 +10,7 @@ using UnityEngine;
 
 namespace Guide.Plugin
 {
-    [BepInPlugin("kepa.silksong.guide", "KEPA", "0.7.0")]
+    [BepInPlugin("kepa.silksong.guide", "KEPA", "0.7.1")]
     [BepInDependency("org.silksong-modding.modmenu")]
     // The settings live under Extras, so keep ModMenu from listing them in Options.
     [ModMenuIgnore]
@@ -22,6 +22,7 @@ namespace Guide.Plugin
         private Overlay overlay;
         private Needle needle;
         private TitleMark titleMark;
+        private ModsEntry modsEntry;
         private readonly HashSet<string> markedDone = new HashSet<string>();
         private ConfigEntry<KeyCode> hideKey, previousKey, nextKey, doneKey, styleKey;
         private ConfigEntry<bool> enabledEntry;
@@ -57,7 +58,8 @@ namespace Guide.Plugin
             var art = new Art(Path.Combine(Path.GetDirectoryName(Info.Location), "art"), Logger);
             overlay = new Overlay(art);
             needle = new Needle(art);
-            titleMark = new TitleMark(art, Info.Metadata.Version.ToString());
+            titleMark = new TitleMark(art, Info.Metadata.Version.ToString(), Logger);
+            modsEntry = new ModsEntry(Logger);
             extras = new ExtrasButton(Logger, OpenSettings);
             try
             {
@@ -76,6 +78,7 @@ namespace Guide.Plugin
         private void Update()
         {
             extras.Keep();
+            modsEntry.Keep();
 
             if (Input.GetKeyDown(hideKey.Value)) hidden = !hidden;
             if (Input.GetKeyDown(previousKey.Value)) Move(-1);
