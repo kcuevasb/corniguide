@@ -1,0 +1,17 @@
+# Silksong Guide
+
+In-game guide mod for Hollow Knight: Silksong (BepInEx 5).
+
+## Setup
+1. Install .NET SDK 8.
+2. Install BepInExPack_Silksong into the game folder (or through r2modman).
+3. Back up `%USERPROFILE%\AppData\LocalLow\Team Cherry\Hollow Knight Silksong`.
+4. Copy `Local.props.example` to `Local.props` and set the paths.
+5. `dotnet build src/Guide.Plugin` builds and copies the plugin.
+
+## Tests
+- `dotnet test tests/Guide.Core.Tests`
+- `py -m unittest tests/test_build_graph.py`
+
+## Uninstalling BepInEx (manual install)
+Delete `winhttp.dll`, `doorstop_config.ini`, `.doorstop_version`, `steam_appid.txt` and the `BepInEx` folder from the game folder.

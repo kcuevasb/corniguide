@@ -1,0 +1,9 @@
+<Project>
+  <PropertyGroup>
+    <!-- Copy to Local.props (ignored by git) and adjust. -->
+    <GameDir>C:/Program Files (x86)/Steam/steamapps/common/Hollow Knight Silksong</GameDir>
+    <GameManagedDir>$(GameDir)/Hollow Knight Silksong_Data/Managed</GameManagedDir>
+    <BepInExCoreDir>$(GameDir)/BepInEx/core</BepInExCoreDir>
+    <PluginDeployDir>$(GameDir)/BepInEx/plugins/SilksongGuide</PluginDeployDir>
+  </PropertyGroup>
+</Project>

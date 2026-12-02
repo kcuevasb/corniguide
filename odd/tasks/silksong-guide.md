@@ -24,5 +24,7 @@
 - Story gates (user decision): route to the event first. Python 10/10, dotnet 12/12. Rooms reachable from start: 62 with silkSpear, 171 with dash, cloak, cling grip too.
 - For T6: legend text for `Route.PendingEventId` by event kind; abilities now include `silkSpear`.
 
+- BepInEx 5 (pack 1.0.3, sha256 a343275c...) installed manually into the game folder at the user's request. T1 plugin builds (0 errors) and is deployed; in-game check pending.
+
 ## Next step
-Player installs r2modman + BepInExPack_Silksong (T1 build).
+Player launches the game and confirms the scene name (T1 gate).
