@@ -1,3 +1,4 @@
+using Guide.Core;
 using UnityEngine;
 
 namespace Guide.Plugin
@@ -12,6 +13,9 @@ namespace Guide.Plugin
     /// <summary>Objective panel at the top of the right third, in the player's style.</summary>
     internal sealed class Overlay
     {
+        // How far the flourish art reaches from its middle line, as a share of its width.
+        private const float FlourishReach = 0.0425f;
+
         private static readonly Color White = new Color32(0xf4, 0xf4, 0xf0, 0xff);
         private static readonly Color Soft = new Color32(0xd3, 0xd8, 0xd5, 0xff);
         private static readonly Color Red = new Color32(0xe0, 0x52, 0x5f, 0xff);
@@ -48,10 +52,13 @@ namespace Guide.Plugin
         {
             var width = PanelWidth;
             var gap = Screen.height * 0.006f;
-            var iconSide = icon == null ? 0 : Screen.height * 0.04f;
             var inner = width - gap * 4;
-            var height = gap * 3 + iconSide + Height(header, title, inner) + Height(what, task, inner)
-                + Height(where, place, inner) + gap * 3;
+            var heading = title.ToUpperInvariant();
+            // The flourishes straddle the edges, so the text starts below their inner half.
+            var stack = PanelLayout.Stack(width * FlourishReach + gap, gap,
+                icon == null ? 0 : Screen.height * 0.04f,
+                Height(header, heading, inner), Height(what, task, inner), Height(where, place, inner));
+            var height = (float)stack.Height;
 
             var previous = GUI.color;
             GUI.color = new Color(0.02f, 0.02f, 0.02f, 0.72f);
@@ -60,21 +67,24 @@ namespace Guide.Plugin
             Flourish(centreX, top, width, false);
             Flourish(centreX, top + height, width, true);
 
-            var y = top + gap * 3;
-            y = Icon(centreX, y, iconSide, icon);
-            y = Line(header, title.ToUpperInvariant(), centreX, y, inner, Red);
-            y = Line(what, task, centreX, y + gap, inner, White);
-            Line(where, place, centreX, y + gap, inner, Soft);
+            Icon(centreX, top + (float)stack.Tops[0], Screen.height * 0.04f, icon);
+            Line(header, heading, centreX, top + (float)stack.Tops[1], inner, Red);
+            Line(what, task, centreX, top + (float)stack.Tops[2], inner, White);
+            Line(where, place, centreX, top + (float)stack.Tops[3], inner, Soft);
         }
 
         private void Plain(float centreX, float top, string task, string place, Texture2D icon)
         {
             var width = PanelWidth;
-            var y = Icon(centreX, top, icon == null ? 0 : Screen.height * 0.035f, icon);
-            y = Line(what, task, centreX, y, width, White);
             var ornament = width * 0.7f;
-            Flourish(centreX, y + ornament * 0.06f, ornament, true);
-            Line(where, place, centreX, y + ornament * 0.12f, width, Soft);
+            var stack = PanelLayout.Stack(0, Screen.height * 0.006f,
+                icon == null ? 0 : Screen.height * 0.035f,
+                Height(what, task, width), ornament * FlourishReach * 2, Height(where, place, width));
+
+            Icon(centreX, top + (float)stack.Tops[0], Screen.height * 0.035f, icon);
+            Line(what, task, centreX, top + (float)stack.Tops[1], width, White);
+            Flourish(centreX, top + (float)stack.Tops[2] + ornament * FlourishReach, ornament, true);
+            Line(where, place, centreX, top + (float)stack.Tops[3], width, Soft);
         }
 
         private void Banner(float centreX, float top, string title, string task, string place, Texture2D icon)
@@ -96,10 +106,9 @@ namespace Guide.Plugin
             Flourish(centreX, Mathf.Max(top + 250 * unit, y + 10 * unit), inner * 0.8f, true);
         }
 
-        private static float Icon(float centreX, float y, float side, Texture2D icon)
+        private static void Icon(float centreX, float y, float side, Texture2D icon)
         {
             if (icon != null) GUI.DrawTexture(new Rect(centreX - side / 2, y, side, side), icon);
-            return y + side;
         }
 
         /// <summary>White ornament centred on a height; flipped for the lower edge.</summary>
