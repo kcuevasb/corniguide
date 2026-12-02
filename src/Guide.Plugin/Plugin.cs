@@ -8,7 +8,7 @@ using UnityEngine;
 
 namespace Guide.Plugin
 {
-    [BepInPlugin("kepa.silksong.guide", "Silksong Guide", "0.4.0")]
+    [BepInPlugin("kepa.silksong.guide", "Silksong Guide", "0.4.1")]
     public class Plugin : BaseUnityPlugin
     {
         private readonly Overlay overlay = new Overlay();
@@ -102,8 +102,11 @@ namespace Guide.Plugin
                 + " -> " + (guidance.ExitScene ?? "this room");
             if (report == lastReport) return;
             lastReport = report;
-            Logger.LogInfo(report);
+            Logger.LogInfo(report + " | at " + Point(hero) + " aiming " + (target.HasValue ? Point(target.Value) : "-"));
         }
+
+        private static string Point(Vector2 point) =>
+            "(" + Mathf.RoundToInt(point.x) + ", " + Mathf.RoundToInt(point.y) + ")";
 
         private void OnGUI()
         {

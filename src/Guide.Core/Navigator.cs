@@ -72,7 +72,10 @@ namespace Guide.Core
                 var spot = graph.Node(route.ExitNodeId);
                 guidance.UseDoor = route.NextExitScene != null;
                 guidance.TargetX = spot.X;
-                guidance.TargetY = spot.Y;
+                // Walking across an area keeps the player's height: its centre may be mid-air.
+                guidance.TargetY = !guidance.UseDoor && spot.HasArea
+                    ? Clamp(y, spot.Y.Value - spot.H.Value / 2, spot.Y.Value + spot.H.Value / 2)
+                    : spot.Y;
                 return;
             }
 
@@ -81,16 +84,33 @@ namespace Guide.Core
             var current = graph.Node(guidance.Node);
             if (!current.HasArea || !next.HasArea) return;
 
-            // The middle of the shared stretch, or of the gap, on each axis.
-            var passageX = Middle(current.X.Value, current.W.Value, next.X.Value, next.W.Value);
-            var passageY = Middle(current.Y.Value, current.H.Value, next.Y.Value, next.H.Value);
-            if ((passageX - x) * (passageX - x) + (passageY - y) * (passageY - y) <= Reached * Reached) return;
+            Shared(current.X.Value, current.W.Value, next.X.Value, next.W.Value, out var left, out var right);
+            Shared(current.Y.Value, current.H.Value, next.Y.Value, next.H.Value, out var bottom, out var top);
+            var passageX = (left + right) / 2;
+            var passageY = (bottom + top) / 2;
+
+            // Areas side by side are crossed walking, so stay at the player's height.
+            var sideways = top > bottom && top - bottom > right - left;
+            if (sideways) passageY = Clamp(y, bottom, top);
+
+            if ((passageX - x) * (passageX - x) + (passageY - y) * (passageY - y) <= Reached * Reached)
+            {
+                if (sideways) guidance.TargetY = passageY;
+                return;
+            }
+
             guidance.TargetX = passageX;
             guidance.TargetY = passageY;
         }
 
-        private static double Middle(double centreA, double sizeA, double centreB, double sizeB) =>
-            (Math.Max(centreA - sizeA / 2, centreB - sizeB / 2) + Math.Min(centreA + sizeA / 2, centreB + sizeB / 2)) / 2;
+        /// <summary>Stretch two areas share on one axis; low is above high when there is a gap.</summary>
+        private static void Shared(double centreA, double sizeA, double centreB, double sizeB, out double low, out double high)
+        {
+            low = Math.Max(centreA - sizeA / 2, centreB - sizeB / 2);
+            high = Math.Min(centreA + sizeA / 2, centreB + sizeB / 2);
+        }
+
+        private static double Clamp(double value, double low, double high) => Math.Max(low, Math.Min(high, value));
 
         /// <summary>Node of the new scene that the previous node leads into, if any.</summary>
         public static string Arrival(Graph graph, string previousNode, string scene) =>
