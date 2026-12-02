@@ -11,7 +11,11 @@ namespace Guide.Plugin
     internal sealed class TitleMark
     {
         // Heights and positions are shares of the screen height, measured on Team Cherry's mark.
-        private const float CentreX = 0.32f, LogoY = 0.828f, LogoHeight = 0.058f, NameY = 0.871f, VersionY = 0.897f;
+        private const float CentreX = 0.32f, LogoY = 0.828f, LogoHeight = 0.058f, NameY = 0.871f, VersionY = 0.8956f;
+        // Team Cherry's letters are a tenth taller than Calibri's at the same width.
+        private const float NameStretch = 1.1f;
+        // Text is rasterised this many times larger and shrunk, for smooth edges.
+        private const int Sharpness = 2;
 
         private readonly Art art;
         private readonly string version;
@@ -57,14 +61,20 @@ namespace Guide.Plugin
                 GUI.DrawTexture(new Rect(centreX - width / 2, screen * LogoY - height / 2, width, height), logo);
             }
 
-            Centred(name, "kepa", centreX, screen * NameY);
-            Centred(number, version, centreX, screen * VersionY);
+            Centred(name, "kepa", centreX, screen * NameY, NameStretch);
+            Centred(number, version, centreX, screen * VersionY, 1);
             GUI.color = previous;
         }
 
-        private static void Centred(GUIStyle style, string text, float x, float y) =>
-            GUI.Label(new Rect(x - Screen.height * 0.1f, y - Screen.height * 0.025f,
-                Screen.height * 0.2f, Screen.height * 0.05f), text, style);
+        private static void Centred(GUIStyle style, string text, float x, float y, float stretch)
+        {
+            var matrix = GUI.matrix;
+            var pivot = new Vector2(x, y);
+            GUIUtility.ScaleAroundPivot(new Vector2(1, stretch) / Sharpness, pivot);
+            var size = new Vector2(Screen.height * 0.2f, Screen.height * 0.05f) * Sharpness;
+            GUI.Label(new Rect(pivot - size / 2, size), text, style);
+            GUI.matrix = matrix;
+        }
 
         /// <summary>Borrows the font of the game's own version number; nothing is copied or shipped.</summary>
         private void FindGameFont()
@@ -91,8 +101,8 @@ namespace Guide.Plugin
                     : Font.CreateDynamicFontFromOSFont(new[] { "Palatino Linotype", "Georgia" }, 20), FontStyle.Normal);
             }
 
-            name.fontSize = Mathf.Max(12, Mathf.RoundToInt(Screen.height / 47.7f));
-            number.fontSize = Mathf.Max(10, Mathf.RoundToInt(Screen.height / 54f));
+            name.fontSize = Sharpness * Mathf.Max(12, Mathf.RoundToInt(Screen.height / 47.7f));
+            number.fontSize = Sharpness * Mathf.Max(10, Mathf.RoundToInt(Screen.height / 54f));
         }
 
         private static GUIStyle Text(Font font, FontStyle style)
