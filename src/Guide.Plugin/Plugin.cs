@@ -47,7 +47,8 @@ namespace Guide.Plugin
 
         private Texts Words => Texts.For(language.Value, GameState.LanguageCode);
 
-        private static string Named(string text) => Names.Localise(text, GameState.GameText);
+        private string Named(string text) =>
+            Names.Localise(text, Words, GameState.LanguageCode, GameState.GameText);
 
         private void Awake()
         {

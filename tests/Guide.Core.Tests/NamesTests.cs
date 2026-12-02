@@ -27,6 +27,19 @@ public class NamesTests
     public void ProperNamesTakeTheGamesOwnWords(string text, string expected) =>
         Assert.Equal(expected, Names.Localise(text, Game));
 
+    [Theory]
+    [InlineData("en", "EN", true)]
+    [InlineData("es", "ES_MX", true)]
+    [InlineData("zh", "ZH", true)]
+    [InlineData("en", "JA", false)]
+    [InlineData("es", "EN", false)]
+    [InlineData("en", null, false)]
+    public void TheGamesNamesAreOnlyUsedInItsOwnLanguage(string guide, string game, bool used)
+    {
+        var texts = guide == "es" ? Texts.Spanish : guide == "zh" ? Texts.Chinese : Texts.English;
+        Assert.Equal(used ? "Defeat 蕾丝" : "Defeat Lace", Names.Localise("Defeat Lace", texts, game, Game));
+    }
+
     [Fact]
     public void AMissingTextStaysAsItWas() => Assert.Equal("", Names.Localise("", Game));
 }

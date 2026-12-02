@@ -58,6 +58,15 @@ namespace Guide.Core
         private const string Han = "一-鿿";
 
         /// <summary>
+        /// The game's names, only when it is set to the guide's language: in any other the
+        /// phrase would mix two.
+        /// </summary>
+        public static string Localise(string text, Texts texts, string gameCode, Func<string, string, string> game) =>
+            gameCode != null && gameCode.StartsWith(texts.Code, StringComparison.OrdinalIgnoreCase)
+                ? Localise(text, game)
+                : text;
+
+        /// <summary>
         /// <paramref name="game"/> takes a sheet and a key and gives the game's text, or null.
         /// A name the game cannot give stays in English.
         /// </summary>
