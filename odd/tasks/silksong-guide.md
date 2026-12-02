@@ -13,6 +13,8 @@
 - [x] T4 Pathfinding core (`dotnet test`): 7/7, commit 422fddb
 - [ ] T5 Objectives and Act 1 list
 - [ ] T6 Integration
+- [x] T7 Current area by rectangle containment (fixes the exit flapping seen in Tut_01): d5a6387
+- [x] T8 Arrow follows the path area by area inside the room: f122e9b, plugin 0.4.0 deployed; in-game check pending
 
 ## Progress and evidence
 - 2026-12-02: .NET SDK 8.0.428 present; save backup present; r2modman/BepInEx not found.
@@ -31,5 +33,8 @@
 - T5/T6 built and deployed, 28 dotnet tests. Rulings: Swift Step before Lace (graph needs dash); spike pogo is normal play; Last Judge has no known route (kept, shows 'Sin ruta conocida'); F9 added to mark a pending event done; core Navigator holds the decision logic.
 - In-game check of T6 pending. Whole-branch review pending.
 
+- T7/T8: dotnet 36/36, Python 10/10, every area of the first four rooms has a route to Moss Mother (offline). Review assessment from a5ae8b5: medium, under_budget.
+- Known limit: the route has the fewest steps, not the shortest distance.
+
 ## Next step
-Player follows objectives in game (T6).
+Player checks in game that the arrow follows the natural path (T6, T8).
