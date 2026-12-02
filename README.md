@@ -9,6 +9,11 @@
 
 <p align="center"><i>PC (Steam) · BepInEx 5 · Act 1 · Español · English · 中文</i></p>
 
+<p align="center">
+  <b>59 % of the map's levers, walls and fights</b> are read from your save.<br>
+  <a href="#help-complete-the-mod">Help raise it: send your game report.</a>
+</p>
+
 ---
 
 ## What you see
@@ -107,11 +112,19 @@ Act 1: fifteen objectives, from Moss Mother to the Last Judge. Acts 2 and 3 and 
 - Levers, walls, locks and fights already done are read from your save, but not all of them can be told apart: about six in ten are. Press `F9` when the guide asks for one you already did.
 - Areas are rough rectangles, so the needle can be off in tight spots.
 
-## Report a wrong needle
+## Help complete the mod
 
-1. In `BepInEx/config/BepInEx.cfg`, under `[Logging.Disk]`, add `Debug` to `LogLevels`.
-2. Reproduce the problem and close the game.
-3. Open an issue with `BepInEx/LogOutput.log`. It records where you were and where the needle aimed. Check it for anything personal, such as folder paths, before attaching it.
+Play as usual, then send the report KEPA writes about your session. It shows where the guide got it wrong, and which things it failed to see as done. Needs KEPA 0.10.0 or newer.
+
+1. **Play.** When the guide asks for something you already did, press `F9`: that is the most useful clue of all.
+2. **Close the game.**
+3. **Find the game folder:** in Steam, right-click Hollow Knight: Silksong > **Manage** > **Browse local files**.
+4. **Find the report:** open `BepInEx`, then `plugins`, then `SilksongGuide`. The file is `kepa-report.log`.
+5. **Send it:** open a [game report](https://github.com/kcuevasb/kepa/issues/new?template=game-report.yml), drag the file into the box and submit. You need a free GitHub account.
+
+The report is replaced each time the game starts, so send it before playing again.
+
+**What it holds:** the mod and game language, the rooms and positions you passed through, what the panel asked, what was read as done and the keys `F7`, `F8` and `F9`. No folder paths, user names or other mods. Nothing is sent unless you attach it yourself, and issues are public.
 
 ## Uninstall
 
@@ -133,7 +146,7 @@ dotnet test tests/Guide.Core.Tests
 ```
 
 ```powershell
-py -m unittest tests/test_build_graph.py tests/test_make_art.py tests/test_map_save_events.py tests/test_package.py
+py -m unittest tests/test_build_graph.py tests/test_make_art.py tests/test_map_save_events.py tests/test_package.py tests/test_readme.py
 ```
 
 ```powershell

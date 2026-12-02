@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Threading.Tasks;
 using BepInEx;
 using BepInEx.Configuration;
@@ -12,7 +13,7 @@ using UnityEngine;
 
 namespace Guide.Plugin
 {
-    [BepInPlugin("kepa.silksong.guide", "KEPA", "0.9.0")]
+    [BepInPlugin("kepa.silksong.guide", "KEPA", "0.10.0")]
     [BepInDependency("org.silksong-modding.modmenu")]
     public class Plugin : BaseUnityPlugin, IModMenuCustomMenu
     {
@@ -34,6 +35,8 @@ namespace Guide.Plugin
         private readonly WorldState world = new WorldState();
         private readonly HashSet<string> done = new HashSet<string>();
         private int savedCount = -1;
+        private PlayReport play;
+        private readonly HashSet<string> readDone = new HashSet<string>();
         private ISet<string> have;
         private bool timedRoute;
         private Guidance guidance;
@@ -68,10 +71,32 @@ namespace Guide.Plugin
             overlay = new Overlay(art);
             needle = new Needle(art);
             titleMark = new TitleMark(art, Info.Metadata.Version.ToString(), Logger);
+            play = OpenReport(Path.Combine(Path.GetDirectoryName(Info.Location), "kepa-report.log"));
             // The map is large: read it off the main thread so the game does not stall.
             var folder = Path.GetDirectoryName(Info.Location);
             loading = Task.Run(() => Load(folder));
         }
+
+        /// <summary>
+        /// A fresh file each time the game starts, which the player may send in to help
+        /// complete the map. It holds only what the guide saw and said.
+        /// </summary>
+        private PlayReport OpenReport(string path)
+        {
+            try
+            {
+                var file = new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.Read);
+                return new PlayReport(new StreamWriter(file) { AutoFlush = true }, 20000);
+            }
+            catch (System.Exception failure) when (failure is IOException || failure is System.UnauthorizedAccessException)
+            {
+                Logger.LogWarning("Cannot write the play report: " + failure.Message);
+                return null;
+            }
+        }
+
+        private string Describe(string eventId) =>
+            graph.Events.FirstOrDefault(e => e.Id == eventId)?.Label + " (" + eventId + ")";
 
         /// <summary>The table only adds what is already done: without it the guide still works.</summary>
         private static SaveEvents LoadSaveEvents(string path, out string error)
@@ -114,6 +139,8 @@ namespace Guide.Plugin
                 Logger.LogWarning("Cannot read what is already done from the save: " + loading.Result.TableError);
             Logger.LogInfo("KEPA loaded: " + objectives.Steps.Count + " objectives, in "
                 + loading.Result.Milliseconds + " ms off the main thread");
+            play?.Add("KEPA " + Info.Metadata.Version + " | game language " + GameState.LanguageCode
+                + " | guide " + Words.Code);
             return true;
         }
 
@@ -197,18 +224,22 @@ namespace Guide.Plugin
         {
             if (Input.GetKeyDown(previousKey.Value))
             {
+                play?.Add("player went back from: " + guidance.What);
                 cursor.Back(objectives, GameState.Read);
                 nextRefresh = 0;
             }
 
             if (Input.GetKeyDown(nextKey.Value))
             {
+                play?.Add("player skipped: " + guidance.What);
                 cursor.Forward(objectives, GameState.Read);
                 nextRefresh = 0;
             }
 
             if (Input.GetKeyDown(doneKey.Value) && guidance.PendingEventId != null)
             {
+                // The most useful line of all: something done that the guide did not see.
+                play?.Add("player marked done: " + Describe(guidance.PendingEventId));
                 markedDone.Add(guidance.PendingEventId);
                 nextRefresh = 0;
             }
@@ -220,6 +251,8 @@ namespace Guide.Plugin
             world.Look();
             done.Clear();
             done.UnionWith(saveEvents.Done(world.IsSet));
+            foreach (var id in done)
+                if (readDone.Add(id)) play?.Add("read as done: " + Describe(id));
             if (done.Count != savedCount)
             {
                 savedCount = done.Count;
@@ -236,6 +269,8 @@ namespace Guide.Plugin
             have = null;
             done.Clear();
             savedCount = -1;
+            readDone.Clear();
+            play?.Add("title screen");
         }
 
         private void Refresh(Vector2 hero)
@@ -266,7 +301,9 @@ namespace Guide.Plugin
             if (report == lastReport && Vector2.Distance(hero, reportedAt) < 15) return;
             lastReport = report;
             reportedAt = hero;
-            Logger.LogDebug(report + " | at " + Point(hero) + " aiming " + (target.HasValue ? Point(target.Value) : "-"));
+            var line = report + " | at " + Point(hero) + " aiming " + (target.HasValue ? Point(target.Value) : "-");
+            Logger.LogDebug(line);
+            play?.Add(line);
         }
 
         private static string Point(Vector2 point) =>

@@ -1,0 +1,27 @@
+name: Game report
+description: Send the report of a session to help complete the guide. Español, English or 中文.
+title: "[Report] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you! Attach `kepa-report.log`, found in the game folder under `BepInEx/plugins/SilksongGuide`.
+        It is replaced every time the game starts, so send it before playing again.
+        Issues are public: anyone can read what you attach.
+  - type: textarea
+    id: report
+    attributes:
+      label: Report file
+      description: Drag `kepa-report.log` into this box and wait for the upload to finish.
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Where the needle or the panel was wrong, or what it asked for that you had already done. "All good" helps too.
+  - type: input
+    id: progress
+    attributes:
+      label: How far is your save?
+      placeholder: "Act 1, just got the dash"
