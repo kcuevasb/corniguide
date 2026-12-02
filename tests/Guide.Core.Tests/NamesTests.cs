@@ -1,0 +1,32 @@
+using Guide.Core;
+using Xunit;
+
+public class NamesTests
+{
+    private static string Game(string sheet, string key)
+    {
+        switch (sheet + ":" + key)
+        {
+            case "Journal:NAME_MOSSBONE_MOTHER": return "苔藓之母";
+            case "Journal:NAME_LACE": return "蕾丝";
+            case "Map Zones:PATH_OF_BONE": return "髓骨洞窟";
+            case "Map Zones:COG_CORE": return "Cogwork <br>Core";
+            case "Map Zones:RED_CORAL_GORGE": return "!!Map Zones/RED_CORAL_GORGE!!";
+            default: return null;
+        }
+    }
+
+    [Theory]
+    [InlineData("击败 Moss Mother", "击败苔藓之母")]
+    [InlineData("The Marrow 钟殿", "髓骨洞窟钟殿")]
+    [InlineData("Defeat Lace", "Defeat 蕾丝")]
+    [InlineData("A Place for it", "A Place for it")]
+    [InlineData("First: fight in Cogwork Core", "First: fight in Cogwork Core")]
+    [InlineData("Sands Of Karak", "Sands Of Karak")]
+    [InlineData("Far Fields", "Far Fields")]
+    public void ProperNamesTakeTheGamesOwnWords(string text, string expected) =>
+        Assert.Equal(expected, Names.Localise(text, Game));
+
+    [Fact]
+    public void AMissingTextStaysAsItWas() => Assert.Equal("", Names.Localise("", Game));
+}

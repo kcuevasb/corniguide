@@ -15,6 +15,12 @@ namespace Guide.Plugin
         /// <summary>The language the game is set to, such as EN, ES or ZH.</summary>
         public static string LanguageCode => TeamCherry.Localization.Language.CurrentLanguage().ToString();
 
+        /// <summary>The game's own text, in the language it is set to; null when it has none.</summary>
+        public static string GameText(string sheet, string key) =>
+            TeamCherry.Localization.Language.Has(key, sheet)
+                ? TeamCherry.Localization.Language.Get(key, sheet)
+                : null;
+
         /// <summary>Read-only look at a PlayerData member; null when there is no such member.</summary>
         public static object Read(string field)
         {

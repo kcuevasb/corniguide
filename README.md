@@ -68,7 +68,7 @@ dotnet build src/Guide.Plugin
 
 One download holds Spanish, English and Simplified Chinese. The guide follows the game's language, and shows English for any other. To override it: **Options > Mods > KEPA > Language**.
 
-In Chinese, boss, ability and area names are still written in English.
+Boss, ability and area names are read from the game, so they appear in the game's own language even when you override the guide's.
 
 ## Controls
 

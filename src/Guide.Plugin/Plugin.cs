@@ -47,6 +47,8 @@ namespace Guide.Plugin
 
         private Texts Words => Texts.For(language.Value, GameState.LanguageCode);
 
+        private static string Named(string text) => Names.Localise(text, GameState.GameText);
+
         private void Awake()
         {
             hideKey = Config.Bind("Keys", "Hide", KeyCode.F6, "Show or hide the guide");
@@ -204,6 +206,9 @@ namespace Guide.Plugin
             guidance = Navigator.Compute(graph, objectives, GameState.Read,
                 cursor.Offset(objectives, GameState.Read),
                 scene, hero.x, hero.y, node, markedDone, Words);
+            // Names as the player reads them in the game.
+            guidance.What = Named(guidance.What);
+            guidance.Where = Named(guidance.Where);
             if (watch != null)
             {
                 timedRoute = true;
@@ -238,8 +243,8 @@ namespace Guide.Plugin
                 // The first objective serves as the example.
                 var sample = objectives?.Steps[0];
                 if (sample != null)
-                    overlay.DrawSample(panelStyle.Value, Words.NextObjective, sample.WhatIn(Words),
-                        sample.WhereIn(Words), "boss");
+                    overlay.DrawSample(panelStyle.Value, Words.NextObjective, Named(sample.WhatIn(Words)),
+                        Named(sample.WhereIn(Words)), "boss");
                 return;
             }
 
