@@ -26,4 +26,6 @@ Review of 60fa8ba approved and acknowledged. Its advisory findings fixed afterwa
 stands for two events (3 tests, RED observed for 2), and a missing table no longer stops the guide
 (builds; no runtime test). Coverage now 217/365; of those that open a way, 186/314 (switch 86/129,
 blockade 71/126, gauntlet 19/21, lock 5/8, miniboss 2/8, boss 3/22). These supersede the counts above.
-Next step: play with the owner's save and read the "Already done in this save" log line.
+In game (owner, 2026-12-03): no wrong needle or panel reported; log shows no mod errors, "Already done in
+this save" 4 then 5, and the Silkspear step closing by itself. Which events matched is not logged.
+Next step: publishing is the owner's decision. Earlier note: play with the owner's save and read the "Already done in this save" log line.
