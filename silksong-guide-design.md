@@ -37,6 +37,7 @@ Silksong is easy to get lost in. The mod shows an on-screen arrow toward the nex
 - **Arrow target:** among the room's transition points, pick the one leading to the next room on the path.
 - **Arrow:** small, fixed at the top centre of the screen, level with the game's health display. It never moves; it rotates every frame to the direction from Hornet to the target, in a straight line.
 - **Legend:** small box at the top of the right third, horizontally centred in it and level with the health display. A "Siguiente objetivo" header, then two short lines: what to do, and where. Text is in Spanish.
+- **Story gates (added 2026-12-02):** when a boss, lever or door blocks the way, the arrow leads there first and the legend says what to do, in Spanish by kind (boss, switch, lock). If the player already did it and the mod cannot tell, this can cause a detour.
 - **Hotkeys:** one hides the whole overlay; two others skip or go back a step, to correct a wrong detection.
 
 ### Screen layout (approved sketch)

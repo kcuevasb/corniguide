@@ -10,7 +10,8 @@ commit `dae86f93274557572f5c3961bfdbfff67705616c`, used under the license below.
 - `item:`, `macro:` swift step, directional `mapper:` tokens: base abilities.
 - `capability:`, `mapper:ledge-grab-direction`, `mapper:attack`: assumed available from the start (swim is an assumption).
 - Pogos, stalls, skips, tools and silk skills: treated as never available.
-- `event:`, `count:`, silk blockades: kept, and only held if an objective grants them.
+- `event:`: done in the world; the route leads to the event first. `count:`: only held if an objective grants it.
+- `combat:`: assumed winnable. `item:silk-spear` and silk blockades: the `silkSpear` ability.
 
 ## Upstream license
 

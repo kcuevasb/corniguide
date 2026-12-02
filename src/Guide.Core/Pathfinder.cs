@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Guide.Core
 {
@@ -9,18 +10,83 @@ namespace Guide.Core
 
         /// <summary>Node the exit leaves from, or the target node when there is no exit.</summary>
         public string ExitNodeId;
+
+        /// <summary>Story event to do first; null when the way is already open.</summary>
+        public string PendingEventId;
     }
 
     public static class Pathfinder
     {
-        /// <summary>Breadth-first search over open edges; null when the target is unreachable.</summary>
+        /// <summary>
+        /// Route to the target. When only unfinished story events block it, route to the
+        /// earliest one that has to be done. Null when the target cannot be reached.
+        /// </summary>
         public static Route Find(Graph graph, string fromNode, string toNode, ISet<string> have)
         {
             if (graph.Node(fromNode) == null || graph.Node(toNode) == null) return null;
+            var path = Search(graph, fromNode, toNode, have);
+            if (path != null) return ToRoute(toNode, path, null);
+
+            var order = Obtainable(graph, fromNode, have);
+            var events = graph.Events.Where(e => order.ContainsKey(e.Id))
+                .GroupBy(e => e.Id).ToDictionary(group => group.Key, group => group.First());
+            var target = toNode;
+            var limit = order.Count;
+            StoryEvent pending = null;
+            while (true)
+            {
+                var known = new HashSet<string>(have);
+                known.UnionWith(order.Where(pair => pair.Value < limit).Select(pair => pair.Key));
+                path = Search(graph, fromNode, target, known);
+                if (path == null) return null;
+
+                // What still blocks: the first closed door on the way, then the event itself.
+                var blocked = path.FirstOrDefault(edge => !edge.IsOpen(have))?.Any
+                    ?? (pending != null && !pending.IsOpen(have) ? pending.Any : null);
+                if (blocked == null) return ToRoute(target, path, pending?.Id);
+
+                // Of the usable alternatives, take the one that can be finished soonest.
+                var clause = blocked
+                    .Where(c => c.All(t => have.Contains(t) || (order.TryGetValue(t, out var at) && at < limit)))
+                    .OrderBy(c => c.Where(t => !have.Contains(t)).Select(t => order[t]).DefaultIfEmpty(-1).Max())
+                    .FirstOrDefault();
+                var next = clause?.FirstOrDefault(t => !have.Contains(t));
+                if (next == null) return null;
+
+                // The limit only goes down, so this always ends.
+                limit = order[next];
+                pending = events[next];
+                target = pending.Node;
+            }
+        }
+
+        /// <summary>Events the player could do from here, numbered in a feasible order.</summary>
+        private static Dictionary<string, int> Obtainable(Graph graph, string fromNode, ISet<string> have)
+        {
+            var order = new Dictionary<string, int>();
+            var known = new HashSet<string>(have);
+            bool grew;
+            do
+            {
+                grew = false;
+                var reached = Explore(graph, fromNode, null, known);
+                foreach (var e in graph.Events)
+                {
+                    if (known.Contains(e.Id) || !reached.ContainsKey(e.Node) || !e.IsOpen(known)) continue;
+                    order[e.Id] = order.Count;
+                    known.Add(e.Id);
+                    grew = true;
+                }
+            } while (grew);
+            return order;
+        }
+
+        private static Dictionary<string, Edge> Explore(Graph graph, string fromNode, string toNode, ISet<string> have)
+        {
             var cameBy = new Dictionary<string, Edge> { [fromNode] = null };
             var queue = new Queue<string>();
             queue.Enqueue(fromNode);
-            while (queue.Count > 0 && !cameBy.ContainsKey(toNode))
+            while (queue.Count > 0 && (toNode == null || !cameBy.ContainsKey(toNode)))
             {
                 foreach (var edge in graph.EdgesFrom(queue.Dequeue()))
                 {
@@ -29,17 +95,29 @@ namespace Guide.Core
                     queue.Enqueue(edge.To);
                 }
             }
-            if (!cameBy.ContainsKey(toNode)) return null;
+            return cameBy;
+        }
 
-            // Walking back, the last exit seen is the first one on the way.
-            var route = new Route { ExitNodeId = toNode };
-            for (var edge = cameBy[toNode]; edge != null; edge = cameBy[edge.From])
+        /// <summary>Shortest list of edges to the target; null when there is none.</summary>
+        private static List<Edge> Search(Graph graph, string fromNode, string toNode, ISet<string> have)
+        {
+            var cameBy = Explore(graph, fromNode, toNode, have);
+            if (!cameBy.ContainsKey(toNode)) return null;
+            var path = new List<Edge>();
+            for (var edge = cameBy[toNode]; edge != null; edge = cameBy[edge.From]) path.Add(edge);
+            path.Reverse();
+            return path;
+        }
+
+        private static Route ToRoute(string target, List<Edge> path, string pendingEventId)
+        {
+            var exit = path.FirstOrDefault(edge => edge.ExitScene != null);
+            return new Route
             {
-                if (edge.ExitScene == null) continue;
-                route.NextExitScene = edge.ExitScene;
-                route.ExitNodeId = edge.From;
-            }
-            return route;
+                NextExitScene = exit?.ExitScene,
+                ExitNodeId = exit?.From ?? target,
+                PendingEventId = pendingEventId
+            };
         }
     }
 }

@@ -70,4 +70,58 @@ public class PathfinderTests
         Assert.Equal("b", Graph.NodeAt("B", 0, 0, "b"));
         Assert.Equal("b", Graph.NodeAt("B", 0, 0, null));
     }
+
+    // Hall -> gate needs the door event; its lever sits behind a boss.
+    private const string Story = @"{
+      ""nodes"": [
+        {""id"":""hall"",""scene"":""Hall"",""x"":null,""y"":null},
+        {""id"":""gate"",""scene"":""Gate"",""x"":null,""y"":null},
+        {""id"":""arena"",""scene"":""Arena"",""x"":null,""y"":null},
+        {""id"":""lever"",""scene"":""Lever"",""x"":null,""y"":null}
+      ],
+      ""edges"": [
+        {""from"":""hall"",""to"":""gate"",""exitScene"":""Gate"",""any"":[[""event:door""]]},
+        {""from"":""hall"",""to"":""arena"",""exitScene"":""Arena"",""any"":[[]]},
+        {""from"":""arena"",""to"":""lever"",""exitScene"":""Lever"",""any"":[[""event:boss""]]},
+        {""from"":""arena"",""to"":""hall"",""exitScene"":""Hall"",""any"":[[]]},
+        {""from"":""lever"",""to"":""arena"",""exitScene"":""Arena"",""any"":[[]]}
+      ],
+      ""events"": [
+        {""id"":""event:door"",""node"":""lever"",""kind"":""switch"",""label"":""lever"",""any"":[[]]},
+        {""id"":""event:boss"",""node"":""arena"",""kind"":""boss"",""label"":""boss"",""any"":[[]]}
+      ]}";
+
+    private static Route InStory(string from, params string[] have) =>
+        Pathfinder.Find(Guide.Core.Graph.Load(Story), from, "gate", new HashSet<string>(have));
+
+    [Fact]
+    public void LeadsToTheEarliestStoryStepFirst()
+    {
+        var route = InStory("hall");
+        Assert.Equal("event:boss", route.PendingEventId);
+        Assert.Equal("Arena", route.NextExitScene);
+    }
+
+    [Fact]
+    public void LeadsToTheNextStoryStepOnceTheFirstIsDone()
+    {
+        var route = InStory("arena", "event:boss");
+        Assert.Equal("event:door", route.PendingEventId);
+        Assert.Equal("Lever", route.NextExitScene);
+    }
+
+    [Fact]
+    public void GoesStraightWhenTheDoorIsKnownOpen()
+    {
+        var route = InStory("hall", "event:door");
+        Assert.Null(route.PendingEventId);
+        Assert.Equal("Gate", route.NextExitScene);
+    }
+
+    [Fact]
+    public void GivesUpWhenTheStoryStepCannotBeReached()
+    {
+        var graph = Guide.Core.Graph.Load(Story.Replace(@"""node"":""lever""", @"""node"":""gate"""));
+        Assert.Null(Pathfinder.Find(graph, "hall", "gate", new HashSet<string>()));
+    }
 }

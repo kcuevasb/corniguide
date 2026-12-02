@@ -76,7 +76,17 @@ def convert(room_graph, map_logic, tokens):
             if target in nodes:
                 add(row, row.get("source_node_id"), target, nodes[target]["scene"])
 
-    return {"nodes": list(nodes.values()), "edges": edges}
+    events = []
+    for room in room_graph["rooms"]:
+        for row in room.get("events", []):
+            if row.get("logic_status") != "active" or row["requirement"]["mode"] == "unresolved":
+                continue
+            any_of = alternatives(row["requirement"]["dnf"], tokens)
+            if row.get("node_id") in nodes and any_of:
+                events.append({"id": row["id"], "node": row["node_id"], "kind": row["kind"],
+                               "label": row["label"], "any": any_of})
+
+    return {"nodes": list(nodes.values()), "edges": edges, "events": events}
 
 
 def unmapped(room_graph, tokens):
@@ -101,7 +111,7 @@ def main(room_graph_path, map_logic_path):
     output = ROOT / "data" / "graph.json"
     output.write_text(json.dumps(graph, separators=(",", ":")), encoding="utf-8")
     skipped = unmapped(room_graph, tokens)
-    print(f"nodes={len(graph['nodes'])} edges={len(graph['edges'])}")
+    print(f"nodes={len(graph['nodes'])} edges={len(graph['edges'])} events={len(graph['events'])}")
     print(f"unmapped tokens={len(skipped)}; most frequent: {skipped[:8]}")
 
 

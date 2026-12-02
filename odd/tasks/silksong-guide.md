@@ -21,5 +21,8 @@
 - Finding: story events gate routes. Rooms reachable from the start: 4 without events, 77 with all events granted (204 with dash, cloak, cling grip too). Open decision: route through the event location first (needs room events in the graph).
 - Review after T4: granted, but refused (lens_context_budget_exceeded, generated graph.json too large). T3 and T4 are unreviewed.
 
+- Story gates (user decision): route to the event first. Python 10/10, dotnet 12/12. Rooms reachable from start: 62 with silkSpear, 171 with dash, cloak, cling grip too.
+- For T6: legend text for `Route.PendingEventId` by event kind; abilities now include `silkSpear`.
+
 ## Next step
-Player installs r2modman + BepInExPack_Silksong (T1 build). Decide how to treat story events.
+Player installs r2modman + BepInExPack_Silksong (T1 build).

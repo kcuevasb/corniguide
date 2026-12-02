@@ -83,6 +83,25 @@ class ConvertTests(unittest.TestCase):
         self.assertEqual((node["x"], node["y"]), (None, None))
 
 
+class EventTests(unittest.TestCase):
+    def events(self, *dnf):
+        data = room_graph([[]])
+        data["rooms"][0]["events"] = [{
+            "id": "event:lever", "node_id": "a/one#floor", "kind": "switch",
+            "label": "pull the lever", "logic_status": "active",
+            "requirement": requirement(*dnf),
+        }]
+        return convert(data, MAP_LOGIC, TOKENS)["events"]
+
+    def test_event_carries_its_node_kind_and_requirement(self):
+        self.assertEqual(self.events(["item:cling-grip"]), [{
+            "id": "event:lever", "node": "a/one#floor", "kind": "switch",
+            "label": "pull the lever", "any": [["clingGrip"]]}])
+
+    def test_event_that_cannot_be_done_is_omitted(self):
+        self.assertEqual(self.events(["mystery:token"]), [])
+
+
 class GeneratedGraphTests(unittest.TestCase):
     def test_transition_edge_carries_exit_scene(self):
         graph = json.loads((ROOT / "data" / "graph.json").read_text(encoding="utf-8"))

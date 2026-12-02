@@ -22,6 +22,18 @@ namespace Guide.Core
         public bool IsOpen(ISet<string> have) => Any.Any(clause => clause.All(have.Contains));
     }
 
+    /// <summary>Something done once in the world (boss, lever) that opens edges.</summary>
+    public sealed class StoryEvent
+    {
+        public string Id;
+        public string Node;
+        public string Kind;
+        public string Label;
+        public List<List<string>> Any;
+
+        public bool IsOpen(ISet<string> have) => Any.Any(clause => clause.All(have.Contains));
+    }
+
     public sealed class Graph
     {
 #pragma warning disable CS0649 // filled by the JSON deserializer
@@ -29,6 +41,7 @@ namespace Guide.Core
         {
             public List<Node> Nodes;
             public List<Edge> Edges;
+            public List<StoryEvent> Events;
         }
 #pragma warning restore CS0649
 
@@ -36,8 +49,11 @@ namespace Guide.Core
         private readonly ILookup<string, Node> byScene;
         private readonly ILookup<string, Edge> bySource;
 
+        public IReadOnlyList<StoryEvent> Events { get; }
+
         private Graph(Data data)
         {
+            Events = data.Events ?? new List<StoryEvent>();
             nodes = data.Nodes.ToDictionary(node => node.Id);
             byScene = data.Nodes.ToLookup(node => node.Scene);
             bySource = data.Edges.ToLookup(edge => edge.From);
@@ -46,6 +62,8 @@ namespace Guide.Core
         public static Graph Load(string json) => new Graph(JsonConvert.DeserializeObject<Data>(json));
 
         public Node Node(string id) => id != null && nodes.TryGetValue(id, out var node) ? node : null;
+
+        public IEnumerable<Node> NodesIn(string scene) => byScene[scene];
 
         public IEnumerable<Edge> EdgesFrom(string nodeId) => bySource[nodeId];
 
