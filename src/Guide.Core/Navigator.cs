@@ -64,6 +64,13 @@ namespace Guide.Core
             return guidance;
         }
 
+        /// <summary>
+        /// False inside a memory the map does not know: a story sequence with nowhere to
+        /// guide to, where "no known route" would only mislead.
+        /// </summary>
+        public static bool Guides(Graph graph, string scene) =>
+            !scene.StartsWith("Memory_", StringComparison.Ordinal) || graph.NodesIn(scene).Any();
+
         /// <summary>Within this distance of a passage, point past it.</summary>
         private const double Reached = 3;
 

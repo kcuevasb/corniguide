@@ -18,3 +18,8 @@ Evidence: report writer tests RED (type missing) then GREEN, core 112/112; cover
 Python 35/35; plugin builds without warnings. The report file and the Issue form are not tried yet
 (no game session, form not on GitHub until pushed).
 Next step: play once and read the report; then the owner decides on publishing 0.10.0.
+
+- [x] R5 No panel inside memories the map does not know (found in the first report: "Sin ruta conocida"
+  in Memory_Silk_Heart_BellBeast). Test RED then GREEN, core 116/116; not yet seen in game.
+
+First report in game (owner, 2026-12-03): 49 lines, no paths or user names, 5 events read as done.

@@ -175,6 +175,7 @@ namespace Guide.Plugin
                 // Back at the title another save may be loaded.
                 if (current.StartsWith("Menu")) Forget();
             }
+            if (!Navigator.Guides(graph, current)) return;
             if (!GameState.TryGetHeroPosition(out var hero)) return;
 
             // What Hornet can do changes rarely; the half-second refresh is soon enough.
