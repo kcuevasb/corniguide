@@ -93,8 +93,14 @@ namespace Guide.Core
 
         /// <summary>
         /// Area of a scene the position is in: the smallest one containing it, else the last
-        /// known one, else the closest. Null when it cannot be told.
+        /// known one while it is near, else the closest. Null when it cannot be told.
         /// </summary>
+        /// <summary>
+        /// Between areas the last one still counts this close to it, about a long jump; beyond
+        /// that the player has gone somewhere else.
+        /// </summary>
+        private const double Remembered = 20;
+
         /// <summary>
         /// Area boxes are rough and may meet inside a wall: this close to the previous area,
         /// do not move into one whose only way in is still closed.
@@ -117,7 +123,8 @@ namespace Guide.Core
             var placed = candidates.Where(node => node.X.HasValue && node.Y.HasValue).ToList();
             var inside = SmallestAt(placed, x, y + FloorSlack) ?? SmallestAt(placed, x, y);
             if (inside != null) return inside.Id;
-            if (candidates.Any(node => node.Id == lastNode)) return lastNode;
+            if (candidates.Any(node => node.Id == lastNode
+                && (!node.X.HasValue || !node.Y.HasValue || node.DistanceTo(x, y) <= Remembered))) return lastNode;
             var closest = placed.OrderBy(node => node.DistanceTo(x, y)).FirstOrDefault();
             if (closest != null) return closest.Id;
             return candidates.Count == 1 ? candidates[0].Id : null;

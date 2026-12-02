@@ -21,5 +21,8 @@ public class AreaTests
     public void BetweenAreasTheLastOneIsKept() => Assert.Equal("wide", At(50, 28, "wide"));
 
     [Fact]
+    public void FarFromTheLastAreaTheClosestOneTakesOver() => Assert.Equal("top", At(50, 60, "wide"));
+
+    [Fact]
     public void BetweenAreasWithNoHistoryTheClosestEdgeWins() => Assert.Equal("top", At(50, 28));
 }

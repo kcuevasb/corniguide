@@ -10,7 +10,7 @@ using UnityEngine;
 
 namespace Guide.Plugin
 {
-    [BepInPlugin("kepa.silksong.guide", "KEPA", "0.7.8")]
+    [BepInPlugin("kepa.silksong.guide", "KEPA", "0.7.9")]
     [BepInDependency("org.silksong-modding.modmenu")]
     public class Plugin : BaseUnityPlugin, IModMenuCustomMenu
     {
@@ -29,6 +29,7 @@ namespace Guide.Plugin
         private Guidance guidance;
         private Vector2? target;
         private string scene, node, loadError, lastReport;
+        private Vector2 reportedAt;
         private bool hidden, hudVisible = true;
         private int offset;
         private float nextRefresh;
@@ -150,8 +151,10 @@ namespace Guide.Plugin
 
             var report = scene + " [" + guidance.Node + "] " + guidance.What + " / " + guidance.Where
                 + " -> " + (guidance.ExitScene ?? "this room");
-            if (report == lastReport) return;
+            // Also while only moving, so a wrong needle can be traced to a spot.
+            if (report == lastReport && Vector2.Distance(hero, reportedAt) < 15) return;
             lastReport = report;
+            reportedAt = hero;
             Logger.LogInfo(report + " | at " + Point(hero) + " aiming " + (target.HasValue ? Point(target.Value) : "-"));
         }
 

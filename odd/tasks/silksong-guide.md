@@ -77,6 +77,7 @@ KEPA look (plan `docs/superpowers/plans/2026-12-02-kepa-look.md`, route: direct 
 - K15 0.7.7: a closed way cannot move the player into the next area within 3 units of the previous one (unit test and a real-data test at the logged spot); pending steps show "(F9: hecho)". dotnet tests pass, build 0 errors, deployed; in-game check pending. Not reviewed.
 - In game: needle pointing down above the lava (Bone_02) instead of up. The running game was still 0.7.5 (log), so its false marks were live; separately, the waypoint was the middle of the gap between two areas that do not touch, which lies below once you have climbed past it.
 - K16 0.7.8: past the middle of a gap the needle heads on to the next area, never back (real-data test at that spot, RED then GREEN). dotnet 67/67, build 0 errors, deployed; in-game check pending. Not reviewed.
+- K17 0.7.9 (user: the needle must follow where Hornet is, also when going back): between area boxes the last area is now remembered only within 20 units, then the closest one takes over; the log records the position every 15 units moved. RED then GREEN, dotnet 68/68, build 0 errors, deployed; in-game check pending. Not reviewed.
 
 ## Next step
-Player restarts the game (0.7.8, clears the false marks) and climbs again: the needle should lead up and left to the shaft. Check the title mark too.
+Player restarts the game (0.7.9), moves forward and back through the lava rooms, and reports any spot where the needle is wrong; the log now holds the position.
