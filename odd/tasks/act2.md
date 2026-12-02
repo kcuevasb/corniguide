@@ -52,3 +52,9 @@ Open: step 8's meaning and step 9 need a real save to confirm. CompletedEndings 
 - [ ] A6 README, version, build; publishing is the owner's decision
 
 Next step: close the A2 gaps before A5, or the needle goes silent in the middle of Act 2.
+
+## Verification and review
+
+- 83b9b11: 121/121 core tests, 37/37 Python tests, plugin compiles (not deployed, not run in game).
+- Native review: assessed medium and due (range 60fa8ba..83b9b11); owner granted it; it was refused with
+  lens_context_budget_exceeded (lineage review-35cc8280eb7a4e41), so this range is not reviewed.
