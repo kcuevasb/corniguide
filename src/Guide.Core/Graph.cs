@@ -92,10 +92,6 @@ namespace Guide.Core
                 .FirstOrDefault();
 
         /// <summary>
-        /// Area of a scene the position is in: the smallest one containing it, else the last
-        /// known one while it is near, else the closest. Null when it cannot be told.
-        /// </summary>
-        /// <summary>
         /// Between areas the last one still counts this close to it, about a long jump; beyond
         /// that the player has gone somewhere else.
         /// </summary>
@@ -107,6 +103,10 @@ namespace Guide.Core
         /// </summary>
         private const double WallSlack = 3;
 
+        /// <summary>
+        /// Area of a scene the position is in: the smallest one containing it, else the last
+        /// known one while it is near, else the closest. Null when it cannot be told.
+        /// </summary>
         public string NodeAt(string scene, double x, double y, string lastNode, ISet<string> have = null)
         {
             var found = NodeUnder(scene, x, y, lastNode);

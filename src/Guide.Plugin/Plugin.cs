@@ -12,7 +12,7 @@ using UnityEngine;
 
 namespace Guide.Plugin
 {
-    [BepInPlugin("kepa.silksong.guide", "KEPA", "0.7.10")]
+    [BepInPlugin("kepa.silksong.guide", "KEPA", "0.7.11")]
     [BepInDependency("org.silksong-modding.modmenu")]
     public class Plugin : BaseUnityPlugin, IModMenuCustomMenu
     {
@@ -34,9 +34,9 @@ namespace Guide.Plugin
         private Guidance guidance;
         private Vector2? target;
         private string scene, node, loadError, lastReport;
-        private Vector2 reportedAt;
+        private Vector2 reportedAt, locatedAt;
         private bool hidden, hudVisible = true;
-        private int offset;
+        private readonly StepCursor cursor = new StepCursor();
         private float nextRefresh;
 
         // ModMenu lists these under Options > Mods.
@@ -96,22 +96,18 @@ namespace Guide.Plugin
             titleMark.Keep();
 
             if (Input.GetKeyDown(hideKey.Value)) hidden = !hidden;
-            if (Input.GetKeyDown(previousKey.Value)) Move(-1);
-            if (Input.GetKeyDown(nextKey.Value)) Move(1);
-            if (Input.GetKeyDown(doneKey.Value) && guidance?.PendingEventId != null)
-            {
-                markedDone.Add(guidance.PendingEventId);
-                nextRefresh = 0;
-            }
-
-            if (Input.GetKeyDown(styleKey.Value))
-                panelStyle.Value = (PanelStyle)(((int)panelStyle.Value + 1) % 3);
-
             if (GameState.HudVisible != hudVisible)
             {
                 hudVisible = !hudVisible;
-                Logger.LogInfo("Health display " + (hudVisible ? "shown" : "hidden"));
+                Logger.LogDebug("Health display " + (hudVisible ? "shown" : "hidden"));
             }
+
+            // Step keys only act on a panel the player can see.
+            if (guidance != null && !hidden && enabledEntry.Value && hudVisible
+                && GameState.TryGetHeroPosition(out _)) StepKeys();
+
+            if (Input.GetKeyDown(styleKey.Value))
+                panelStyle.Value = (PanelStyle)(((int)panelStyle.Value + 1) % 3);
 
             if (!Loaded()) return;
             var current = GameState.SceneName;
@@ -122,20 +118,29 @@ namespace Guide.Plugin
                 guidance = null;
                 lastHero = null;
                 nextRefresh = 0;
+                // Back at the title another save may be loaded.
+                if (current.StartsWith("Menu")) Forget();
             }
             if (!GameState.TryGetHeroPosition(out var hero)) return;
 
             // What Hornet can do changes rarely; the half-second refresh is soon enough.
-            if (have == null || Time.unscaledTime >= nextRefresh)
+            var due = have == null || Time.unscaledTime >= nextRefresh;
+            if (due)
             {
                 have = objectives.Abilities(GameState.Read);
                 have.UnionWith(markedDone);
             }
-            var area = graph.NodeAt(current, hero.x, hero.y, node, have);
-            if (area != node)
+
+            // Standing still cannot change the area between refreshes.
+            if (due || hero != locatedAt)
             {
-                node = area;
-                nextRefresh = 0;
+                locatedAt = hero;
+                var area = graph.NodeAt(current, hero.x, hero.y, node, have);
+                if (area != node)
+                {
+                    node = area;
+                    nextRefresh = 0;
+                }
             }
 
             // Exits move into place a moment after the scene does, so keep looking.
@@ -160,16 +165,40 @@ namespace Guide.Plugin
             needle.Animate(direction, heroVelocity, dt);
         }
 
-        private void Move(int delta)
+        private void StepKeys()
         {
-            offset += delta;
-            nextRefresh = 0;
+            if (Input.GetKeyDown(previousKey.Value))
+            {
+                cursor.Back(objectives, GameState.Read);
+                nextRefresh = 0;
+            }
+
+            if (Input.GetKeyDown(nextKey.Value))
+            {
+                cursor.Forward(objectives, GameState.Read);
+                nextRefresh = 0;
+            }
+
+            if (Input.GetKeyDown(doneKey.Value) && guidance.PendingEventId != null)
+            {
+                markedDone.Add(guidance.PendingEventId);
+                nextRefresh = 0;
+            }
+        }
+
+        /// <summary>Drops what the player told the guide about the save in play.</summary>
+        private void Forget()
+        {
+            cursor.Reset();
+            markedDone.Clear();
+            have = null;
         }
 
         private void Refresh(Vector2 hero)
         {
             var watch = timedRoute ? null : Stopwatch.StartNew();
-            guidance = Navigator.Compute(graph, objectives, GameState.Read, offset,
+            guidance = Navigator.Compute(graph, objectives, GameState.Read,
+                cursor.Offset(objectives, GameState.Read),
                 scene, hero.x, hero.y, node, markedDone);
             if (watch != null)
             {
@@ -190,7 +219,7 @@ namespace Guide.Plugin
             if (report == lastReport && Vector2.Distance(hero, reportedAt) < 15) return;
             lastReport = report;
             reportedAt = hero;
-            Logger.LogInfo(report + " | at " + Point(hero) + " aiming " + (target.HasValue ? Point(target.Value) : "-"));
+            Logger.LogDebug(report + " | at " + Point(hero) + " aiming " + (target.HasValue ? Point(target.Value) : "-"));
         }
 
         private static string Point(Vector2 point) =>

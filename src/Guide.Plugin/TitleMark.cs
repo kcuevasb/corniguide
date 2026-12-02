@@ -54,6 +54,21 @@ namespace Guide.Plugin
             var studio = screen.Find("TeamCherryLogo") as RectTransform
                 ?? throw new InvalidOperationException("the title screen has no TeamCherryLogo");
             var copy = Object.Instantiate(studio.gameObject, screen);
+            try
+            {
+                Dress(copy);
+                return copy;
+            }
+            catch
+            {
+                // A half-made copy would sit on the screen as a second Team Cherry logo.
+                Object.Destroy(copy);
+                throw;
+            }
+        }
+
+        private void Dress(GameObject copy)
+        {
             copy.name = "KepaMark";
 
             // Whatever would swap the copy's picture or write the game's version back.
@@ -93,7 +108,6 @@ namespace Guide.Plugin
             name.text = "kepa";
             Place(name.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(box.rect.width, height * 0.3f), height * NameCentre);
             name.rectTransform.localScale = new Vector3(1, NameStretch, 1);
-            return copy;
         }
 
         private static T Child<T>(Transform parent, string name) where T : Graphic

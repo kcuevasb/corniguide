@@ -78,4 +78,26 @@ public class NavigatorTests
         Assert.Equal("Antes: combate en The Marrow", guidance.What);
         Assert.Equal("Para: Sube", guidance.Where);
     }
+
+    [Theory]
+    [InlineData("hunter-s-march", "Hunter's March")]
+    [InlineData("sinner-s-road", "Sinner's Road")]
+    public void AreaNamesKeepTheirApostrophe(string slug, string name)
+    {
+        var json = @"{""nodes"":[{""id"":""a/town#street"",""scene"":""Town"",""x"":0,""y"":0},
+            {""id"":""SLUG/hall#floor"",""scene"":""Far"",""x"":0,""y"":0}],
+          ""edges"":[{""from"":""a/town#street"",""to"":""SLUG/hall#floor"",""exitScene"":""Far"",""any"":[[""event:fight""]]}],
+          ""events"":[{""id"":""event:fight"",""node"":""SLUG/hall#floor"",""kind"":""gauntlet"",""label"":""f"",""any"":[[]]}]}";
+        // The fight stands on this side of the door it opens.
+        json = json.Replace(@"""id"":""event:fight"",""node"":""SLUG/hall#floor""", @"""id"":""event:fight"",""node"":""SLUG/yard#gate""")
+            .Replace(@"""nodes"":[", @"""nodes"":[{""id"":""SLUG/yard#gate"",""scene"":""Yard"",""x"":0,""y"":0},")
+            .Replace(@"""edges"":[", @"""edges"":[{""from"":""a/town#street"",""to"":""SLUG/yard#gate"",""exitScene"":""Yard"",""any"":[[]]},")
+            .Replace("SLUG", slug);
+        var steps = ObjectiveList.Load(
+            @"{""steps"":[{""id"":""s"",""what"":""Go"",""where"":""W"",""node"":""SLUG/hall#floor"",""done"":{""field"":""f"",""equals"":true}}]}"
+                .Replace("SLUG", slug));
+        var guidance = Navigator.Compute(Guide.Core.Graph.Load(json), steps, field => false, 0, "Town", 0, 0, null,
+            new HashSet<string>());
+        Assert.Equal("Antes: combate en " + name, guidance.What);
+    }
 }

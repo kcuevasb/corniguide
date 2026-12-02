@@ -169,8 +169,11 @@ namespace Guide.Core
         private static string InArea(string node)
         {
             var slash = node.IndexOf('/');
-            return slash < 0 ? "" : " en " + string.Join(" ",
-                node.Substring(0, slash).Split('-').Select(word => char.ToUpperInvariant(word[0]) + word.Substring(1)));
+            if (slash < 0) return "";
+            var words = node.Substring(0, slash).Split('-')
+                .Select(word => word == "s" ? "'s" : char.ToUpperInvariant(word[0]) + word.Substring(1));
+            // Ids spell a possessive as its own part: hunter-s-march.
+            return " en " + string.Join(" ", words).Replace(" 's", "'s");
         }
     }
 }

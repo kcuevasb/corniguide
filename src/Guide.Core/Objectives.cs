@@ -8,7 +8,9 @@ namespace Guide.Core
     public sealed class DoneCondition
     {
         public string Field;
-        public object Equals;
+
+        [JsonProperty("equals")]
+        public object Value;
     }
 
     public sealed class Step
@@ -29,8 +31,8 @@ namespace Guide.Core
             if (value == null) return false;
             // JSON numbers arrive as long and the game stores int.
             return value is bool || value is string
-                ? value.Equals(Done.Equals)
-                : Convert.ToDouble(value) == Convert.ToDouble(Done.Equals);
+                ? value.Equals(Done.Value)
+                : Convert.ToDouble(value) == Convert.ToDouble(Done.Value);
         }
     }
 
@@ -67,7 +69,7 @@ namespace Guide.Core
             catch (JsonException error) { throw new FormatException(error.Message, error); }
             if (data?.Steps == null || data.Steps.Count == 0) throw new FormatException("No steps.");
             var broken = data.Steps.FirstOrDefault(step =>
-                step == null || step.What == null || step.Node == null || step.Done?.Field == null || step.Done.Equals == null);
+                step == null || step.What == null || step.Node == null || step.Done?.Field == null || step.Done.Value == null);
             if (broken != null || data.Steps.Contains(null))
                 throw new FormatException("Incomplete step: " + broken?.Id);
             return new ObjectiveList(data.Steps);
