@@ -3,3 +3,4 @@ bin/
 obj/
 Local.props
 .superpowers/
+dist/

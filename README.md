@@ -37,33 +37,32 @@ KEPA only reads the game state. It never writes your save or changes how the gam
 
 ## Install
 
-There is no ready-made download yet, so you build it once from source.
-
 **You need**
 
 | What | Notes |
 |------|-------|
 | Hollow Knight: Silksong | PC, Steam |
-| [.NET SDK 8](https://dotnet.microsoft.com/download/dotnet/8.0) | To build the mod |
 | BepInExPack_Silksong | Installed into the game folder |
 | `silksong_modding/ModMenu` | With its dependencies: UnityHelper, WavLib, MonoDetour, MonoDetour_BepInEx_5 |
 
 > **UnityHelper must be 1.2.0 or newer.** ModMenu 1.0.0 declares 1.0.1, but fails with it.
 
-The build looks for ModMenu at `BepInEx/plugins/silksong_modding-ModMenu/` inside the game folder.
-
 **Steps**
 
 1. Back up your saves: `%USERPROFILE%\AppData\LocalLow\Team Cherry\Hollow Knight Silksong`
-2. Clone this repository.
-3. Copy `Local.props.example` to `Local.props` and set `GameDir` to your game folder.
-4. Build. This also copies the mod into the game:
+2. Download `KEPA-<version>.zip` from [Releases](https://github.com/kcuevasb/kepa/releases/latest).
+3. Unzip it into the game folder, the one holding the `BepInEx` folder.
+4. Start the game. The KEPA mark appears on the title screen, beside Team Cherry's.
 
-   ```powershell
-   dotnet build src/Guide.Plugin
-   ```
+### Build from source
 
-5. Start the game. The KEPA mark appears on the title screen, beside Team Cherry's.
+Needs the [.NET SDK 8](https://dotnet.microsoft.com/download/dotnet/8.0). The build looks for ModMenu at `BepInEx/plugins/silksong_modding-ModMenu/` inside the game folder.
+
+Clone this repository, copy `Local.props.example` to `Local.props`, set `GameDir`, and build. This also copies the mod into the game:
+
+```powershell
+dotnet build src/Guide.Plugin
+```
 
 ## Controls
 
@@ -126,7 +125,7 @@ dotnet test tests/Guide.Core.Tests
 ```
 
 ```powershell
-py -m unittest tests/test_build_graph.py tests/test_make_art.py
+py -m unittest tests/test_build_graph.py tests/test_make_art.py tests/test_package.py
 ```
 
 ```powershell
@@ -134,6 +133,12 @@ py tools/make_art.py
 ```
 
 The last one redraws `art/` and the banner (needs Pillow).
+
+To build the downloadable zip into `dist/`:
+
+```powershell
+py tools/package.py
+```
 
 ## Credits
 
