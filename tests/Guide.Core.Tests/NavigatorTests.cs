@@ -37,7 +37,7 @@ public class NavigatorTests
     public void PointsAtTheStoryStepInThisRoom()
     {
         var guidance = At("Hall", 28);
-        Assert.Equal("Antes: activa la palanca", guidance.What);
+        Assert.Equal("Antes: palanca aquí", guidance.What);
         Assert.Equal("event:lever", guidance.PendingEventId);
         Assert.Null(guidance.ExitScene);
         Assert.Equal(1.0, guidance.TargetX);
@@ -56,4 +56,42 @@ public class NavigatorTests
     [Fact]
     public void ArrivalNodeFollowsTheDoorJustCrossed() =>
         Assert.Equal("door", Navigator.Arrival(Graph, "vault", "Hall"));
+
+    private static readonly Graph Regions = Guide.Core.Graph.Load(@"{
+      ""nodes"":[
+        {""id"":""bone-bottom/town#street"",""scene"":""Town"",""x"":0,""y"":0},
+        {""id"":""the-marrow/hall#floor"",""scene"":""Marrow"",""x"":0,""y"":0},
+        {""id"":""bone-bottom/loft#room"",""scene"":""Loft"",""x"":0,""y"":0}],
+      ""edges"":[
+        {""from"":""bone-bottom/town#street"",""to"":""the-marrow/hall#floor"",""exitScene"":""Marrow"",""any"":[[]]},
+        {""from"":""the-marrow/hall#floor"",""to"":""bone-bottom/town#street"",""exitScene"":""Town"",""any"":[[]]},
+        {""from"":""bone-bottom/town#street"",""to"":""bone-bottom/loft#room"",""exitScene"":""Loft"",""any"":[[""event:fight""]]},
+        {""from"":""the-marrow/hall#floor"",""to"":""bone-bottom/loft#room"",""exitScene"":""Loft"",""any"":[[""event:fight""],[""dash""]]}],
+      ""events"":[{""id"":""event:fight"",""node"":""the-marrow/hall#floor"",""kind"":""gauntlet"",""label"":""fight"",""any"":[[]]}]}");
+
+    [Fact]
+    public void APendingStepElsewhereNamesItsArea()
+    {
+        var loft = ObjectiveList.Load(
+            @"{""steps"":[{""id"":""a"",""what"":""Sube"",""where"":""Desván"",""node"":""bone-bottom/loft#room"",""done"":{""field"":""fa"",""equals"":true}}]}");
+        var guidance = Navigator.Compute(Regions, loft, field => false, 0, "Town", 0, 0, null, new HashSet<string>());
+        Assert.Equal("Antes: combate en The Marrow", guidance.What);
+        Assert.Equal("Para: Sube", guidance.Where);
+    }
+
+    [Fact]
+    public void WalkingThroughAGatedPassageShowsItsEventIsDone() =>
+        Assert.Equal(new[] { "event:lever" }, Navigator.Passed(Graph, "hall", "door", "vault"));
+
+    [Fact]
+    public void GoingBackTheWayYouCameShowsNothing() =>
+        Assert.Empty(Navigator.Passed(Graph, "vault", "door", "vault"));
+
+    [Fact]
+    public void WithoutKnowingWhereYouCameFromShowsNothing() =>
+        Assert.Empty(Navigator.Passed(Graph, null, "door", "vault"));
+
+    [Fact]
+    public void APassageWithAnotherWayThroughShowsNothing() =>
+        Assert.Empty(Navigator.Passed(Regions, "bone-bottom/town#street", "the-marrow/hall#floor", "bone-bottom/loft#room"));
 }

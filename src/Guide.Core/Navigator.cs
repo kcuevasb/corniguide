@@ -49,9 +49,10 @@ namespace Guide.Core
             if (route.PendingEventId != null)
             {
                 guidance.PendingEventId = route.PendingEventId;
-                var kind = graph.Events.First(e => e.Id == route.PendingEventId).Kind;
-                guidance.What = PendingText(kind);
-                guidance.Emblem = PendingEmblem(kind);
+                var pending = graph.Events.First(e => e.Id == route.PendingEventId);
+                var here = graph.Node(pending.Node)?.Scene == scene;
+                guidance.What = "Antes: " + PendingText(pending.Kind) + (here ? " aquí" : InArea(pending.Node));
+                guidance.Emblem = PendingEmblem(pending.Kind);
                 guidance.Where = "Para: " + step.What;
             }
 
@@ -142,13 +143,33 @@ namespace Guide.Core
             switch (kind)
             {
                 case "boss":
-                case "miniboss": return "Antes: derrota al jefe";
-                case "switch": return "Antes: activa la palanca";
-                case "lock": return "Antes: abre la cerradura";
-                case "blockade": return "Antes: rompe el bloqueo";
-                case "gauntlet": return "Antes: supera el combate";
-                default: return "Antes: completa algo aquí";
+                case "miniboss": return "jefe";
+                case "switch": return "palanca";
+                case "lock": return "cerradura";
+                case "blockade": return "bloqueo";
+                case "gauntlet": return "combate";
+                default: return "algo pendiente";
             }
+        }
+
+        /// <summary>" en The Marrow" for a node of that region; empty when the id names none.</summary>
+        private static string InArea(string node)
+        {
+            var slash = node.IndexOf('/');
+            return slash < 0 ? "" : " en " + string.Join(" ",
+                node.Substring(0, slash).Split('-').Select(word => char.ToUpperInvariant(word[0]) + word.Substring(1)));
+        }
+
+        /// <summary>
+        /// Events the player must have done to walk from one area through another into a third.
+        /// Nothing when they only went back the way they came, which proves nothing.
+        /// </summary>
+        public static IEnumerable<string> Passed(Graph graph, string cameFrom, string through, string to)
+        {
+            if (cameFrom == null || through == null || cameFrom == to) return Enumerable.Empty<string>();
+            var ways = graph.EdgesFrom(through).Where(edge => edge.To == to).SelectMany(edge => edge.Any).ToList();
+            if (ways.Count == 0) return Enumerable.Empty<string>();
+            return graph.Events.Select(e => e.Id).Distinct().Where(id => ways.All(way => way.Contains(id))).ToList();
         }
     }
 }

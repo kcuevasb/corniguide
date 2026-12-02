@@ -10,7 +10,7 @@ In-game guide mod for Hollow Knight: Silksong (BepInEx 5). Hornet's needle point
 5. `dotnet build src/Guide.Plugin` builds and copies the plugin.
 
 ## Keys
-F6 show/hide, F7 previous objective, F8 skip objective, F9 mark the pending boss or lever as done (until restart), F10 next panel style. Change them in `BepInEx/config/kepa.silksong.guide.cfg`.
+F6 show/hide, F7 previous objective, F8 skip objective, F9 mark the pending boss or lever as done (the guide also notices when you cross what it opened; both last until restart), F10 next panel style. Change them in `BepInEx/config/kepa.silksong.guide.cfg`.
 
 ## Settings
 In game: Options > Mods > KEPA. The same settings are in the file above: `Enabled` turns the guide off, `PanelStyle` is `Deseo` (default), `Discreto` or `Estandarte`.
