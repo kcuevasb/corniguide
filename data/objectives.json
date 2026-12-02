@@ -1,0 +1,184 @@
+{
+  "steps": [
+    {
+      "id": "moss-mother",
+      "what": "Derrota a Moss Mother",
+      "where": "Capilla en ruinas",
+      "node": "moss-grotto/ruined-chapel#boss-arena",
+      "done": {
+        "field": "defeatedMossMother",
+        "equals": true
+      },
+      "grants": [
+        "event:mapper/c1c40522-825e-4744-a8c8-a6ea83f47f32"
+      ]
+    },
+    {
+      "id": "silkspear",
+      "what": "Consigue Silkspear",
+      "where": "Mosshome, arriba",
+      "node": "bone-bottom/mosshome-upper#spire-platforms",
+      "done": {
+        "field": "hasNeedleThrow",
+        "equals": true
+      }
+    },
+    {
+      "id": "bell-beast",
+      "what": "Derrota a Bell Beast",
+      "where": "The Marrow",
+      "node": "the-marrow/the-marrow-bellway#boss-room",
+      "done": {
+        "field": "defeatedBellBeast",
+        "equals": true
+      },
+      "grants": [
+        "event:mapper/95f1f75b-e452-4709-9fbc-ad8785ac520a"
+      ]
+    },
+    {
+      "id": "shrine-marrow",
+      "what": "Toca la campana",
+      "where": "Santuario de The Marrow",
+      "node": "the-marrow/the-marrow-bellshrine#room",
+      "done": {
+        "field": "bellShrineBoneForest",
+        "equals": true
+      },
+      "grants": [
+        "event:mapper/3ec37a3c-a087-4ca0-b01c-9b659e153219"
+      ]
+    },
+    {
+      "id": "swift-step",
+      "what": "Consigue Swift Step",
+      "where": "Deep Docks, torre alta",
+      "node": "deep-docks/deep-docks-upper-spire#spire",
+      "done": {
+        "field": "hasDash",
+        "equals": true
+      }
+    },
+    {
+      "id": "lace",
+      "what": "Derrota a Lace",
+      "where": "Deep Docks",
+      "node": "deep-docks/deep-docks-lace-intro#switch-platform",
+      "done": {
+        "field": "defeatedLace1",
+        "equals": true
+      }
+    },
+    {
+      "id": "shrine-docks",
+      "what": "Toca la campana",
+      "where": "Santuario de Deep Docks",
+      "node": "deep-docks/deep-docks-bellshrine#room",
+      "done": {
+        "field": "bellShrineWilds",
+        "equals": true
+      },
+      "grants": [
+        "event:mapper/5f791110-649f-4e71-a4dd-da083b2fd4ac"
+      ]
+    },
+    {
+      "id": "fourth-chorus",
+      "what": "Derrota a Fourth Chorus",
+      "where": "Far Fields",
+      "node": "far-fields/far-fields-chorus#boss-arena",
+      "done": {
+        "field": "defeatedSongGolem",
+        "equals": true
+      },
+      "grants": [
+        "event:mapper/e6e6d899-9def-42c2-ab77-53db34ced41d"
+      ]
+    },
+    {
+      "id": "drifters-cloak",
+      "what": "Consigue Drifter's Cloak",
+      "where": "Costurera de Far Fields",
+      "node": "far-fields/far-fields-pinstress-hut-interior#room",
+      "done": {
+        "field": "hasBrolly",
+        "equals": true
+      }
+    },
+    {
+      "id": "shrine-greymoor",
+      "what": "Toca la campana",
+      "where": "Santuario de Greymoor",
+      "node": "greymoor/greymoor-bellshrine#room",
+      "done": {
+        "field": "bellShrineGreymoor",
+        "equals": true
+      },
+      "grants": [
+        "event:mapper/31821823-aa92-40dc-b2a9-8eb8a521f934"
+      ]
+    },
+    {
+      "id": "cling-grip",
+      "what": "Consigue Cling Grip",
+      "where": "Shellwood",
+      "node": "shellwood/cling-grip-room#upper-level",
+      "done": {
+        "field": "hasWalljump",
+        "equals": true
+      }
+    },
+    {
+      "id": "shrine-shellwood",
+      "what": "Toca la campana",
+      "where": "Santuario de Shellwood",
+      "node": "shellwood/shellwood-bellshrine#room",
+      "done": {
+        "field": "bellShrineShellwood",
+        "equals": true
+      },
+      "grants": [
+        "event:mapper/3ba72508-7dc1-4c93-8773-0a4beaa85a32"
+      ]
+    },
+    {
+      "id": "widow",
+      "what": "Derrota a Widow",
+      "where": "Bellhart",
+      "node": "bellhart/widow-boss-fight#arena",
+      "done": {
+        "field": "spinnerDefeated",
+        "equals": true
+      },
+      "grants": [
+        "event:mapper/dc5a5a3f-8e91-4056-b23b-e0f0f5d933a0"
+      ]
+    },
+    {
+      "id": "shrine-bellhart",
+      "what": "Toca la campana",
+      "where": "Santuario de Bellhart",
+      "node": "bellhart/widow-boss-fight#arena",
+      "done": {
+        "field": "bellShrineBellhart",
+        "equals": true
+      },
+      "grants": [
+        "event:mapper/6e1875ff-f785-42ff-a5ca-fe38d06d96ba"
+      ]
+    },
+    {
+      "id": "last-judge",
+      "what": "Derrota a Last Judge",
+      "where": "Blasted Steps",
+      "node": "blasted-steps/last-judge-arena#room",
+      "done": {
+        "field": "defeatedLastJudge",
+        "equals": true
+      },
+      "grants": [
+        "event:mapper/2149c0f6-3492-4a11-96c3-0fcbe57abc38"
+      ]
+    }
+  ]
+}

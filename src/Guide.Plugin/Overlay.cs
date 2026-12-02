@@ -29,8 +29,8 @@ namespace Guide.Plugin
             }
 
             var height = header.fontSize * 1.4f;
-            var box = new Rect(Screen.width * 5f / 6f - Screen.width * 0.09f, centreY - height * 1.5f,
-                Screen.width * 0.18f, height * 3.3f);
+            var box = new Rect(Screen.width * 5f / 6f - Screen.width * 0.11f, centreY - height * 1.5f,
+                Screen.width * 0.22f, height * 3.3f);
             GUI.Box(box, GUIContent.none);
             GUI.Label(new Rect(box.x, box.y + height * 0.1f, box.width, height), title, header);
             GUI.Label(new Rect(box.x, box.y + height * 1.1f, box.width, height), what, line);

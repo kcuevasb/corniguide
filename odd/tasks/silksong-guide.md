@@ -8,7 +8,7 @@
 
 ## Tasks
 - [x] T1 Plugin loads and draws: confirmed by the player on the title menu, commit 7dd21f8 (room changes checked with T2)
-- [ ] T2 Arrow to a visible exit (in-game check by player)
+- [x] T2 Arrow to a visible exit: player confirmed it turns, no HUD overlap (screenshot); room change not yet observed. b4e528e
 - [x] T3 Graph conversion (`py -m unittest tests/test_build_graph.py`): 8/8, commit c33256e
 - [x] T4 Pathfinding core (`dotnet test`): 7/7, commit 422fddb
 - [ ] T5 Objectives and Act 1 list
@@ -28,5 +28,8 @@
 
 - Review: range from cc96dfd was due but contains the regenerated graph.json (known budget refusal); from 49351ea: medium, under_budget (T1, T2 pending in the slice).
 
+- T5/T6 built and deployed, 28 dotnet tests. Rulings: Swift Step before Lace (graph needs dash); spike pogo is normal play; Last Judge has no known route (kept, shows 'Sin ruta conocida'); F9 added to mark a pending event done; core Navigator holds the decision logic.
+- In-game check of T6 pending. Whole-branch review pending.
+
 ## Next step
-Player checks T2 in game (arrow, legend, no HUD overlap).
+Player follows objectives in game (T6).

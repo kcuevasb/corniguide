@@ -9,9 +9,14 @@ commit `dae86f93274557572f5c3961bfdbfff67705616c`, used under the license below.
 
 - `item:`, `macro:` swift step, directional `mapper:` tokens: base abilities.
 - `capability:`, `mapper:ledge-grab-direction`, `mapper:attack`: assumed available from the start (swim is an assumption).
-- Pogos, stalls, skips, tools and silk skills: treated as never available.
+- `macro:spike-pogo`: normal play (upstream asks only for a crest).
+- Other pogos, stalls, skips, tools and silk skills except Silkspear: treated as never available.
 - `event:`: done in the world; the route leads to the event first. `count:`: only held if an objective grants it.
 - `combat:`: assumed winnable. `item:silk-spear` and silk blockades: the `silkSpear` ability.
+
+## Act 1 order
+
+From [Game Rant](https://gamerant.com/silksong-act-1-walkthrough-progression-guide/), [DualShockers](https://www.dualshockers.com/hollow-knight-silksong-act-one-progression-guide/) and [Nintendo Life](https://www.nintendolife.com/guides/hollow-knight-silksong-progression-guide-recommended-route) (search summaries), adjusted so each step is reachable in the graph.
 
 ## Upstream license
 

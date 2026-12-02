@@ -1,0 +1,59 @@
+using System.Collections.Generic;
+using Guide.Core;
+using Xunit;
+
+public class NavigatorTests
+{
+    private static readonly Graph Graph = Guide.Core.Graph.Load(@"{
+      ""nodes"":[
+        {""id"":""hall"",""scene"":""Hall"",""x"":1,""y"":2},
+        {""id"":""door"",""scene"":""Hall"",""x"":30,""y"":4},
+        {""id"":""vault"",""scene"":""Vault"",""x"":null,""y"":null}],
+      ""edges"":[
+        {""from"":""hall"",""to"":""door"",""exitScene"":null,""any"":[[]]},
+        {""from"":""door"",""to"":""hall"",""exitScene"":null,""any"":[[]]},
+        {""from"":""door"",""to"":""vault"",""exitScene"":""Vault"",""any"":[[""event:lever""]]},
+        {""from"":""vault"",""to"":""door"",""exitScene"":""Hall"",""any"":[[]]}],
+      ""events"":[{""id"":""event:lever"",""node"":""hall"",""kind"":""switch"",""label"":""lever"",""any"":[[]]}]}");
+
+    private static readonly ObjectiveList List = ObjectiveList.Load(
+        @"{""steps"":[{""id"":""a"",""what"":""Entra"",""where"":""La cripta"",""node"":""vault"",""done"":{""field"":""fa"",""equals"":true}}]}");
+
+    private static Guidance At(string scene, double x, bool done = false, params string[] events) =>
+        Navigator.Compute(Graph, List, field => done, 0, scene, x, 3, null, new HashSet<string>(events));
+
+    [Fact]
+    public void UnknownSceneShowsNoRoute()
+    {
+        var guidance = At("Cog_11", 0);
+        Assert.Equal("Sin ruta conocida", guidance.Where);
+        Assert.False(guidance.HasTarget);
+    }
+
+    [Fact]
+    public void FinishedListSaysSo() => Assert.Equal("Acto 1 completado", At("Hall", 0, true).What);
+
+    [Fact]
+    public void PointsAtTheStoryStepInThisRoom()
+    {
+        var guidance = At("Hall", 28);
+        Assert.Equal("Antes: activa la palanca", guidance.What);
+        Assert.Equal("event:lever", guidance.PendingEventId);
+        Assert.Null(guidance.ExitScene);
+        Assert.Equal(1.0, guidance.TargetX);
+    }
+
+    [Fact]
+    public void PointsAtTheExitOnceTheLeverIsMarkedDone()
+    {
+        var guidance = At("Hall", 28, false, "event:lever");
+        Assert.Equal("Entra", guidance.What);
+        Assert.Equal("La cripta", guidance.Where);
+        Assert.Equal("Vault", guidance.ExitScene);
+        Assert.Equal(30.0, guidance.TargetX);
+    }
+
+    [Fact]
+    public void ArrivalNodeFollowsTheDoorJustCrossed() =>
+        Assert.Equal("door", Navigator.Arrival(Graph, "vault", "Hall"));
+}

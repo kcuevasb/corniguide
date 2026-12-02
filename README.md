@@ -9,6 +9,13 @@ In-game guide mod for Hollow Knight: Silksong (BepInEx 5).
 4. Copy `Local.props.example` to `Local.props` and set the paths.
 5. `dotnet build src/Guide.Plugin` builds and copies the plugin.
 
+## Keys
+F6 show/hide, F7 previous objective, F8 skip objective, F9 mark the pending boss or lever as done (until restart). Change them in `BepInEx/config/kepa.silksong.guide.cfg`.
+
+## Known gaps
+- No known route across one Blasted Steps ledge before Last Judge.
+- Step order and save field names for the bell shrines are not verified in game.
+
 ## Tests
 - `dotnet test tests/Guide.Core.Tests`
 - `py -m unittest tests/test_build_graph.py`

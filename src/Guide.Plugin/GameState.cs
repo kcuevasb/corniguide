@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Reflection;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -9,6 +11,18 @@ namespace Guide.Plugin
         private static float nextSearch;
 
         public static string SceneName => SceneManager.GetActiveScene().name;
+
+        /// <summary>Read-only look at a PlayerData member; null when there is no such member.</summary>
+        public static object Read(string field)
+        {
+            var data = PlayerData.instance;
+            if (data == null) return null;
+            if (!Fields.TryGetValue(field, out var info))
+                Fields[field] = info = typeof(PlayerData).GetField(field);
+            return info?.GetValue(data);
+        }
+
+        private static readonly Dictionary<string, FieldInfo> Fields = new Dictionary<string, FieldInfo>();
 
         /// <summary>False in menus, loads and any moment without Hornet.</summary>
         public static bool TryGetHeroPosition(out Vector2 position)
