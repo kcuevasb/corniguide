@@ -66,6 +66,8 @@ KEPA look (plan `docs/superpowers/plans/2026-12-02-kepa-look.md`, route: direct 
 
 - 0.7.0 in game: title mark shown but misaligned. 0.7.1 (user request): name in lower case "kepa", game's version font borrowed at runtime, positions matched to Team Cherry's mark; ModMenu's empty "Mods" button removed through its own RemoveModsButton when no other plugin is installed. Build 0 errors, dotnet 60/60, deployed; in-game check pending. Not reviewed.
 - 0.7.2 title logo: own drawing of Cornifer's head (user chose sketch 2, then sent a reference picture, not committed). art/logo.png, make_art tests 6/6, deployed; in-game check pending.
+- 0.7.2 in game: title mark too big and in another font; ModMenu's "Mods" removal failed (log: "Non-static field requires a target").
+- K12 (user decision, supersedes K10): KEPA is listed under Options > Mods through ModMenu; the Extras button and the "Mods" removal are deleted. 0.7.3 also sizes and places the title mark from measurements of Team Cherry's, with the name in Calibri Bold (compared glyph for glyph). Build 0 errors, dotnet 60/60, deployed; in-game check pending. Not reviewed.
 
 ## Next step
-Player restarts the game and checks Options (no "Mods") and the title mark with the new logo.
+Player restarts the game and checks Options > Mods > KEPA and the title mark.

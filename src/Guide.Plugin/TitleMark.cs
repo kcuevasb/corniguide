@@ -11,14 +11,15 @@ namespace Guide.Plugin
     internal sealed class TitleMark
     {
         // Heights and positions are shares of the screen height, measured on Team Cherry's mark.
-        private const float CentreX = 0.34f, LogoY = 0.819f, LogoHeight = 0.072f, NameY = 0.872f, VersionY = 0.897f;
+        private const float CentreX = 0.32f, LogoY = 0.828f, LogoHeight = 0.058f, NameY = 0.871f, VersionY = 0.897f;
 
         private readonly Art art;
         private readonly string version;
         private readonly ManualLogSource log;
         private GUIStyle name, number;
         private Font gameFont;
-        private float nextSearch;
+        private float nextSearch, nextMenuSearch;
+        private UIManager menu;
 
         public TitleMark(Art art, string version, ManualLogSource log)
         {
@@ -27,8 +28,14 @@ namespace Guide.Plugin
             this.log = log;
         }
 
-        public void Draw(UIManager menu)
+        public void Draw()
         {
+            if (menu == null && Time.unscaledTime >= nextMenuSearch)
+            {
+                nextMenuSearch = Time.unscaledTime + 1;
+                menu = Object.FindFirstObjectByType<UIManager>();
+            }
+
             if (menu == null || menu.mainMenuScreen == null || !menu.mainMenuScreen.gameObject.activeInHierarchy) return;
             var group = menu.mainMenuScreen.GetComponent<CanvasGroup>();
             var alpha = group == null ? 1 : group.alpha;
@@ -76,15 +83,16 @@ namespace Guide.Plugin
         {
             if (number == null)
             {
-                // Team Cherry's name looks like part of their logo, so a heavy sans stands in.
-                name = Text(Font.CreateDynamicFontFromOSFont(new[] { "Segoe UI", "Arial" }, 20), FontStyle.Bold);
+                // Calibri Bold matches Team Cherry's name glyph for glyph; it is the player's own copy.
+                name = Text(Font.CreateDynamicFontFromOSFont(new[] { "Calibri", "Carlito", "Segoe UI", "Arial" }, 20),
+                    FontStyle.Bold);
                 number = Text(gameFont != null
                     ? gameFont
                     : Font.CreateDynamicFontFromOSFont(new[] { "Palatino Linotype", "Georgia" }, 20), FontStyle.Normal);
             }
 
-            name.fontSize = Mathf.Max(12, Screen.height / 46);
-            number.fontSize = Mathf.Max(10, Screen.height / 60);
+            name.fontSize = Mathf.Max(12, Mathf.RoundToInt(Screen.height / 47.7f));
+            number.fontSize = Mathf.Max(10, Mathf.RoundToInt(Screen.height / 54f));
         }
 
         private static GUIStyle Text(Font font, FontStyle style)

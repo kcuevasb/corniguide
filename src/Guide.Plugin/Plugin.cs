@@ -4,25 +4,20 @@ using System.IO;
 using BepInEx;
 using BepInEx.Configuration;
 using Guide.Core;
-using Silksong.ModMenu.Models;
+using Silksong.ModMenu.Plugin;
 using Silksong.ModMenu.Screens;
 using UnityEngine;
 
 namespace Guide.Plugin
 {
-    [BepInPlugin("kepa.silksong.guide", "KEPA", "0.7.2")]
+    [BepInPlugin("kepa.silksong.guide", "KEPA", "0.7.3")]
     [BepInDependency("org.silksong-modding.modmenu")]
-    // The settings live under Extras, so keep ModMenu from listing them in Options.
-    [ModMenuIgnore]
-    public class Plugin : BaseUnityPlugin
+    public class Plugin : BaseUnityPlugin, IModMenuCustomMenu
     {
         private readonly SettingsMenu settings = new SettingsMenu();
-        private ExtrasButton extras;
-        private AbstractMenuScreen settingsScreen;
         private Overlay overlay;
         private Needle needle;
         private TitleMark titleMark;
-        private ModsEntry modsEntry;
         private readonly HashSet<string> markedDone = new HashSet<string>();
         private ConfigEntry<KeyCode> hideKey, previousKey, nextKey, doneKey, styleKey;
         private ConfigEntry<bool> enabledEntry;
@@ -38,13 +33,10 @@ namespace Guide.Plugin
         private int offset;
         private float nextRefresh;
 
-        private void OpenSettings()
-        {
-            // The game destroys menu screens together with the menu itself.
-            if (settingsScreen == null || settingsScreen.Container == null)
-                settingsScreen = settings.Build(enabledEntry, panelStyle);
-            MenuScreenNavigation.Show(settingsScreen, HistoryMode.Add);
-        }
+        // ModMenu lists these under Options > Mods.
+        public string ModMenuName() => "KEPA";
+
+        public AbstractMenuScreen BuildCustomMenu() => settings.Build(enabledEntry, panelStyle);
 
         private void Awake()
         {
@@ -59,8 +51,6 @@ namespace Guide.Plugin
             overlay = new Overlay(art);
             needle = new Needle(art);
             titleMark = new TitleMark(art, Info.Metadata.Version.ToString(), Logger);
-            modsEntry = new ModsEntry(Logger);
-            extras = new ExtrasButton(Logger, OpenSettings);
             try
             {
                 var folder = Path.GetDirectoryName(Info.Location);
@@ -77,9 +67,6 @@ namespace Guide.Plugin
 
         private void Update()
         {
-            extras.Keep();
-            modsEntry.Keep();
-
             if (Input.GetKeyDown(hideKey.Value)) hidden = !hidden;
             if (Input.GetKeyDown(previousKey.Value)) Move(-1);
             if (Input.GetKeyDown(nextKey.Value)) Move(1);
@@ -172,7 +159,7 @@ namespace Guide.Plugin
                 return;
             }
 
-            titleMark.Draw(extras.Menu);
+            titleMark.Draw();
             if (hidden || !enabledEntry.Value || !GameState.TryGetHeroPosition(out _)) return;
             if (loadError != null)
             {
