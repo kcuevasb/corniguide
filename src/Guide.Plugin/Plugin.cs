@@ -10,7 +10,7 @@ using UnityEngine;
 
 namespace Guide.Plugin
 {
-    [BepInPlugin("kepa.silksong.guide", "KEPA", "0.6.2")]
+    [BepInPlugin("kepa.silksong.guide", "KEPA", "0.7.0")]
     [BepInDependency("org.silksong-modding.modmenu")]
     // The settings live under Extras, so keep ModMenu from listing them in Options.
     [ModMenuIgnore]
@@ -21,6 +21,7 @@ namespace Guide.Plugin
         private AbstractMenuScreen settingsScreen;
         private Overlay overlay;
         private Needle needle;
+        private TitleMark titleMark;
         private readonly HashSet<string> markedDone = new HashSet<string>();
         private ConfigEntry<KeyCode> hideKey, previousKey, nextKey, doneKey, styleKey;
         private ConfigEntry<bool> enabledEntry;
@@ -56,6 +57,7 @@ namespace Guide.Plugin
             var art = new Art(Path.Combine(Path.GetDirectoryName(Info.Location), "art"), Logger);
             overlay = new Overlay(art);
             needle = new Needle(art);
+            titleMark = new TitleMark(art, Info.Metadata.Version.ToString());
             extras = new ExtrasButton(Logger, OpenSettings);
             try
             {
@@ -162,11 +164,12 @@ namespace Guide.Plugin
             if (settings.ChoosingStyle)
             {
                 // A sample of the chosen panel, beside the menu.
-                overlay.Draw(panelStyle.Value, "Siguiente objetivo", "Derrota a Moss Mother",
-                    "Capilla en ruinas", "boss", 0.3f);
+                overlay.DrawSample(panelStyle.Value, "Siguiente objetivo", "Derrota a Moss Mother",
+                    "Capilla en ruinas", "boss");
                 return;
             }
 
+            titleMark.Draw(extras.Menu);
             if (hidden || !enabledEntry.Value || !GameState.TryGetHeroPosition(out _)) return;
             if (loadError != null)
             {

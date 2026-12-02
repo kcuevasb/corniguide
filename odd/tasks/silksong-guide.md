@@ -61,5 +61,8 @@ KEPA look (plan `docs/superpowers/plans/2026-12-02-kepa-look.md`, route: direct 
 
 - 0.6.1 in game: Options shows an empty "Mods" (ModMenu's own, it now loads) and no KEPA in Extras. Log: the button copied was NoButton inside the hidden ImportSavePrompt. 0.6.2 copies CreditsButton and logs the screen layout. In-game check pending.
 
+- 2026-12-02: player confirmed KEPA opens from Extras and the settings screen works; the style sample covered the values.
+- K11 (user request) 0.7.0: sample moved under the rows (banner shrunk to fit), KEPA mark and version on the title screen beside Team Cherry's, debug layout log removed. Build 0 errors, dotnet 60/60, deployed; in-game check pending. Not reviewed.
+
 ## Next step
-Player opens title menu > Extras with the game freshly started; then read BepInEx/LogOutput.log. Decide whether to hide ModMenu's empty "Mods" entry.
+Player restarts the game and checks the title mark and the sample in all three styles.

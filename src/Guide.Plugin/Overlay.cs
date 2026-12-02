@@ -26,13 +26,30 @@ namespace Guide.Plugin
 
         public Overlay(Art art) => this.art = art;
 
-        public void Draw(PanelStyle style, string title, string task, string place, string emblem,
-            float height = 0.045f)
+        /// <summary>The panel in play: top of the right third.</summary>
+        public void Draw(PanelStyle style, string title, string task, string place, string emblem) =>
+            At(style, Screen.width * 5f / 6f, Screen.height * 0.045f, title, task, place, emblem);
+
+        /// <summary>A sample under the settings rows, above the menu's back button.</summary>
+        public void DrawSample(PanelStyle style, string title, string task, string place, string emblem)
+        {
+            var pivot = new Vector2(Screen.width / 2f, Screen.height * 0.53f);
+            var matrix = GUI.matrix;
+            // The banner is tall, so it is shrunk to fit the gap.
+            if (style == PanelStyle.Estandarte)
+                GUIUtility.ScaleAroundPivot(
+                    Vector2.one * Mathf.Min(1, Screen.height * 0.29f / (BannerWidth * 340f / 212f)), pivot);
+            At(style, pivot.x, pivot.y, title, task, place, emblem);
+            GUI.matrix = matrix;
+        }
+
+        private static float BannerWidth => Mathf.Min(Screen.width * 0.17f, Screen.height * 0.28f);
+
+        private void At(PanelStyle style, float centreX, float top, string title, string task, string place,
+            string emblem)
         {
             Prepare();
             var icon = emblem == null ? null : art.Get("emblem_" + emblem);
-            var centreX = Screen.width * 5f / 6f;
-            var top = Screen.height * height;
             switch (style)
             {
                 case PanelStyle.Estandarte:
@@ -91,7 +108,7 @@ namespace Guide.Plugin
         private void Banner(float centreX, float top, string title, string task, string place, Texture2D icon)
         {
             // Positions in the banner art's own units (212 x 340).
-            var width = Mathf.Min(Screen.width * 0.17f, Screen.height * 0.28f);
+            var width = BannerWidth;
             var unit = width / 212f;
             var left = centreX - width / 2;
             var cloth = art.Get("banner");

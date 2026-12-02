@@ -28,12 +28,16 @@ namespace Guide.Plugin
             this.open = open;
         }
 
+        /// <summary>The title menu, once found.</summary>
+        public UIManager Menu { get; private set; }
+
         /// <summary>Call every frame; the menu is rebuilt whenever the game recreates it.</summary>
         public void Keep()
         {
             if (button != null || Time.unscaledTime < nextTry) return;
             nextTry = Time.unscaledTime + 1;
             var ui = Object.FindFirstObjectByType<UIManager>();
+            Menu = ui;
             if (ui == null || ui == failedFor || ui.extrasMenuScreen == null) return;
             try
             {
@@ -54,7 +58,6 @@ namespace Guide.Plugin
                 ?? throw new InvalidOperationException("Extras has no credits button to copy; found "
                     + string.Join(", ", buttons.Select(b => b.name)));
             var parent = template.transform.parent;
-            Describe(screen.transform, 0);
 
             var copy = Object.Instantiate(template.gameObject, parent);
             copy.name = "KepaButton";
@@ -93,17 +96,6 @@ namespace Guide.Plugin
                 .Min();
             ((RectTransform)added.transform).anchoredPosition =
                 ((RectTransform)template.transform).anchoredPosition + Vector2.down * spacing;
-        }
-
-        /// <summary>Writes the screen's layout to the log, to place the button without guessing.</summary>
-        private void Describe(Transform node, int depth)
-        {
-            if (depth > 4) return;
-            var rect = node as RectTransform;
-            log.LogInfo(new string(' ', depth * 2) + node.name + (node.gameObject.activeSelf ? "" : " (off)")
-                + (rect == null ? "" : " at " + rect.anchoredPosition) + " ["
-                + string.Join(", ", node.GetComponents<Component>().Select(c => c.GetType().Name)) + "]");
-            foreach (Transform child in node) Describe(child, depth + 1);
         }
 
         /// <summary>Makes the copy reachable with keyboard and gamepad.</summary>
