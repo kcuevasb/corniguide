@@ -1,5 +1,4 @@
-using System.Linq;
-using System.Text.RegularExpressions;
+using System;
 using BepInEx.Logging;
 using UnityEngine;
 using UnityEngine.UI;
@@ -7,23 +6,23 @@ using Object = UnityEngine.Object;
 
 namespace Guide.Plugin
 {
-    /// <summary>The mod's mark and version on the title screen, lined up with Team Cherry's.</summary>
+    /// <summary>
+    /// The mod's mark and version on the title screen, built from a copy of Team Cherry's so
+    /// the number keeps their font, size, place and fades.
+    /// </summary>
     internal sealed class TitleMark
     {
-        // Heights and positions are shares of the screen height, measured on Team Cherry's mark.
-        private const float CentreX = 0.32f, LogoY = 0.8254f, LogoHeight = 0.063f, NameY = 0.871f, VersionY = 0.8956f;
-        // Team Cherry's letters are a tenth taller than Calibri's at the same width.
-        private const float NameStretch = 1.1f;
-        // Text is rasterised this many times larger and shrunk, for smooth edges.
-        private const int Sharpness = 2;
+        // Measured on Team Cherry's mark at 3840x2160: its box is 199 high and 245 wide. Their
+        // name is drawn inside their logo image, so ours is set in Calibri Bold, a close match.
+        private const float Box = 199, Beside = 258.5f / 245;
+        private const float LogoTop = 0.046f, LogoHeight = 0.673f, NameCentre = 0.874f, NameSize = 45, NameStretch = 1.1f;
 
         private readonly Art art;
         private readonly string version;
         private readonly ManualLogSource log;
-        private GUIStyle name, number;
-        private Font gameFont;
-        private float nextSearch, nextMenuSearch;
-        private UIManager menu;
+        private GameObject mark;
+        private UIManager failedFor;
+        private float nextTry;
 
         public TitleMark(Art art, string version, ManualLogSource log)
         {
@@ -32,125 +31,88 @@ namespace Guide.Plugin
             this.log = log;
         }
 
-        public void Draw()
+        /// <summary>Call every frame; the menu is rebuilt whenever the game recreates it.</summary>
+        public void Keep()
         {
-            if (menu == null && Time.unscaledTime >= nextMenuSearch)
+            if (mark != null || Time.unscaledTime < nextTry) return;
+            nextTry = Time.unscaledTime + 1;
+            var menu = Object.FindFirstObjectByType<UIManager>();
+            if (menu == null || menu == failedFor || menu.mainMenuScreen == null) return;
+            try
             {
-                nextMenuSearch = Time.unscaledTime + 1;
-                menu = Object.FindFirstObjectByType<UIManager>();
+                mark = Add(menu.mainMenuScreen.transform);
+            }
+            catch (Exception error)
+            {
+                failedFor = menu;
+                log.LogError("Cannot add the title mark: " + error);
+            }
+        }
+
+        private GameObject Add(Transform screen)
+        {
+            var studio = screen.Find("TeamCherryLogo") as RectTransform
+                ?? throw new InvalidOperationException("the title screen has no TeamCherryLogo");
+            var copy = Object.Instantiate(studio.gameObject, screen);
+            copy.name = "KepaMark";
+
+            // Whatever would swap the copy's picture or write the game's version back.
+            foreach (var language in copy.GetComponents<LogoLanguage>()) Object.DestroyImmediate(language);
+            foreach (var setter in copy.GetComponentsInChildren<SetVersionNumber>(true)) Object.DestroyImmediate(setter);
+            for (var i = copy.transform.childCount - 1; i >= 0; i--)
+                if (copy.transform.GetChild(i).name != "VersionNumber")
+                    Object.DestroyImmediate(copy.transform.GetChild(i).gameObject);
+
+            var box = (RectTransform)copy.transform;
+            box.anchoredPosition += Vector2.right * box.rect.width * box.localScale.x * Beside;
+            // Their picture only gives the copy its place and size.
+            copy.GetComponent<Image>().enabled = false;
+
+            var number = copy.GetComponentInChildren<Text>(true)
+                ?? throw new InvalidOperationException("TeamCherryLogo has no version number");
+            number.text = version;
+
+            var height = box.rect.height;
+            var texture = art.Get("logo");
+            if (texture != null)
+            {
+                var picture = Child<Image>(box, "Logo");
+                picture.sprite = Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height), new Vector2(0.5f, 0.5f));
+                var size = new Vector2(height * LogoHeight * texture.width / texture.height, height * LogoHeight);
+                Place(picture.rectTransform, new Vector2(0.5f, 1), size, height * LogoTop);
             }
 
-            if (menu == null || menu.mainMenuScreen == null || !menu.mainMenuScreen.gameObject.activeInHierarchy) return;
-            var group = menu.mainMenuScreen.GetComponent<CanvasGroup>();
-            var alpha = group == null ? 1 : group.alpha;
-            if (alpha <= 0.01f) return;
-            FindGameFont();
-            Prepare();
-
-            float screen = Screen.height;
-            var centreX = screen * CentreX;
-            var previous = GUI.color;
-            // Follow the menu's fades.
-            GUI.color = new Color(1, 1, 1, alpha);
-
-            var logo = art.Get("logo");
-            if (logo != null)
-            {
-                var height = screen * LogoHeight;
-                var width = height * logo.width / logo.height;
-                GUI.DrawTexture(new Rect(centreX - width / 2, screen * LogoY - height / 2, width, height), logo);
-            }
-
-            Centred(name, "kepa", centreX, screen * NameY, NameStretch);
-            Centred(number, version, centreX, screen * VersionY, 1);
-            GUI.color = previous;
+            var name = Child<Text>(box, "Name");
+            name.font = Font.CreateDynamicFontFromOSFont(new[] { "Calibri", "Carlito", "Segoe UI", "Arial" }, 40);
+            name.fontStyle = FontStyle.Bold;
+            name.fontSize = Mathf.RoundToInt(height * NameSize / Box);
+            name.alignment = TextAnchor.MiddleCenter;
+            name.horizontalOverflow = HorizontalWrapMode.Overflow;
+            name.verticalOverflow = VerticalWrapMode.Overflow;
+            name.color = number.color;
+            name.text = "kepa";
+            Place(name.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(box.rect.width, height * 0.3f), height * NameCentre);
+            name.rectTransform.localScale = new Vector3(1, NameStretch, 1);
+            return copy;
         }
 
-        private static void Centred(GUIStyle style, string text, float x, float y, float stretch)
+        private static T Child<T>(Transform parent, string name) where T : Graphic
         {
-            var matrix = GUI.matrix;
-            var pivot = new Vector2(x, y);
-            GUIUtility.ScaleAroundPivot(new Vector2(1, stretch) / Sharpness, pivot);
-            var size = new Vector2(Screen.height * 0.2f, Screen.height * 0.05f) * Sharpness;
-            GUI.Label(new Rect(pivot - size / 2, size), text, style);
-            GUI.matrix = matrix;
+            // The menu camera only draws its own layer.
+            var child = new GameObject(name, typeof(RectTransform)) { layer = parent.gameObject.layer };
+            child.transform.SetParent(parent, false);
+            var graphic = child.AddComponent<T>();
+            graphic.raycastTarget = false;
+            return graphic;
         }
 
-        /// <summary>Borrows the font of the game's own version number; nothing is copied or shipped.</summary>
-        private void FindGameFont()
+        /// <summary>Centred under the top edge of the parent, the given distance down.</summary>
+        private static void Place(RectTransform rect, Vector2 pivot, Vector2 size, float down)
         {
-            if (gameFont != null || Time.unscaledTime < nextSearch) return;
-            nextSearch = Time.unscaledTime + 2;
-            var label = Object.FindObjectsByType<Text>(FindObjectsSortMode.None)
-                .FirstOrDefault(t => Regex.IsMatch(t.text.Trim(), @"^\d+\.\d+\.\d+"));
-            if (label == null) return;
-            gameFont = label.font;
-            number = null;
-            log.LogInfo("Title mark uses the version label's font: " + gameFont.name);
-            Describe(label);
-        }
-
-        /// <summary>
-        /// Temporary: logs how the studio mark is built, to copy its fonts and layout exactly.
-        /// </summary>
-        private void Describe(Text label)
-        {
-            var root = label.transform;
-            for (var up = 0; up < 2 && root.parent != null; up++) root = root.parent;
-            var path = root.name;
-            for (var above = root.parent; above != null; above = above.parent) path = above.name + "/" + path;
-            log.LogInfo("MARK root " + path + " | screen " + Screen.width + "x" + Screen.height + " | label " + label.name);
-            var named = Object.FindObjectsByType<Transform>(FindObjectsSortMode.None)
-                .Where(t => Regex.IsMatch(t.name, "cherry|studio|version", RegexOptions.IgnoreCase));
-            foreach (var item in root.GetComponentsInChildren<Transform>(true).Take(80).Concat(named).Distinct())
-                log.LogInfo("MARK " + Line(item));
-        }
-
-        private static string Line(Transform item)
-        {
-            var line = (item.parent == null ? "" : item.parent.name + "/") + item.name
-                + (item.gameObject.activeInHierarchy ? "" : " (off)") + " [";
-            line += string.Join(", ", item.GetComponents<Component>().Where(c => c != null).Select(c => c.GetType().Name)) + "]";
-            if (item.TryGetComponent<Text>(out var text))
-                line += " text='" + text.text + "' font=" + (text.font == null ? "-" : text.font.name)
-                    + " size=" + text.fontSize + " style=" + text.fontStyle;
-            if (item.TryGetComponent<Image>(out var image) && image.sprite != null) line += " sprite=" + image.sprite.name;
-            if (item.TryGetComponent<SpriteRenderer>(out var sprite) && sprite.sprite != null) line += " sprite=" + sprite.sprite.name;
-            if (item is RectTransform rect)
-            {
-                var corners = new Vector3[4];
-                rect.GetWorldCorners(corners);
-                var canvas = rect.GetComponentInParent<Canvas>();
-                var camera = canvas == null || canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
-                var low = RectTransformUtility.WorldToScreenPoint(camera, corners[0]);
-                var high = RectTransformUtility.WorldToScreenPoint(camera, corners[2]);
-                line += " screen=(" + Mathf.RoundToInt(low.x) + "," + Mathf.RoundToInt(low.y) + ")-("
-                    + Mathf.RoundToInt(high.x) + "," + Mathf.RoundToInt(high.y) + ")";
-            }
-            return line;
-        }
-
-        private void Prepare()
-        {
-            if (number == null)
-            {
-                // Calibri Bold matches Team Cherry's name glyph for glyph; it is the player's own copy.
-                name = Text(Font.CreateDynamicFontFromOSFont(new[] { "Calibri", "Carlito", "Segoe UI", "Arial" }, 20),
-                    FontStyle.Bold);
-                number = Text(gameFont != null
-                    ? gameFont
-                    : Font.CreateDynamicFontFromOSFont(new[] { "Palatino Linotype", "Georgia" }, 20), FontStyle.Normal);
-            }
-
-            name.fontSize = Sharpness * Mathf.Max(12, Mathf.RoundToInt(Screen.height / 47.7f));
-            number.fontSize = Sharpness * Mathf.Max(10, Mathf.RoundToInt(Screen.height / 54f));
-        }
-
-        private static GUIStyle Text(Font font, FontStyle style)
-        {
-            var text = new GUIStyle(GUI.skin.label) { font = font, fontStyle = style, alignment = TextAnchor.MiddleCenter };
-            text.normal.textColor = Color.white;
-            return text;
+            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 1);
+            rect.pivot = pivot;
+            rect.sizeDelta = size;
+            rect.anchoredPosition = new Vector2(0, -down);
         }
     }
 }

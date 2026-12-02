@@ -10,7 +10,7 @@ using UnityEngine;
 
 namespace Guide.Plugin
 {
-    [BepInPlugin("kepa.silksong.guide", "KEPA", "0.7.5")]
+    [BepInPlugin("kepa.silksong.guide", "KEPA", "0.7.6")]
     [BepInDependency("org.silksong-modding.modmenu")]
     public class Plugin : BaseUnityPlugin, IModMenuCustomMenu
     {
@@ -68,6 +68,8 @@ namespace Guide.Plugin
 
         private void Update()
         {
+            titleMark.Keep();
+
             if (Input.GetKeyDown(hideKey.Value)) hidden = !hidden;
             if (Input.GetKeyDown(previousKey.Value)) Move(-1);
             if (Input.GetKeyDown(nextKey.Value)) Move(1);
@@ -177,7 +179,6 @@ namespace Guide.Plugin
                 return;
             }
 
-            titleMark.Draw();
             if (hidden || !enabledEntry.Value || !hudVisible || !GameState.TryGetHeroPosition(out _)) return;
             if (loadError != null)
             {
