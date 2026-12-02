@@ -79,6 +79,7 @@ KEPA look (plan `docs/superpowers/plans/2026-12-02-kepa-look.md`, route: direct 
 - K16 0.7.8: past the middle of a gap the needle heads on to the next area, never back (real-data test at that spot, RED then GREEN). dotnet 67/67, build 0 errors, deployed; in-game check pending. Not reviewed.
 - K17 0.7.9 (user: the needle must follow where Hornet is, also when going back): between area boxes the last area is now remembered only within 20 units, then the closest one takes over; the log records the position every 15 units moved. RED then GREEN, dotnet 68/68, build 0 errors, deployed; in-game check pending. Not reviewed.
 - K18 0.7.10 (user: a stutter when the game starts): measured on .NET 8, loading the 1.3 MB graph takes ~90 ms and ran on the main thread in Awake. It now loads in a background task, which also compiles the route code with a throwaway route; held abilities are recomputed twice a second, not every frame. Timings are logged. No unit-testable seam (plugin glue); dotnet 68/68, build 0 errors, deployed. Whether this was the stutter is unverified. Not reviewed.
+- 0.7.10 in game: player confirmed the stutter, which came just before the title menu appeared, is gone.
 
 ## Next step
-Player restarts the game (0.7.10) and says whether the stutter remains, and when; read the logged timings. Needle going forward and back is still unconfirmed too.
+Player checks the title mark (copy of Team Cherry's) and that the needle follows Hornet going forward and back.
