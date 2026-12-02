@@ -1,7 +1,7 @@
 {
   "steps": [
     {
-      "id": "moss-mother",
+      "id": "moss-mother", "kind": "boss",
       "what": "Derrota a Moss Mother",
       "where": "Capilla en ruinas",
       "node": "moss-grotto/ruined-chapel#boss-arena",
@@ -14,7 +14,7 @@
       ]
     },
     {
-      "id": "silkspear",
+      "id": "silkspear", "kind": "ability",
       "what": "Consigue Silkspear",
       "where": "Mosshome, arriba",
       "node": "bone-bottom/mosshome-upper#spire-platforms",
@@ -24,7 +24,7 @@
       }
     },
     {
-      "id": "bell-beast",
+      "id": "bell-beast", "kind": "boss",
       "what": "Derrota a Bell Beast",
       "where": "The Marrow",
       "node": "the-marrow/the-marrow-bellway#boss-room",
@@ -37,7 +37,7 @@
       ]
     },
     {
-      "id": "shrine-marrow",
+      "id": "shrine-marrow", "kind": "bell",
       "what": "Toca la campana",
       "where": "Santuario de The Marrow",
       "node": "the-marrow/the-marrow-bellshrine#room",
@@ -50,7 +50,7 @@
       ]
     },
     {
-      "id": "swift-step",
+      "id": "swift-step", "kind": "ability",
       "what": "Consigue Swift Step",
       "where": "Deep Docks, torre alta",
       "node": "deep-docks/deep-docks-upper-spire#spire",
@@ -60,7 +60,7 @@
       }
     },
     {
-      "id": "lace",
+      "id": "lace", "kind": "boss",
       "what": "Derrota a Lace",
       "where": "Deep Docks",
       "node": "deep-docks/deep-docks-lace-intro#switch-platform",
@@ -70,7 +70,7 @@
       }
     },
     {
-      "id": "shrine-docks",
+      "id": "shrine-docks", "kind": "bell",
       "what": "Toca la campana",
       "where": "Santuario de Deep Docks",
       "node": "deep-docks/deep-docks-bellshrine#room",
@@ -83,7 +83,7 @@
       ]
     },
     {
-      "id": "fourth-chorus",
+      "id": "fourth-chorus", "kind": "boss",
       "what": "Derrota a Fourth Chorus",
       "where": "Far Fields",
       "node": "far-fields/far-fields-chorus#boss-arena",
@@ -96,7 +96,7 @@
       ]
     },
     {
-      "id": "drifters-cloak",
+      "id": "drifters-cloak", "kind": "ability",
       "what": "Consigue Drifter's Cloak",
       "where": "Costurera de Far Fields",
       "node": "far-fields/far-fields-pinstress-hut-interior#room",
@@ -106,7 +106,7 @@
       }
     },
     {
-      "id": "shrine-greymoor",
+      "id": "shrine-greymoor", "kind": "bell",
       "what": "Toca la campana",
       "where": "Santuario de Greymoor",
       "node": "greymoor/greymoor-bellshrine#room",
@@ -119,7 +119,7 @@
       ]
     },
     {
-      "id": "cling-grip",
+      "id": "cling-grip", "kind": "ability",
       "what": "Consigue Cling Grip",
       "where": "Shellwood",
       "node": "shellwood/cling-grip-room#upper-level",
@@ -129,7 +129,7 @@
       }
     },
     {
-      "id": "shrine-shellwood",
+      "id": "shrine-shellwood", "kind": "bell",
       "what": "Toca la campana",
       "where": "Santuario de Shellwood",
       "node": "shellwood/shellwood-bellshrine#room",
@@ -142,7 +142,7 @@
       ]
     },
     {
-      "id": "widow",
+      "id": "widow", "kind": "boss",
       "what": "Derrota a Widow",
       "where": "Bellhart",
       "node": "bellhart/widow-boss-fight#arena",
@@ -155,7 +155,7 @@
       ]
     },
     {
-      "id": "shrine-bellhart",
+      "id": "shrine-bellhart", "kind": "bell",
       "what": "Toca la campana",
       "where": "Santuario de Bellhart",
       "node": "bellhart/widow-boss-fight#arena",
@@ -168,7 +168,7 @@
       ]
     },
     {
-      "id": "last-judge",
+      "id": "last-judge", "kind": "boss",
       "what": "Derrota a Last Judge",
       "where": "Blasted Steps",
       "node": "blasted-steps/last-judge-arena#room",

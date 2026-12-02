@@ -18,6 +18,9 @@ namespace Guide.Core
         /// <summary>True when the next step leaves the room, so the exit door is the target.</summary>
         public bool UseDoor;
 
+        /// <summary>boss, bell, ability, lever or lock; null when there is nothing to do.</summary>
+        public string Emblem;
+
         /// <summary>True when there is an exit or a spot to point at.</summary>
         public bool HasTarget => ExitScene != null || TargetX.HasValue;
     }
@@ -32,7 +35,7 @@ namespace Guide.Core
             var step = objectives.Current(read, offset);
             if (step == null) return new Guidance { What = "Acto 1 completado", Where = "" };
 
-            var guidance = new Guidance { What = step.What, Where = step.Where };
+            var guidance = new Guidance { What = step.What, Where = step.Where, Emblem = step.Kind };
             guidance.Node = graph.NodeAt(scene, x, y, lastNode);
             var have = objectives.Abilities(read);
             have.UnionWith(markedDone);
@@ -46,7 +49,9 @@ namespace Guide.Core
             if (route.PendingEventId != null)
             {
                 guidance.PendingEventId = route.PendingEventId;
-                guidance.What = PendingText(graph.Events.First(e => e.Id == route.PendingEventId).Kind);
+                var kind = graph.Events.First(e => e.Id == route.PendingEventId).Kind;
+                guidance.What = PendingText(kind);
+                guidance.Emblem = PendingEmblem(kind);
                 guidance.Where = "Para: " + step.What;
             }
 
@@ -117,6 +122,20 @@ namespace Guide.Core
             previousNode == null ? null
                 : graph.EdgesFrom(previousNode).Select(edge => edge.To)
                     .FirstOrDefault(to => graph.Node(to).Scene == scene);
+
+        private static string PendingEmblem(string kind)
+        {
+            switch (kind)
+            {
+                case "boss":
+                case "miniboss":
+                case "gauntlet": return "boss";
+                case "switch": return "lever";
+                case "lock":
+                case "blockade": return "lock";
+                default: return "ability";
+            }
+        }
 
         private static string PendingText(string kind)
         {

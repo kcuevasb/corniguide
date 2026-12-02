@@ -20,6 +20,9 @@ namespace Guide.Core
         public DoneCondition Done;
         public List<string> Grants;
 
+        /// <summary>What the task is: boss, bell or ability. Picks the emblem.</summary>
+        public string Kind;
+
         public bool IsDone(Func<string, object> read)
         {
             var value = read(Done.Field);
