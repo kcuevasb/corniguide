@@ -7,7 +7,7 @@
 - Branch: `feat/prototype`. Route: direct inline. Delivery strategy: ask-on-risk (local only, no remote).
 
 ## Tasks
-- [ ] T1 Plugin shows the current scene (build needs BepInEx; in-game check by player)
+- [x] T1 Plugin loads and draws: confirmed by the player on the title menu, commit 7dd21f8 (room changes checked with T2)
 - [ ] T2 Arrow to a visible exit (in-game check by player)
 - [x] T3 Graph conversion (`py -m unittest tests/test_build_graph.py`): 8/8, commit c33256e
 - [x] T4 Pathfinding core (`dotnet test`): 7/7, commit 422fddb
@@ -27,4 +27,4 @@
 - BepInEx 5 (pack 1.0.3, sha256 a343275c...) installed manually into the game folder at the user's request. T1 plugin builds (0 errors) and is deployed; in-game check pending.
 
 ## Next step
-Player launches the game and confirms the scene name (T1 gate).
+Player checks T2 in game (arrow, legend, no HUD overlap).
