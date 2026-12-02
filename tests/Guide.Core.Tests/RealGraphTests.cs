@@ -29,6 +29,14 @@ public class RealGraphTests
     }
 
     [Fact]
+    public void AgainstTheClosedArenaWallInTheMarrowYouAreStillOutside()
+    {
+        // The spot from the player's log where the guide pointed through the wall.
+        const string outside = "the-marrow/the-marrow-entrance#left-of-gauntlet";
+        Assert.Equal(outside, Load().NodeAt("Bone_01", 82.3, 26, outside, new HashSet<string>()));
+    }
+
+    [Fact]
     public void EveryStepIsReachableInOrder()
     {
         var graph = Load();

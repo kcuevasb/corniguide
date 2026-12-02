@@ -36,9 +36,9 @@ namespace Guide.Core
             if (step == null) return new Guidance { What = "Acto 1 completado", Where = "" };
 
             var guidance = new Guidance { What = step.What, Where = step.Where, Emblem = step.Kind };
-            guidance.Node = graph.NodeAt(scene, x, y, lastNode);
             var have = objectives.Abilities(read);
             have.UnionWith(markedDone);
+            guidance.Node = graph.NodeAt(scene, x, y, lastNode, have);
             var route = Pathfinder.Find(graph, guidance.Node, step.Node, have);
             if (route == null)
             {
@@ -158,18 +158,6 @@ namespace Guide.Core
             var slash = node.IndexOf('/');
             return slash < 0 ? "" : " en " + string.Join(" ",
                 node.Substring(0, slash).Split('-').Select(word => char.ToUpperInvariant(word[0]) + word.Substring(1)));
-        }
-
-        /// <summary>
-        /// Events the player must have done to walk from one area through another into a third.
-        /// Nothing when they only went back the way they came, which proves nothing.
-        /// </summary>
-        public static IEnumerable<string> Passed(Graph graph, string cameFrom, string through, string to)
-        {
-            if (cameFrom == null || through == null || cameFrom == to) return Enumerable.Empty<string>();
-            var ways = graph.EdgesFrom(through).Where(edge => edge.To == to).SelectMany(edge => edge.Any).ToList();
-            if (ways.Count == 0) return Enumerable.Empty<string>();
-            return graph.Events.Select(e => e.Id).Distinct().Where(id => ways.All(way => way.Contains(id))).ToList();
         }
     }
 }

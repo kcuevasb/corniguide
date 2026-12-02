@@ -95,7 +95,23 @@ namespace Guide.Core
         /// Area of a scene the position is in: the smallest one containing it, else the last
         /// known one, else the closest. Null when it cannot be told.
         /// </summary>
-        public string NodeAt(string scene, double x, double y, string lastNode)
+        /// <summary>
+        /// Area boxes are rough and may meet inside a wall: this close to the previous area,
+        /// do not move into one whose only way in is still closed.
+        /// </summary>
+        private const double WallSlack = 3;
+
+        public string NodeAt(string scene, double x, double y, string lastNode, ISet<string> have = null)
+        {
+            var found = NodeUnder(scene, x, y, lastNode);
+            if (have == null || found == lastNode || Node(lastNode)?.Scene != scene) return found;
+            var ways = EdgesFrom(lastNode).Where(edge => edge.To == found).ToList();
+            var closed = ways.Count > 0 && !ways.Any(edge => edge.IsOpen(have));
+            var last = Node(lastNode);
+            return closed && last.X.HasValue && last.Y.HasValue && last.DistanceTo(x, y) <= WallSlack ? lastNode : found;
+        }
+
+        private string NodeUnder(string scene, double x, double y, string lastNode)
         {
             var candidates = byScene[scene].ToList();
             var placed = candidates.Where(node => node.X.HasValue && node.Y.HasValue).ToList();

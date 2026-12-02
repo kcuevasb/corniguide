@@ -10,7 +10,7 @@ using UnityEngine;
 
 namespace Guide.Plugin
 {
-    [BepInPlugin("kepa.silksong.guide", "KEPA", "0.7.6")]
+    [BepInPlugin("kepa.silksong.guide", "KEPA", "0.7.7")]
     [BepInDependency("org.silksong-modding.modmenu")]
     public class Plugin : BaseUnityPlugin, IModMenuCustomMenu
     {
@@ -29,7 +29,6 @@ namespace Guide.Plugin
         private Guidance guidance;
         private Vector2? target;
         private string scene, node, loadError, lastReport;
-        private string area, previousArea;
         private bool hidden, hudVisible = true;
         private int offset;
         private float nextRefresh;
@@ -100,13 +99,14 @@ namespace Guide.Plugin
             }
             if (!GameState.TryGetHeroPosition(out var hero)) return;
 
-            var here = graph.NodeAt(current, hero.x, hero.y, node);
-            if (here != node)
+            var have = objectives.Abilities(GameState.Read);
+            have.UnionWith(markedDone);
+            var area = graph.NodeAt(current, hero.x, hero.y, node, have);
+            if (area != node)
             {
-                node = here;
+                node = area;
                 nextRefresh = 0;
             }
-            Track(here);
 
             // Exits move into place a moment after the scene does, so keep looking.
             if (Time.unscaledTime >= nextRefresh)
@@ -116,16 +116,6 @@ namespace Guide.Plugin
             }
 
             Animate(hero);
-        }
-
-        /// <summary>Crossing a passage that was closed tells that what closed it is done.</summary>
-        private void Track(string here)
-        {
-            if (here == null || here == area) return;
-            foreach (var done in Navigator.Passed(graph, previousArea, area, here))
-                if (markedDone.Add(done)) Logger.LogInfo("Passed " + area + " -> " + here + ", done: " + done);
-            previousArea = area;
-            area = here;
         }
 
         private void Animate(Vector2 hero)
@@ -187,7 +177,10 @@ namespace Guide.Plugin
             }
             if (guidance == null) return;
             needle.Draw();
-            overlay.Draw(panelStyle.Value, "Siguiente objetivo", guidance.What, guidance.Where, guidance.Emblem);
+            // The game keeps no record of these steps that the mod can read, so the player says.
+            var place = guidance.PendingEventId == null ? guidance.Where
+                : guidance.Where + " (" + doneKey.Value + ": hecho)";
+            overlay.Draw(panelStyle.Value, "Siguiente objetivo", guidance.What, place, guidance.Emblem);
         }
     }
 }

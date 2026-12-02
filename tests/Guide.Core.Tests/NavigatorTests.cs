@@ -78,20 +78,4 @@ public class NavigatorTests
         Assert.Equal("Antes: combate en The Marrow", guidance.What);
         Assert.Equal("Para: Sube", guidance.Where);
     }
-
-    [Fact]
-    public void WalkingThroughAGatedPassageShowsItsEventIsDone() =>
-        Assert.Equal(new[] { "event:lever" }, Navigator.Passed(Graph, "hall", "door", "vault"));
-
-    [Fact]
-    public void GoingBackTheWayYouCameShowsNothing() =>
-        Assert.Empty(Navigator.Passed(Graph, "vault", "door", "vault"));
-
-    [Fact]
-    public void WithoutKnowingWhereYouCameFromShowsNothing() =>
-        Assert.Empty(Navigator.Passed(Graph, null, "door", "vault"));
-
-    [Fact]
-    public void APassageWithAnotherWayThroughShowsNothing() =>
-        Assert.Empty(Navigator.Passed(Regions, "bone-bottom/town#street", "the-marrow/hall#floor", "bone-bottom/loft#room"));
 }
