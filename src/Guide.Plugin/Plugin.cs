@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
+using System.Threading.Tasks;
 using BepInEx;
 using BepInEx.Configuration;
 using Guide.Core;
@@ -10,7 +12,7 @@ using UnityEngine;
 
 namespace Guide.Plugin
 {
-    [BepInPlugin("kepa.silksong.guide", "KEPA", "0.7.9")]
+    [BepInPlugin("kepa.silksong.guide", "KEPA", "0.7.10")]
     [BepInDependency("org.silksong-modding.modmenu")]
     public class Plugin : BaseUnityPlugin, IModMenuCustomMenu
     {
@@ -26,6 +28,9 @@ namespace Guide.Plugin
         private Vector2 heroVelocity;
         private Graph graph;
         private ObjectiveList objectives;
+        private Task<(Graph Graph, ObjectiveList Objectives, long Milliseconds)> loading;
+        private ISet<string> have;
+        private bool timedRoute;
         private Guidance guidance;
         private Vector2? target;
         private string scene, node, loadError, lastReport;
@@ -52,18 +57,38 @@ namespace Guide.Plugin
             overlay = new Overlay(art);
             needle = new Needle(art);
             titleMark = new TitleMark(art, Info.Metadata.Version.ToString(), Logger);
-            try
+            // The map is large: read it off the main thread so the game does not stall.
+            var folder = Path.GetDirectoryName(Info.Location);
+            loading = Task.Run(() => Load(folder));
+        }
+
+        private static (Graph, ObjectiveList, long) Load(string folder)
+        {
+            var watch = Stopwatch.StartNew();
+            var map = Graph.Load(File.ReadAllText(Path.Combine(folder, "graph.json")));
+            var list = ObjectiveList.Load(File.ReadAllText(Path.Combine(folder, "objectives.json")));
+            // One throwaway route, so the first real one does not pay for compiling the code.
+            Navigator.Compute(map, list, field => null, 0, "Tut_01", 0, 0, null, new HashSet<string>());
+            return (map, list, watch.ElapsedMilliseconds);
+        }
+
+        /// <summary>True once the data is in; false while it loads or if it cannot.</summary>
+        private bool Loaded()
+        {
+            if (graph != null) return true;
+            if (loadError != null || !loading.IsCompleted) return false;
+            if (loading.IsFaulted)
             {
-                var folder = Path.GetDirectoryName(Info.Location);
-                graph = Graph.Load(File.ReadAllText(Path.Combine(folder, "graph.json")));
-                objectives = ObjectiveList.Load(File.ReadAllText(Path.Combine(folder, "objectives.json")));
-                Logger.LogInfo("KEPA loaded: " + objectives.Steps.Count + " objectives");
-            }
-            catch (Exception error)
-            {
+                var error = loading.Exception.GetBaseException();
                 loadError = error.Message;
                 Logger.LogError("Cannot load the guide data: " + error);
+                return false;
             }
+
+            (graph, objectives, _) = loading.Result;
+            Logger.LogInfo("KEPA loaded: " + objectives.Steps.Count + " objectives, in "
+                + loading.Result.Milliseconds + " ms off the main thread");
+            return true;
         }
 
         private void Update()
@@ -88,7 +113,7 @@ namespace Guide.Plugin
                 Logger.LogInfo("Health display " + (hudVisible ? "shown" : "hidden"));
             }
 
-            if (loadError != null) return;
+            if (!Loaded()) return;
             var current = GameState.SceneName;
             if (current != scene)
             {
@@ -100,8 +125,12 @@ namespace Guide.Plugin
             }
             if (!GameState.TryGetHeroPosition(out var hero)) return;
 
-            var have = objectives.Abilities(GameState.Read);
-            have.UnionWith(markedDone);
+            // What Hornet can do changes rarely; the half-second refresh is soon enough.
+            if (have == null || Time.unscaledTime >= nextRefresh)
+            {
+                have = objectives.Abilities(GameState.Read);
+                have.UnionWith(markedDone);
+            }
             var area = graph.NodeAt(current, hero.x, hero.y, node, have);
             if (area != node)
             {
@@ -139,8 +168,14 @@ namespace Guide.Plugin
 
         private void Refresh(Vector2 hero)
         {
+            var watch = timedRoute ? null : Stopwatch.StartNew();
             guidance = Navigator.Compute(graph, objectives, GameState.Read, offset,
                 scene, hero.x, hero.y, node, markedDone);
+            if (watch != null)
+            {
+                timedRoute = true;
+                Logger.LogInfo("First route took " + watch.ElapsedMilliseconds + " ms");
+            }
             var hint = guidance.TargetX.HasValue
                 ? new Vector2((float)guidance.TargetX.Value, (float)guidance.TargetY.Value)
                 : (Vector2?)null;
