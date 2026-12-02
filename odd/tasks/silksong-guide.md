@@ -59,5 +59,7 @@ KEPA look (plan `docs/superpowers/plans/2026-12-02-kepa-look.md`, route: direct 
 - 2026-12-02: no "Mods" entry in game. Cause: ModMenu 1.0.0 throws MissingMethodException with UnityHelper 1.0.1; updated to 1.2.0 with the user's permission.
 - K10 (user decision): KEPA opens from the title menu's Extras, not from Options. 0.6.1: build 0 errors, dotnet 60/60, deployed; in-game check pending. Extras button hierarchy, back navigation and the style preview are unverified. Not reviewed.
 
+- 0.6.1 in game: Options shows an empty "Mods" (ModMenu's own, it now loads) and no KEPA in Extras. Log: the button copied was NoButton inside the hidden ImportSavePrompt. 0.6.2 copies CreditsButton and logs the screen layout. In-game check pending.
+
 ## Next step
-Player checks title menu > Extras > KEPA; then read BepInEx/LogOutput.log.
+Player opens title menu > Extras with the game freshly started; then read BepInEx/LogOutput.log. Decide whether to hide ModMenu's empty "Mods" entry.

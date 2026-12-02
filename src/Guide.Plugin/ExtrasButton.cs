@@ -49,12 +49,12 @@ namespace Guide.Plugin
         private MenuButton Add(MenuScreen screen)
         {
             var buttons = screen.GetComponentsInChildren<MenuButton>(true);
-            var template = buttons.LastOrDefault(b => b.gameObject.activeSelf && b != screen.backButton)
-                ?? throw new InvalidOperationException("Extras has no button to copy");
+            // By name: the screen also holds the buttons of its hidden save import prompt.
+            var template = buttons.FirstOrDefault(b => b.name == "CreditsButton")
+                ?? throw new InvalidOperationException("Extras has no credits button to copy; found "
+                    + string.Join(", ", buttons.Select(b => b.name)));
             var parent = template.transform.parent;
-            log.LogInfo("Extras buttons: " + string.Join(", ", buttons.Select(b => b.name))
-                + " | copying " + template.name + " under " + parent.name + " ["
-                + string.Join(", ", parent.GetComponents<Component>().Select(c => c.GetType().Name)) + "]");
+            Describe(screen.transform, 0);
 
             var copy = Object.Instantiate(template.gameObject, parent);
             copy.name = "KepaButton";
@@ -75,21 +75,35 @@ namespace Guide.Plugin
                 triggers.triggers.RemoveAll(entry => entry.eventID == EventTriggerType.Submit
                     || entry.eventID == EventTriggerType.PointerClick);
 
-            if (parent.GetComponent<LayoutGroup>() == null) MoveBelow(added, template, buttons, screen);
+            if (parent.GetComponent<LayoutGroup>() == null) MoveBelow(added, template, screen);
             Link(screen, added, template);
             return added;
         }
 
         /// <summary>Without a layout group the copy sits on top of its template.</summary>
-        private static void MoveBelow(MenuButton added, MenuButton template, MenuButton[] buttons, MenuScreen screen)
+        private static void MoveBelow(MenuButton added, MenuButton template, MenuScreen screen)
         {
-            var heights = buttons.Where(b => b.gameObject.activeSelf && b != screen.backButton)
-                .Select(b => ((RectTransform)b.transform).anchoredPosition.y).ToList();
-            var spacing = heights.Count > 1
-                ? (heights.Max() - heights.Min()) / (heights.Count - 1)
-                : ((RectTransform)template.transform).rect.height;
+            var parent = template.transform.parent;
+            var own = parent.InverseTransformPoint(template.transform.position).y;
+            // The row spacing is the distance to the closest control above the template.
+            var spacing = screen.GetComponentsInChildren<Selectable>(false)
+                .Select(other => parent.InverseTransformPoint(other.transform.position).y - own)
+                .Where(distance => distance > 1)
+                .DefaultIfEmpty(((RectTransform)template.transform).rect.height)
+                .Min();
             ((RectTransform)added.transform).anchoredPosition =
                 ((RectTransform)template.transform).anchoredPosition + Vector2.down * spacing;
+        }
+
+        /// <summary>Writes the screen's layout to the log, to place the button without guessing.</summary>
+        private void Describe(Transform node, int depth)
+        {
+            if (depth > 4) return;
+            var rect = node as RectTransform;
+            log.LogInfo(new string(' ', depth * 2) + node.name + (node.gameObject.activeSelf ? "" : " (off)")
+                + (rect == null ? "" : " at " + rect.anchoredPosition) + " ["
+                + string.Join(", ", node.GetComponents<Component>().Select(c => c.GetType().Name)) + "]");
+            foreach (Transform child in node) Describe(child, depth + 1);
         }
 
         /// <summary>Makes the copy reachable with keyboard and gamepad.</summary>
