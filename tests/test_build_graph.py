@@ -68,9 +68,10 @@ class ConvertTests(unittest.TestCase):
     def test_empty_requirement_is_free(self):
         self.assertEqual(edges_for([])[0]["any"], [[]])
 
-    def test_node_carries_scene_and_bounds_centre(self):
+    def test_node_carries_scene_bounds_centre_and_size(self):
         nodes = {n["id"]: n for n in convert(room_graph([[]]), MAP_LOGIC, TOKENS)["nodes"]}
-        self.assertEqual(nodes["a/one#floor"], {"id": "a/one#floor", "scene": "One", "x": 12, "y": 1})
+        self.assertEqual(nodes["a/one#floor"],
+                         {"id": "a/one#floor", "scene": "One", "x": 12, "y": 1, "w": 4, "h": 2})
         self.assertIsNone(nodes["a/two#floor"]["x"])
 
     def test_enabled_bounds_with_missing_numbers_have_no_centre(self):

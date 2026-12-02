@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Newtonsoft.Json;
@@ -10,6 +11,18 @@ namespace Guide.Core
         public string Scene;
         public double? X;
         public double? Y;
+        public double? W;
+        public double? H;
+
+        public bool HasArea => X.HasValue && Y.HasValue && W.HasValue && H.HasValue;
+
+        /// <summary>Distance from a position to this area; zero inside it.</summary>
+        public double DistanceTo(double x, double y)
+        {
+            var dx = Math.Max(0, Math.Abs(x - X.Value) - (W ?? 0) / 2);
+            var dy = Math.Max(0, Math.Abs(y - Y.Value) - (H ?? 0) / 2);
+            return Math.Sqrt(dx * dx + dy * dy);
+        }
     }
 
     public sealed class Edge
@@ -67,16 +80,21 @@ namespace Guide.Core
 
         public IEnumerable<Edge> EdgesFrom(string nodeId) => bySource[nodeId];
 
-        /// <summary>The node of a scene nearest to a position; null when it cannot be told.</summary>
-        public string NodeAt(string scene, double x, double y, string arrivedNode)
+        /// <summary>
+        /// Area of a scene the position is in: the smallest one containing it, else the last
+        /// known one, else the closest. Null when it cannot be told.
+        /// </summary>
+        public string NodeAt(string scene, double x, double y, string lastNode)
         {
             var candidates = byScene[scene].ToList();
-            var nearest = candidates
-                .Where(node => node.X.HasValue && node.Y.HasValue)
-                .OrderBy(node => (node.X.Value - x) * (node.X.Value - x) + (node.Y.Value - y) * (node.Y.Value - y))
+            var placed = candidates.Where(node => node.X.HasValue && node.Y.HasValue).ToList();
+            var inside = placed.Where(node => node.HasArea && node.DistanceTo(x, y) <= 0)
+                .OrderBy(node => node.W.Value * node.H.Value)
                 .FirstOrDefault();
-            if (nearest != null) return nearest.Id;
-            if (candidates.Any(node => node.Id == arrivedNode)) return arrivedNode;
+            if (inside != null) return inside.Id;
+            if (candidates.Any(node => node.Id == lastNode)) return lastNode;
+            var closest = placed.OrderBy(node => node.DistanceTo(x, y)).FirstOrDefault();
+            if (closest != null) return closest.Id;
             return candidates.Count == 1 ? candidates[0].Id : null;
         }
     }

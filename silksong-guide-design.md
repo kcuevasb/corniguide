@@ -9,12 +9,12 @@ Silksong is easy to get lost in. The mod shows an on-screen arrow toward the nex
 - PC, Steam copy, single player.
 - Act 1 main route only.
 - The mod picks the next objective from an ordered list, skipping what the save already has.
-- An arrow points to the exit of the current room that leads there, and updates on every room change.
+- An arrow points along the way there: to the next area inside the room, then to the exit.
 
 ## Non-goals (later)
 - Acts 2 and 3, and 100% collectibles ("nearest pending item" mode).
 - Fast travel (Bellway, Ventrica) in route calculation.
-- Platforming path inside a room. The arrow points at the exit, not how to jump there.
+- Jump-by-jump platforming path. The arrow guides area by area, not ledge by ledge.
 - Public release, settings menu, translations.
 
 ## Anti-goals
@@ -34,7 +34,9 @@ Silksong is easy to get lost in. The mod shows an on-screen arrow toward the nex
 - **Objective list:** a JSON file, editable without recompiling. Each step has a name, a target room or area, and the save condition that marks it done. Written from public guides; a sensible route, not a proven optimal one.
 - **Progress:** the current objective is the first step whose condition is false.
 - **Pathfinding:** breadth-first search over the graph, using only connections whose requirements the save meets. Unknown requirements count as blocked.
-- **Arrow target:** among the room's transition points, pick the one leading to the next room on the path.
+- **Arrow target (changed 2026-12-02, player choice "by areas"):** if the next step of the path stays in the room, point at the passage between the current area and the next one; once there, at the next area's centre. If the next step leaves the room, point at the matching transition point. Shortcuts appear by themselves when abilities open new connections.
+- **Current area:** the smallest area rectangle containing the player; between rectangles, keep the last one.
+- **Rejected:** reading terrain collisions (finer, but needs a model of Hornet's movement). Rooms with a single area still get a straight line.
 - **Arrow:** small, fixed at the top centre of the screen, level with the game's health display. It never moves; it rotates every frame to the direction from Hornet to the target, in a straight line.
 - **Legend:** small box at the top of the right third, horizontally centred in it and level with the health display. A "Siguiente objetivo" header, then two short lines: what to do, and where. Text is in Spanish.
 - **Story gates (added 2026-12-02):** when a boss, lever or door blocks the way, the arrow leads there first and the legend says what to do, in Spanish by kind (boss, switch, lock). If the player already did it and the mod cannot tell, this can cause a detour.

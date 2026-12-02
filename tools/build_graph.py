@@ -48,12 +48,14 @@ def convert(room_graph, map_logic, tokens):
         bounds = {node["id"]: node for node in shape["nodes"]}
         for node in room["nodes"]:
             area = bounds.get(node["id"], {})
-            x = y = None
+            x = y = w = h = None
             sizes = [area.get(f"annotation_{key}") for key in ("x", "y", "width", "height")]
             if area.get("annotation_enabled") and None not in sizes:
                 x = round(area["annotation_x"] + area["annotation_width"] / 2, 2)
                 y = round(area["annotation_y"] + area["annotation_height"] / 2, 2)
-            nodes[node["id"]] = {"id": node["id"], "scene": shape["in_game_id"], "x": x, "y": y}
+                w = round(area["annotation_width"], 2)
+                h = round(area["annotation_height"], 2)
+            nodes[node["id"]] = {"id": node["id"], "scene": shape["in_game_id"], "x": x, "y": y, "w": w, "h": h}
 
     ports = {port["id"]: port for room in room_graph["rooms"] for port in room["transitions"]}
     edges = []

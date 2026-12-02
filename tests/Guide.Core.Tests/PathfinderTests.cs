@@ -62,9 +62,6 @@ public class PathfinderTests
     public void UnknownSceneGivesNoNode() => Assert.Null(Graph.NodeAt("Cog_11", 0, 0, null));
 
     [Fact]
-    public void NodeAtPicksTheNearestArea() => Assert.Equal("ledge", Graph.NodeAt("A", 40, 1, "start"));
-
-    [Fact]
     public void NodeAtUsesArrivalWhenTheSceneHasNoBounds()
     {
         Assert.Equal("b", Graph.NodeAt("B", 0, 0, "b"));
