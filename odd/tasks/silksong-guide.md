@@ -36,6 +36,7 @@
 - T7/T8: dotnet 36/36, Python 10/10, every area of the first four rooms has a route to Moss Mother (offline). Review assessment from a5ae8b5: medium, under_budget.
 - Known limit: the route has the fewest steps, not the shortest distance.
 - In-game report (chapel): arrow aimed up-left at a floor-level passage. Fixed in 0.4.1: side-by-side areas and the goal area keep the player's height; log now records position and target. dotnet 39/39.
+- 2026-12-02: player confirmed in game (screenshot, chapel bench) that the arrow now points left with 0.4.1.
 
 ## Next step
 Player checks in game that the arrow follows the natural path (T6, T8).
