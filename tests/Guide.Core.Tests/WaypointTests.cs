@@ -35,7 +35,7 @@ public class WaypointTests
     [Fact]
     public void AtThePassageItPointsIntoTheNextArea()
     {
-        var guidance = At(70, 9);
+        var guidance = At(70, 8);
         Assert.Equal((70.0, 20.0), (guidance.TargetX.Value, guidance.TargetY.Value));
     }
 

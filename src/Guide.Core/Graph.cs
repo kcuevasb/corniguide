@@ -81,6 +81,17 @@ namespace Guide.Core
         public IEnumerable<Edge> EdgesFrom(string nodeId) => bySource[nodeId];
 
         /// <summary>
+        /// Some floors lie on the line between two areas, with the player a hair below it,
+        /// so look this far above the position first.
+        /// </summary>
+        private const double FloorSlack = 1;
+
+        private static Node SmallestAt(IEnumerable<Node> placed, double x, double y) =>
+            placed.Where(node => node.HasArea && node.DistanceTo(x, y) <= 0)
+                .OrderBy(node => node.W.Value * node.H.Value)
+                .FirstOrDefault();
+
+        /// <summary>
         /// Area of a scene the position is in: the smallest one containing it, else the last
         /// known one, else the closest. Null when it cannot be told.
         /// </summary>
@@ -88,9 +99,7 @@ namespace Guide.Core
         {
             var candidates = byScene[scene].ToList();
             var placed = candidates.Where(node => node.X.HasValue && node.Y.HasValue).ToList();
-            var inside = placed.Where(node => node.HasArea && node.DistanceTo(x, y) <= 0)
-                .OrderBy(node => node.W.Value * node.H.Value)
-                .FirstOrDefault();
+            var inside = SmallestAt(placed, x, y + FloorSlack) ?? SmallestAt(placed, x, y);
             if (inside != null) return inside.Id;
             if (candidates.Any(node => node.Id == lastNode)) return lastNode;
             var closest = placed.OrderBy(node => node.DistanceTo(x, y)).FirstOrDefault();

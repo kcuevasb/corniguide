@@ -8,7 +8,7 @@ using UnityEngine;
 
 namespace Guide.Plugin
 {
-    [BepInPlugin("kepa.silksong.guide", "Silksong Guide", "0.4.1")]
+    [BepInPlugin("kepa.silksong.guide", "Silksong Guide", "0.4.2")]
     public class Plugin : BaseUnityPlugin
     {
         private readonly Overlay overlay = new Overlay();

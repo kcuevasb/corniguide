@@ -37,6 +37,7 @@
 - Known limit: the route has the fewest steps, not the shortest distance.
 - In-game report (chapel): arrow aimed up-left at a floor-level passage. Fixed in 0.4.1: side-by-side areas and the goal area keep the player's height; log now records position and target. dotnet 39/39.
 - 2026-12-02: player confirmed in game (screenshot, chapel bench) that the arrow now points left with 0.4.1.
+- 0.4.2: the chapel bench floor lies on the line between two areas (log: at y 8 it aimed up). Areas are now looked up 1 unit above the player first. dotnet 42/42; in-game check pending.
 
 ## Next step
 Player checks in game that the arrow follows the natural path (T6, T8).
