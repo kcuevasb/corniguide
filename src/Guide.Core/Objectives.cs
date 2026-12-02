@@ -13,11 +13,27 @@ namespace Guide.Core
         public object Value;
     }
 
+    public sealed class Translation
+    {
+        public string What;
+        public string Where;
+    }
+
     public sealed class Step
     {
         public string Id;
         public string What;
         public string Where;
+
+        /// <summary>What and Where above are Spanish; these are the other languages.</summary>
+        public Translation En, Zh;
+
+        public string WhatIn(Texts texts) => In(texts)?.What ?? What;
+
+        public string WhereIn(Texts texts) => In(texts)?.Where ?? Where;
+
+        private Translation In(Texts texts) => texts.Code == "en" ? En : texts.Code == "zh" ? Zh : null;
+
         public string Node;
         public DoneCondition Done;
         public List<string> Grants;

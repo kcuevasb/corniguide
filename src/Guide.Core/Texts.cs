@@ -1,0 +1,92 @@
+using System;
+
+namespace Guide.Core
+{
+    public enum GuideLanguage
+    {
+        Auto,
+        Spanish,
+        English,
+        Chinese
+    }
+
+    /// <summary>Every phrase the player reads that does not come from the objective list.</summary>
+    public sealed class Texts
+    {
+        public string Code;
+
+        // Guidance.
+        public string Complete, NoRoute, Before, Here, InArea, Then;
+        public string Boss, Lever, Lock, Blockade, Fight, Something;
+
+        // Panel.
+        public string NextObjective, Done, LoadError, CheckLog;
+
+        // Settings screen.
+        public string Guide, Off, On, GuideHelp, Route, StoryOnly, RouteHelp, Style, StyleHelp;
+        public string Wish, Subtle, Banner, LanguageName, Automatic, LanguageHelp;
+
+        public static readonly Texts Spanish = new Texts
+        {
+            Code = "es",
+            Complete = "Acto 1 completado", NoRoute = "Sin ruta conocida", Before = "Antes: {0}{1}",
+            Here = " aquí", InArea = " en {0}", Then = "Para: {0}",
+            Boss = "jefe", Lever = "palanca", Lock = "cerradura", Blockade = "bloqueo", Fight = "combate",
+            Something = "algo pendiente",
+            NextObjective = "Siguiente objetivo", Done = "hecho", LoadError = "Error al cargar",
+            CheckLog = "Mira el registro de BepInEx",
+            Guide = "Guía", Off = "Desactivada", On = "Activada", GuideHelp = "Muestra la aguja y el objetivo",
+            Route = "Ruta", StoryOnly = "Solo pasarlo", RouteHelp = "El 100 % llega pronto",
+            Style = "Estilo del panel", StyleHelp = "Aspecto del cartel del objetivo",
+            Wish = "Deseo", Subtle = "Discreto", Banner = "Estandarte",
+            LanguageName = "Idioma", Automatic = "El del juego", LanguageHelp = "Los menús cambian al reabrirlos"
+        };
+
+        public static readonly Texts English = new Texts
+        {
+            Code = "en",
+            Complete = "Act 1 complete", NoRoute = "No known route", Before = "First: {0}{1}",
+            Here = " here", InArea = " in {0}", Then = "Then: {0}",
+            Boss = "boss", Lever = "lever", Lock = "lock", Blockade = "blockade", Fight = "fight",
+            Something = "something pending",
+            NextObjective = "Next objective", Done = "done", LoadError = "Failed to load",
+            CheckLog = "See the BepInEx log",
+            Guide = "Guide", Off = "Off", On = "On", GuideHelp = "Shows the needle and the objective",
+            Route = "Route", StoryOnly = "Story only", RouteHelp = "100 % is coming",
+            Style = "Panel style", StyleHelp = "Look of the objective panel",
+            Wish = "Wish", Subtle = "Subtle", Banner = "Banner",
+            LanguageName = "Language", Automatic = "Game language", LanguageHelp = "Menus change when reopened"
+        };
+
+        public static readonly Texts Chinese = new Texts
+        {
+            Code = "zh",
+            Complete = "第一幕已完成", NoRoute = "没有已知路线", Before = "先完成：{0}{1}",
+            Here = "（此处）", InArea = "（{0}）", Then = "之后：{0}",
+            Boss = "首领战", Lever = "拉杆", Lock = "锁", Blockade = "障碍", Fight = "战斗",
+            Something = "待办事项",
+            NextObjective = "下一个目标", Done = "已完成", LoadError = "加载失败",
+            CheckLog = "请查看 BepInEx 日志",
+            Guide = "指引", Off = "关闭", On = "开启", GuideHelp = "显示织针和目标",
+            Route = "路线", StoryOnly = "仅通关", RouteHelp = "全收集路线即将推出",
+            Style = "面板样式", StyleHelp = "目标面板的外观",
+            Wish = "祈愿", Subtle = "简洁", Banner = "旗帜",
+            LanguageName = "语言", Automatic = "跟随游戏", LanguageHelp = "重新打开菜单后生效"
+        };
+
+        /// <summary>The chosen language; Auto follows the game's code and falls back to English.</summary>
+        public static Texts For(GuideLanguage chosen, string gameCode)
+        {
+            switch (chosen)
+            {
+                case GuideLanguage.Spanish: return Spanish;
+                case GuideLanguage.English: return English;
+                case GuideLanguage.Chinese: return Chinese;
+                default:
+                    var code = gameCode ?? "";
+                    if (code.StartsWith("ES", StringComparison.Ordinal)) return Spanish;
+                    return code.StartsWith("ZH", StringComparison.Ordinal) ? Chinese : English;
+            }
+        }
+    }
+}

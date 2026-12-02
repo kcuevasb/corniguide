@@ -27,22 +27,24 @@ namespace Guide.Core
 
     public static class Navigator
     {
-        public const string NoRoute = "Sin ruta conocida";
-
         public static Guidance Compute(Graph graph, ObjectiveList objectives, Func<string, object> read, int offset,
-            string scene, double x, double y, string lastNode, ISet<string> markedDone)
+            string scene, double x, double y, string lastNode, ISet<string> markedDone, Texts texts = null)
         {
+            texts = texts ?? Texts.Spanish;
             var step = objectives.Current(read, offset);
-            if (step == null) return new Guidance { What = "Acto 1 completado", Where = "" };
+            if (step == null) return new Guidance { What = texts.Complete, Where = "" };
 
-            var guidance = new Guidance { What = step.What, Where = step.Where, Emblem = step.Kind };
+            var guidance = new Guidance
+            {
+                What = step.WhatIn(texts), Where = step.WhereIn(texts), Emblem = step.Kind
+            };
             var have = objectives.Abilities(read);
             have.UnionWith(markedDone);
             guidance.Node = graph.NodeAt(scene, x, y, lastNode, have);
             var route = Pathfinder.Find(graph, guidance.Node, step.Node, have);
             if (route == null)
             {
-                guidance.Where = NoRoute;
+                guidance.Where = texts.NoRoute;
                 return guidance;
             }
 
@@ -51,9 +53,10 @@ namespace Guide.Core
                 guidance.PendingEventId = route.PendingEventId;
                 var pending = graph.Events.First(e => e.Id == route.PendingEventId);
                 var here = graph.Node(pending.Node)?.Scene == scene;
-                guidance.What = "Antes: " + PendingText(pending.Kind) + (here ? " aquí" : InArea(pending.Node));
+                guidance.What = string.Format(texts.Before, PendingText(pending.Kind, texts),
+                    here ? texts.Here : InArea(pending.Node, texts));
                 guidance.Emblem = PendingEmblem(pending.Kind);
-                guidance.Where = "Para: " + step.What;
+                guidance.Where = string.Format(texts.Then, step.WhatIn(texts));
             }
 
             guidance.ExitScene = route.NextExitScene;
@@ -151,29 +154,29 @@ namespace Guide.Core
             }
         }
 
-        private static string PendingText(string kind)
+        private static string PendingText(string kind, Texts texts)
         {
             switch (kind)
             {
                 case "boss":
-                case "miniboss": return "jefe";
-                case "switch": return "palanca";
-                case "lock": return "cerradura";
-                case "blockade": return "bloqueo";
-                case "gauntlet": return "combate";
-                default: return "algo pendiente";
+                case "miniboss": return texts.Boss;
+                case "switch": return texts.Lever;
+                case "lock": return texts.Lock;
+                case "blockade": return texts.Blockade;
+                case "gauntlet": return texts.Fight;
+                default: return texts.Something;
             }
         }
 
         /// <summary>" en The Marrow" for a node of that region; empty when the id names none.</summary>
-        private static string InArea(string node)
+        private static string InArea(string node, Texts texts)
         {
             var slash = node.IndexOf('/');
             if (slash < 0) return "";
             var words = node.Substring(0, slash).Split('-')
                 .Select(word => word == "s" ? "'s" : char.ToUpperInvariant(word[0]) + word.Substring(1));
             // Ids spell a possessive as its own part: hunter-s-march.
-            return " en " + string.Join(" ", words).Replace(" 's", "'s");
+            return string.Format(texts.InArea, string.Join(" ", words).Replace(" 's", "'s"));
         }
     }
 }

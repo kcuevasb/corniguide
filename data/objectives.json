@@ -4,6 +4,8 @@
       "id": "moss-mother", "kind": "boss",
       "what": "Derrota a Moss Mother",
       "where": "Capilla en ruinas",
+      "en": { "what": "Defeat Moss Mother", "where": "Ruined Chapel" },
+      "zh": { "what": "击败 Moss Mother", "where": "Ruined Chapel" },
       "node": "moss-grotto/ruined-chapel#boss-arena",
       "done": {
         "field": "defeatedMossMother",
@@ -17,6 +19,8 @@
       "id": "silkspear", "kind": "ability",
       "what": "Consigue Silkspear",
       "where": "Mosshome, arriba",
+      "en": { "what": "Get Silkspear", "where": "Mosshome, upper part" },
+      "zh": { "what": "获得 Silkspear", "where": "Mosshome 上层" },
       "node": "bone-bottom/mosshome-upper#spire-platforms",
       "done": {
         "field": "hasNeedleThrow",
@@ -27,6 +31,8 @@
       "id": "bell-beast", "kind": "boss",
       "what": "Derrota a Bell Beast",
       "where": "The Marrow",
+      "en": { "what": "Defeat Bell Beast", "where": "The Marrow" },
+      "zh": { "what": "击败 Bell Beast", "where": "The Marrow" },
       "node": "the-marrow/the-marrow-bellway#boss-room",
       "done": {
         "field": "defeatedBellBeast",
@@ -40,6 +46,8 @@
       "id": "shrine-marrow", "kind": "bell",
       "what": "Toca la campana",
       "where": "Santuario de The Marrow",
+      "en": { "what": "Ring the bell", "where": "The Marrow bell shrine" },
+      "zh": { "what": "敲响大钟", "where": "The Marrow 钟殿" },
       "node": "the-marrow/the-marrow-bellshrine#room",
       "done": {
         "field": "bellShrineBoneForest",
@@ -53,6 +61,8 @@
       "id": "swift-step", "kind": "ability",
       "what": "Consigue Swift Step",
       "where": "Deep Docks, torre alta",
+      "en": { "what": "Get Swift Step", "where": "Deep Docks, tall spire" },
+      "zh": { "what": "获得 Swift Step", "where": "Deep Docks 高塔" },
       "node": "deep-docks/deep-docks-upper-spire#spire",
       "done": {
         "field": "hasDash",
@@ -63,6 +73,8 @@
       "id": "lace", "kind": "boss",
       "what": "Derrota a Lace",
       "where": "Deep Docks",
+      "en": { "what": "Defeat Lace", "where": "Deep Docks" },
+      "zh": { "what": "击败 Lace", "where": "Deep Docks" },
       "node": "deep-docks/deep-docks-lace-intro#switch-platform",
       "done": {
         "field": "defeatedLace1",
@@ -73,6 +85,8 @@
       "id": "shrine-docks", "kind": "bell",
       "what": "Toca la campana",
       "where": "Santuario de Deep Docks",
+      "en": { "what": "Ring the bell", "where": "Deep Docks bell shrine" },
+      "zh": { "what": "敲响大钟", "where": "Deep Docks 钟殿" },
       "node": "deep-docks/deep-docks-bellshrine#room",
       "done": {
         "field": "bellShrineWilds",
@@ -86,6 +100,8 @@
       "id": "fourth-chorus", "kind": "boss",
       "what": "Derrota a Fourth Chorus",
       "where": "Far Fields",
+      "en": { "what": "Defeat Fourth Chorus", "where": "Far Fields" },
+      "zh": { "what": "击败 Fourth Chorus", "where": "Far Fields" },
       "node": "far-fields/far-fields-chorus#boss-arena",
       "done": {
         "field": "defeatedSongGolem",
@@ -99,6 +115,8 @@
       "id": "drifters-cloak", "kind": "ability",
       "what": "Consigue Drifter's Cloak",
       "where": "Costurera de Far Fields",
+      "en": { "what": "Get Drifter's Cloak", "where": "Far Fields seamstress" },
+      "zh": { "what": "获得 Drifter's Cloak", "where": "Far Fields 裁缝处" },
       "node": "far-fields/far-fields-pinstress-hut-interior#room",
       "done": {
         "field": "hasBrolly",
@@ -109,6 +127,8 @@
       "id": "shrine-greymoor", "kind": "bell",
       "what": "Toca la campana",
       "where": "Santuario de Greymoor",
+      "en": { "what": "Ring the bell", "where": "Greymoor bell shrine" },
+      "zh": { "what": "敲响大钟", "where": "Greymoor 钟殿" },
       "node": "greymoor/greymoor-bellshrine#room",
       "done": {
         "field": "bellShrineGreymoor",
@@ -122,6 +142,8 @@
       "id": "cling-grip", "kind": "ability",
       "what": "Consigue Cling Grip",
       "where": "Shellwood",
+      "en": { "what": "Get Cling Grip", "where": "Shellwood" },
+      "zh": { "what": "获得 Cling Grip", "where": "Shellwood" },
       "node": "shellwood/cling-grip-room#upper-level",
       "done": {
         "field": "hasWalljump",
@@ -132,6 +154,8 @@
       "id": "shrine-shellwood", "kind": "bell",
       "what": "Toca la campana",
       "where": "Santuario de Shellwood",
+      "en": { "what": "Ring the bell", "where": "Shellwood bell shrine" },
+      "zh": { "what": "敲响大钟", "where": "Shellwood 钟殿" },
       "node": "shellwood/shellwood-bellshrine#room",
       "done": {
         "field": "bellShrineShellwood",
@@ -145,6 +169,8 @@
       "id": "widow", "kind": "boss",
       "what": "Derrota a Widow",
       "where": "Bellhart",
+      "en": { "what": "Defeat Widow", "where": "Bellhart" },
+      "zh": { "what": "击败 Widow", "where": "Bellhart" },
       "node": "bellhart/widow-boss-fight#arena",
       "done": {
         "field": "spinnerDefeated",
@@ -158,6 +184,8 @@
       "id": "shrine-bellhart", "kind": "bell",
       "what": "Toca la campana",
       "where": "Santuario de Bellhart",
+      "en": { "what": "Ring the bell", "where": "Bellhart bell shrine" },
+      "zh": { "what": "敲响大钟", "where": "Bellhart 钟殿" },
       "node": "bellhart/widow-boss-fight#arena",
       "done": {
         "field": "bellShrineBellhart",
@@ -171,6 +199,8 @@
       "id": "last-judge", "kind": "boss",
       "what": "Derrota a Last Judge",
       "where": "Blasted Steps",
+      "en": { "what": "Defeat Last Judge", "where": "Blasted Steps" },
+      "zh": { "what": "击败 Last Judge", "where": "Blasted Steps" },
       "node": "blasted-steps/last-judge-arena#room",
       "done": {
         "field": "defeatedLastJudge",
