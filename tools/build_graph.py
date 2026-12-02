@@ -1,0 +1,109 @@
+"""Convert the randomizer room data into the compact graph used by the mod.
+
+Usage: py tools/build_graph.py ROOM_GRAPH_JSON MAP_LOGIC_JSON
+"""
+import collections
+import json
+import pathlib
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+
+
+def resolve(token, tokens):
+    """Return "always", "never" or the ability name a token stands for."""
+    if token in tokens["exact"]:
+        return tokens["exact"][token]
+    for prefix, value in tokens["prefix"].items():
+        if token.startswith(prefix):
+            return value
+    if token.startswith(tuple(tokens["keep"])):
+        return token
+    return "never"
+
+
+def alternatives(dnf, tokens):
+    if not dnf:
+        return [[]]
+    result = []
+    for clause in dnf:
+        values = [resolve(token, tokens) for token in clause]
+        if "never" in values:
+            continue
+        needed = sorted({value for value in values if value != "always"})
+        if not needed:
+            return [[]]
+        if needed not in result:
+            result.append(needed)
+    return result
+
+
+def convert(room_graph, map_logic, tokens):
+    geometry = {room["id"]: room for room in map_logic["room_geometry"]["rooms"]}
+    nodes = {}
+    for room in room_graph["rooms"]:
+        shape = geometry.get(room["id"])
+        if shape is None or not shape.get("in_game_id"):
+            continue
+        bounds = {node["id"]: node for node in shape["nodes"]}
+        for node in room["nodes"]:
+            area = bounds.get(node["id"], {})
+            x = y = None
+            sizes = [area.get(f"annotation_{key}") for key in ("x", "y", "width", "height")]
+            if area.get("annotation_enabled") and None not in sizes:
+                x = round(area["annotation_x"] + area["annotation_width"] / 2, 2)
+                y = round(area["annotation_y"] + area["annotation_height"] / 2, 2)
+            nodes[node["id"]] = {"id": node["id"], "scene": shape["in_game_id"], "x": x, "y": y}
+
+    ports = {port["id"]: port for room in room_graph["rooms"] for port in room["transitions"]}
+    edges = []
+
+    def add(row, source, target, exit_scene):
+        if row.get("logic_status") != "active" or row["requirement"]["mode"] == "unresolved":
+            return
+        if source not in nodes or target not in nodes:
+            return
+        any_of = alternatives(row["requirement"]["dnf"], tokens)
+        if any_of:
+            edges.append({"from": source, "to": target, "exitScene": exit_scene, "any": any_of})
+
+    for room in room_graph["rooms"]:
+        for row in room["connections"]:
+            add(row, row.get("source_node_id"), row.get("target_node_id"), None)
+        for row in room["transitions"]:
+            port = ports.get(row["target"].get("port_id"))
+            target = port.get("source_node_id") if port else None
+            if target in nodes:
+                add(row, row.get("source_node_id"), target, nodes[target]["scene"])
+
+    return {"nodes": list(nodes.values()), "edges": edges}
+
+
+def unmapped(room_graph, tokens):
+    counts = collections.Counter(
+        token
+        for room in room_graph["rooms"]
+        for row in room["connections"] + room["transitions"]
+        for clause in row["requirement"]["dnf"]
+        for token in clause
+    )
+    return [(t, n) for t, n in counts.most_common() if resolve(t, tokens) == "never"]
+
+
+def load(path):
+    return json.loads(pathlib.Path(path).read_text(encoding="utf-8"))
+
+
+def main(room_graph_path, map_logic_path):
+    room_graph = load(room_graph_path)
+    tokens = load(ROOT / "data" / "tokens.json")
+    graph = convert(room_graph, load(map_logic_path), tokens)
+    output = ROOT / "data" / "graph.json"
+    output.write_text(json.dumps(graph, separators=(",", ":")), encoding="utf-8")
+    skipped = unmapped(room_graph, tokens)
+    print(f"nodes={len(graph['nodes'])} edges={len(graph['edges'])}")
+    print(f"unmapped tokens={len(skipped)}; most frequent: {skipped[:8]}")
+
+
+if __name__ == "__main__":
+    main(*sys.argv[1:3])

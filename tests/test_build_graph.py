@@ -1,0 +1,95 @@
+import json
+import pathlib
+import sys
+import unittest
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+
+from build_graph import convert  # noqa: E402
+
+TOKENS = {
+    "exact": {"capability:free": "always", "item:cling-grip": "clingGrip"},
+    "prefix": {"mapper:dash-direction:": "dash"},
+    "keep": ["event:"],
+}
+
+
+def requirement(*alternatives):
+    return {"mode": "expression", "dnf": [list(a) for a in alternatives]}
+
+
+def room_graph(dnf):
+    def port(room, alias, target):
+        return {
+            "id": f"{room}@{alias}",
+            "source_node_id": f"{room}#floor",
+            "target": {"port_id": target},
+            "requirement": requirement(*dnf),
+            "logic_status": "active",
+        }
+
+    return {"rooms": [
+        {"id": "a/one", "nodes": [{"id": "a/one#floor"}], "connections": [],
+         "transitions": [port("a/one", "r", "a/two@l")]},
+        {"id": "a/two", "nodes": [{"id": "a/two#floor"}], "connections": [],
+         "transitions": [port("a/two", "l", "a/one@r")]},
+    ]}
+
+
+MAP_LOGIC = {"room_geometry": {"rooms": [
+    {"id": "a/one", "in_game_id": "One", "nodes": [
+        {"id": "a/one#floor", "annotation_enabled": True, "annotation_x": 10,
+         "annotation_y": 0, "annotation_width": 4, "annotation_height": 2}]},
+    {"id": "a/two", "in_game_id": "Two", "nodes": [{"id": "a/two#floor"}]},
+]}}
+
+
+def edges_for(*dnf):
+    return convert(room_graph(dnf), MAP_LOGIC, TOKENS)["edges"]
+
+
+class ConvertTests(unittest.TestCase):
+    def test_unmapped_token_drops_alternative(self):
+        edge = edges_for(["mystery:token"], ["item:cling-grip"])[0]
+        self.assertEqual(edge["any"], [["clingGrip"]])
+
+    def test_edge_with_no_alternative_is_omitted(self):
+        self.assertEqual(edges_for(["mystery:token"]), [])
+
+    def test_always_token_is_removed_from_clause(self):
+        edge = edges_for(["capability:free", "mapper:dash-direction:left"])[0]
+        self.assertEqual(edge["any"], [["dash"]])
+
+    def test_event_token_is_kept_so_objectives_can_grant_it(self):
+        edge = edges_for(["event:door-opened"])[0]
+        self.assertEqual(edge["any"], [["event:door-opened"]])
+
+    def test_empty_requirement_is_free(self):
+        self.assertEqual(edges_for([])[0]["any"], [[]])
+
+    def test_node_carries_scene_and_bounds_centre(self):
+        nodes = {n["id"]: n for n in convert(room_graph([[]]), MAP_LOGIC, TOKENS)["nodes"]}
+        self.assertEqual(nodes["a/one#floor"], {"id": "a/one#floor", "scene": "One", "x": 12, "y": 1})
+        self.assertIsNone(nodes["a/two#floor"]["x"])
+
+    def test_enabled_bounds_with_missing_numbers_have_no_centre(self):
+        map_logic = {"room_geometry": {"rooms": [
+            {"id": "a/one", "in_game_id": "One", "nodes": [
+                {"id": "a/one#floor", "annotation_enabled": True, "annotation_x": 10,
+                 "annotation_y": 0, "annotation_width": None, "annotation_height": 2}]},
+        ]}}
+        node = convert(room_graph([[]]), map_logic, TOKENS)["nodes"][0]
+        self.assertEqual((node["x"], node["y"]), (None, None))
+
+
+class GeneratedGraphTests(unittest.TestCase):
+    def test_transition_edge_carries_exit_scene(self):
+        graph = json.loads((ROOT / "data" / "graph.json").read_text(encoding="utf-8"))
+        scene = {n["id"]: n["scene"] for n in graph["nodes"]}
+        exits = {(scene[e["from"]], e["exitScene"]) for e in graph["edges"] if e["exitScene"]}
+        self.assertIn(("Tut_01", "Tut_02"), exits)
+
+
+if __name__ == "__main__":
+    unittest.main()
