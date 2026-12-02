@@ -13,27 +13,42 @@ horizontal) over its upper part that the source data ignores. Its direction and 
 no edge was added. A player's report crossing that room would settle it.
 The gap only affects guiding to the Last Judge; it does not block Act 2 steps.
 
-## Order (one source, not played)
+## Steps (not played)
 
-Nintendo Life progression guide, read 2026-12-03. Save fields exist in PlayerData; none observed in game.
+Order from the Nintendo Life progression guide (read 2026-12-03), except that the Vaultkeeper's melody
+moved after Faydown Cloak: the map reaches it only with that cloak. Each save field was found inside the
+scene where it is used (string search of the scene's components); none was observed in a real save.
 
-1. Choral Chambers, then Songclave (field: to find)
-2. Cogwork Dancers: defeatedCogworkDancers
-3. Vaultkeeper's melody, Whispering Vaults: HasMelodyLibrarian
-4. Clawline, Underworks: hasHarpoonDash
-5. Faydown Cloak, Mount Fay: hasDoubleJump
-6. Architect's melody, Cogwork Core top: HasMelodyArchitect
-7. Conductor's melody, High Halls: HasMelodyConductor
-8. Play the three at the statues: UnlockedMelodyLift (meaning to confirm)
-9. Final boss, The Cradle (field: to find; the source does not name it)
+| # | Step | Save field | Map node |
+|---|------|------------|----------|
+| 1 | Reach Songclave | visitedEnclave | choral-chambers/songclave#base |
+| 2 | Cogwork Dancers | defeatedCogworkDancers | cogwork-core/cog-dancers#bossarena |
+| 3 | Clawline | hasHarpoonDash | underworks/underworks-clawline-room#clawline-statue |
+| 4 | Faydown Cloak | hasDoubleJump | mount-fay/fayforn#fayforn |
+| 5 | Vaultkeeper's melody (Library_08) | HasMelodyLibrarian | whispering-vaults/whispering-vaults-bench#cardinius |
+| 6 | Architect's melody (Cog_09) | HasMelodyArchitect | cogwork-core/cogwork-core-architect-s-melody#melody-puzzle |
+| 7 | Conductor's melody (Hang_12) | HasMelodyConductor | high-halls/high-halls-conductor#room |
+| 8 | Play the three at the statues (Cog_Dancers) | UnlockedMelodyLift | cogwork-core/cog-dancers#bossarena |
+| 9 | Final boss, Cradle_03 | CompletedEndings, any value but None | the-cradle/act2-gms-arena#arena |
+
+Open: step 8's meaning and step 9 need a real save to confirm. CompletedEndings is a flags value
+(None=0), so its step needs a "not zero" condition; `equals` cannot say that.
+
+## Map gaps (RealGraphTests asserts them)
+
+- Clawline room: entered only with Clawline or Faydown Cloak in the source data.
+- Mount Fay: climbed only with `mapper:enemy-type-pogo:Peaks Drifter:none`; whether "none" means no
+  special technique is not confirmed, so the converter still rejects it.
+- No way back out of `mount-fay/fayforn#fayforn` or of the Conductor's room (one-way or fast travel,
+  which the graph does not model). The guide would say it knows no route from there.
 
 ## Tasks
 
-- [ ] A1 Confirm each field and find the two missing ones in the game's code
-- [ ] A2 Pick each step's map node; a test that every step is reachable in order
-- [ ] A3 Act conditions: state:act-2 / mapper:act-2 open once act2Started
+- [x] A1 Find each save field (found in game files; unconfirmed in a real save)
+- [ ] A2 Map node per step: chosen and tested, but the four gaps above stay open
+- [x] A3 state:act-2 / mapper:act-2 open once act2Started; each melody opens what asks for it
 - [ ] A4 count: requirements read from the save where Act 2 needs them (silkheart)
-- [ ] A5 Texts in es, en, zh and game names
+- [ ] A5 Objectives with texts in es, en, zh and game names; "not zero" done condition
 - [ ] A6 README, version, build; publishing is the owner's decision
 
-Next step: A1.
+Next step: close the A2 gaps before A5, or the needle goes silent in the middle of Act 2.

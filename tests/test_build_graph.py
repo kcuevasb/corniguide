@@ -6,7 +6,7 @@ import unittest
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
-from build_graph import convert  # noqa: E402
+from build_graph import convert, resolve  # noqa: E402
 
 TOKENS = {
     "exact": {"capability:free": "always", "item:cling-grip": "clingGrip"},
@@ -101,6 +101,20 @@ class EventTests(unittest.TestCase):
 
     def test_event_that_cannot_be_done_is_omitted(self):
         self.assertEqual(self.events(["mystery:token"]), [])
+
+
+class TokenTests(unittest.TestCase):
+    def test_act_two_ways_need_act_two(self):
+        tokens = json.loads((ROOT / "data" / "tokens.json").read_text(encoding="utf-8"))
+        for token in ("mapper:act-2", "state:act-2"):
+            self.assertEqual("act2", resolve(token, tokens), token)
+        self.assertEqual("never", resolve("state:act-3", tokens))
+
+    def test_each_melody_opens_what_asks_for_it(self):
+        tokens = json.loads((ROOT / "data" / "tokens.json").read_text(encoding="utf-8"))
+        for name, ability in (("Architect", "melodyArchitect"), ("Conductor", "melodyConductor"),
+                              ("Vaultkeeper", "melodyVaultkeeper")):
+            self.assertEqual(ability, resolve(f"received:{name}'s Melody", tokens))
 
 
 class GeneratedGraphTests(unittest.TestCase):

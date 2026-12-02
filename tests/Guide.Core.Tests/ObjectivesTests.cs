@@ -44,6 +44,20 @@ public class ObjectivesTests
     }
 
     [Fact]
+    public void ActTwoOpensOnlyOnceTheSaveSaysItStarted()
+    {
+        Assert.DoesNotContain("act2", List.Abilities(Save()));
+        Assert.Contains("act2", List.Abilities(Save(("act2Started", true))));
+    }
+
+    [Theory]
+    [InlineData("HasMelodyArchitect", "melodyArchitect")]
+    [InlineData("HasMelodyConductor", "melodyConductor")]
+    [InlineData("HasMelodyLibrarian", "melodyVaultkeeper")]
+    public void EachMelodyIsReadFromTheSave(string field, string ability) =>
+        Assert.Contains(ability, List.Abilities(Save((field, true))));
+
+    [Fact]
     public void AbilitiesComeFromTheSaveAndFinishedSteps()
     {
         var have = List.Abilities(Save(("hasDash", true), ("hasWalljump", true), ("hasNeedleThrow", true), ("fb", true)));

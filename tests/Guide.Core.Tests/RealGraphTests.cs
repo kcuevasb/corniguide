@@ -69,6 +69,45 @@ public class RealGraphTests
         Assert.Equal("last-judge", string.Join(", ", unreachable));
     }
 
+    // The Act 2 route before it becomes objectives: the save field of each step and the
+    // map node where the game's own scene reads it.
+    private static readonly (string Field, string Node)[] ActTwo =
+    {
+        ("visitedEnclave", "choral-chambers/songclave#base"),
+        ("defeatedCogworkDancers", "cogwork-core/cog-dancers#bossarena"),
+        ("hasHarpoonDash", "underworks/underworks-clawline-room#clawline-statue"),
+        ("hasDoubleJump", "mount-fay/fayforn#fayforn"),
+        ("HasMelodyLibrarian", "whispering-vaults/whispering-vaults-bench#cardinius"),
+        ("HasMelodyArchitect", "cogwork-core/cogwork-core-architect-s-melody#melody-puzzle"),
+        ("HasMelodyConductor", "high-halls/high-halls-conductor#room"),
+        ("UnlockedMelodyLift", "cogwork-core/cog-dancers#bossarena"),
+        ("CompletedEndings", "the-cradle/act2-gms-arena#arena")
+    };
+
+    [Fact]
+    public void EveryActTwoPointIsReachableInOrderFromTheLastJudge()
+    {
+        var graph = Load();
+        var steps = ObjectiveList.Load(File.ReadAllText(Path.Combine(DataFolder(), "objectives.json")));
+        var done = new HashSet<string>(steps.Steps.Select(step => step.Done.Field)) { "act2Started" };
+        Func<string, object> save = field => done.Contains(field);
+        var from = steps.Steps.Last().Node;
+        var unreachable = new List<string>();
+        foreach (var (field, node) in ActTwo)
+        {
+            Assert.True(graph.Node(node) != null, "not on the map: " + node);
+            if (Pathfinder.Find(graph, from, node, steps.Abilities(save)) == null) unreachable.Add(field);
+            done.Add(field);
+            from = node;
+        }
+        // Known gaps in the map data, each leg walked from the previous point:
+        // the Clawline room is entered only with Clawline or Faydown Cloak; Mount Fay is
+        // climbed only with a pogo technique the converter does not accept; and there is
+        // no way back out of the Faydown Cloak spot or of the Conductor's room.
+        Assert.Equal("hasHarpoonDash, hasDoubleJump, HasMelodyLibrarian, UnlockedMelodyLift",
+            string.Join(", ", unreachable));
+    }
+
     // Exits logged by the plugin inside the real game for the first room.
     [Fact]
     public void FirstRouteLeavesThroughAnExitTheGameReallyHas()

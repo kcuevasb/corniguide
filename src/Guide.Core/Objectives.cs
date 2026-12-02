@@ -54,7 +54,7 @@ namespace Guide.Core
 
     public sealed class ObjectiveList
     {
-        /// <summary>Save fields that give each movement ability the graph asks for.</summary>
+        /// <summary>Save fields that give each ability, or open each act, the graph asks for.</summary>
         private static readonly Dictionary<string, string> AbilityFields = new Dictionary<string, string>
         {
             ["dash"] = "hasDash",
@@ -64,7 +64,11 @@ namespace Guide.Core
             ["harpoon"] = "hasHarpoonDash",
             ["silkSoar"] = "hasSuperJump",
             ["needolin"] = "hasNeedolin",
-            ["silkSpear"] = "hasNeedleThrow"
+            ["silkSpear"] = "hasNeedleThrow",
+            ["act2"] = "act2Started",
+            ["melodyArchitect"] = "HasMelodyArchitect",
+            ["melodyConductor"] = "HasMelodyConductor",
+            ["melodyVaultkeeper"] = "HasMelodyLibrarian"
         };
 
         private sealed class Data
