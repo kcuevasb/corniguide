@@ -8,12 +8,17 @@ using UnityEngine;
 
 namespace Guide.Plugin
 {
-    [BepInPlugin("kepa.silksong.guide", "Silksong Guide", "0.4.2")]
+    [BepInPlugin("kepa.silksong.guide", "KEPA", "0.5.0")]
     public class Plugin : BaseUnityPlugin
     {
-        private readonly Overlay overlay = new Overlay();
+        private Overlay overlay;
+        private Needle needle;
         private readonly HashSet<string> markedDone = new HashSet<string>();
-        private ConfigEntry<KeyCode> hideKey, previousKey, nextKey, doneKey;
+        private ConfigEntry<KeyCode> hideKey, previousKey, nextKey, doneKey, styleKey;
+        private ConfigEntry<bool> enabledEntry;
+        private ConfigEntry<PanelStyle> panelStyle;
+        private Vector2? lastHero;
+        private Vector2 heroVelocity;
         private Graph graph;
         private ObjectiveList objectives;
         private Guidance guidance;
@@ -29,12 +34,18 @@ namespace Guide.Plugin
             previousKey = Config.Bind("Keys", "PreviousStep", KeyCode.F7, "Go back one objective");
             nextKey = Config.Bind("Keys", "NextStep", KeyCode.F8, "Skip one objective");
             doneKey = Config.Bind("Keys", "MarkDone", KeyCode.F9, "I already did the pending boss or lever");
+            styleKey = Config.Bind("Keys", "NextStyle", KeyCode.F10, "Change the panel style");
+            enabledEntry = Config.Bind("General", "Enabled", true, "Show the guide");
+            panelStyle = Config.Bind("Look", "PanelStyle", PanelStyle.Deseo, "Look of the objective panel");
+            var art = new Art(Path.Combine(Path.GetDirectoryName(Info.Location), "art"), Logger);
+            overlay = new Overlay(art);
+            needle = new Needle(art);
             try
             {
                 var folder = Path.GetDirectoryName(Info.Location);
                 graph = Graph.Load(File.ReadAllText(Path.Combine(folder, "graph.json")));
                 objectives = ObjectiveList.Load(File.ReadAllText(Path.Combine(folder, "objectives.json")));
-                Logger.LogInfo("Silksong Guide loaded: " + objectives.Steps.Count + " objectives");
+                Logger.LogInfo("KEPA loaded: " + objectives.Steps.Count + " objectives");
             }
             catch (Exception error)
             {
@@ -54,6 +65,9 @@ namespace Guide.Plugin
                 nextRefresh = 0;
             }
 
+            if (Input.GetKeyDown(styleKey.Value))
+                panelStyle.Value = (PanelStyle)(((int)panelStyle.Value + 1) % 3);
+
             if (loadError != null) return;
             var current = GameState.SceneName;
             if (current != scene)
@@ -61,6 +75,7 @@ namespace Guide.Plugin
                 node = Navigator.Arrival(graph, node, current);
                 scene = current;
                 guidance = null;
+                lastHero = null;
                 nextRefresh = 0;
             }
             if (!GameState.TryGetHeroPosition(out var hero)) return;
@@ -78,6 +93,20 @@ namespace Guide.Plugin
                 nextRefresh = Time.unscaledTime + 0.5f;
                 Refresh(hero);
             }
+
+            Animate(hero);
+        }
+
+        private void Animate(Vector2 hero)
+        {
+            var dt = Time.unscaledDeltaTime;
+            if (dt <= 0) return;
+            // Smoothed, and capped so a teleport does not whip the silk around.
+            var moved = lastHero.HasValue ? Vector2.ClampMagnitude((hero - lastHero.Value) / dt, 30) : Vector2.zero;
+            heroVelocity = Vector2.Lerp(heroVelocity, moved, Mathf.Min(1, dt * 10));
+            lastHero = hero;
+            var direction = guidance != null && target.HasValue ? target.Value - hero : (Vector2?)null;
+            needle.Animate(direction, heroVelocity, dt);
         }
 
         private void Move(int delta)
@@ -110,15 +139,16 @@ namespace Guide.Plugin
 
         private void OnGUI()
         {
-            if (hidden || !GameState.TryGetHeroPosition(out var hero)) return;
+            if (Event.current.type != EventType.Repaint) return;
+            if (hidden || !enabledEntry.Value || !GameState.TryGetHeroPosition(out _)) return;
             if (loadError != null)
             {
-                overlay.Draw(null, "Guía", "Error al cargar", "Mira el registro de BepInEx");
+                overlay.Draw(panelStyle.Value, "KEPA", "Error al cargar", "Mira el registro de BepInEx", null);
                 return;
             }
             if (guidance == null) return;
-            var direction = target.HasValue ? target.Value - hero : (Vector2?)null;
-            overlay.Draw(direction, "Siguiente objetivo", guidance.What, guidance.Where);
+            needle.Draw();
+            overlay.Draw(panelStyle.Value, "Siguiente objetivo", guidance.What, guidance.Where, guidance.Emblem);
         }
     }
 }

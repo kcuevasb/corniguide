@@ -1,6 +1,6 @@
-# Silksong Guide
+# KEPA
 
-In-game guide mod for Hollow Knight: Silksong (BepInEx 5).
+In-game guide mod for Hollow Knight: Silksong (BepInEx 5). Hornet's needle points the way and a panel says what to do next. The player-facing text is in Spanish.
 
 ## Setup
 1. Install .NET SDK 8.
@@ -10,7 +10,12 @@ In-game guide mod for Hollow Knight: Silksong (BepInEx 5).
 5. `dotnet build src/Guide.Plugin` builds and copies the plugin.
 
 ## Keys
-F6 show/hide, F7 previous objective, F8 skip objective, F9 mark the pending boss or lever as done (until restart). Change them in `BepInEx/config/kepa.silksong.guide.cfg`.
+F6 show/hide, F7 previous objective, F8 skip objective, F9 mark the pending boss or lever as done (until restart), F10 next panel style. Change them in `BepInEx/config/kepa.silksong.guide.cfg`.
+
+## Look
+In the same file: `Enabled` turns the guide off, `PanelStyle` is `Deseo` (default), `Discreto` or `Estandarte`.
+
+The art in `art/` is drawn by `py tools/make_art.py` (needs Pillow). No game images or fonts are used.
 
 ## Known gaps
 - No known route across one Blasted Steps ledge before Last Judge.
@@ -19,6 +24,7 @@ F6 show/hide, F7 previous objective, F8 skip objective, F9 mark the pending boss
 ## Tests
 - `dotnet test tests/Guide.Core.Tests`
 - `py -m unittest tests/test_build_graph.py`
+- `py -m unittest tests/test_make_art.py`
 
 ## Uninstalling BepInEx (manual install)
 Delete `winhttp.dll`, `doorstop_config.ini`, `.doorstop_version`, `steam_appid.txt` and the `BepInEx` folder from the game folder.

@@ -7,6 +7,7 @@
   <ItemGroup>
     <Reference Include="BepInEx" HintPath="$(BepInExCoreDir)/BepInEx.dll" Private="false" />
     <Reference Include="UnityEngine.InputLegacyModule" HintPath="$(GameManagedDir)/UnityEngine.InputLegacyModule.dll" Private="false" />
+    <Reference Include="UnityEngine.ImageConversionModule" HintPath="$(GameManagedDir)/UnityEngine.ImageConversionModule.dll" Private="false" />
     <Reference Include="Assembly-CSharp" HintPath="$(GameManagedDir)/Assembly-CSharp.dll" Private="false" />
     <Reference Include="UnityEngine" HintPath="$(GameManagedDir)/UnityEngine.dll" Private="false" />
     <Reference Include="UnityEngine.CoreModule" HintPath="$(GameManagedDir)/UnityEngine.CoreModule.dll" Private="false" />
@@ -18,5 +19,9 @@
   </ItemGroup>
   <Target Name="Deploy" AfterTargets="Build" Condition="'$(PluginDeployDir)' != ''">
     <Copy SourceFiles="$(TargetPath);$(TargetDir)Guide.Core.dll;../../data/graph.json;../../data/objectives.json" DestinationFolder="$(PluginDeployDir)" />
+    <ItemGroup>
+      <ArtFiles Include="../../art/*.png" />
+    </ItemGroup>
+    <Copy SourceFiles="@(ArtFiles)" DestinationFolder="$(PluginDeployDir)/art" />
   </Target>
 </Project>

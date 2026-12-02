@@ -2,69 +2,151 @@ using UnityEngine;
 
 namespace Guide.Plugin
 {
-    /// <summary>Arrow at the top centre, legend at the top of the right third.</summary>
+    internal enum PanelStyle
+    {
+        Deseo,
+        Discreto,
+        Estandarte
+    }
+
+    /// <summary>Objective panel at the top of the right third, in the player's style.</summary>
     internal sealed class Overlay
     {
-        private const int Size = 64;
-        private Texture2D arrow;
-        private GUIStyle header;
-        private GUIStyle line;
+        private static readonly Color White = new Color32(0xf4, 0xf4, 0xf0, 0xff);
+        private static readonly Color Soft = new Color32(0xd3, 0xd8, 0xd5, 0xff);
+        private static readonly Color Red = new Color32(0xe0, 0x52, 0x5f, 0xff);
+        private static readonly Color Rose = new Color32(0xf0, 0xa9, 0xaf, 0xff);
 
-        /// <param name="direction">World direction from Hornet to the target; null hides the arrow.</param>
-        public void Draw(Vector2? direction, string title, string what, string where)
+        private readonly Art art;
+        private GUIStyle header, what, where;
+
+        public Overlay(Art art) => this.art = art;
+
+        public void Draw(PanelStyle style, string title, string task, string place, string emblem)
         {
             Prepare();
-            var centreY = Screen.height * 0.09f;
-
-            if (direction.HasValue)
+            var icon = emblem == null ? null : art.Get("emblem_" + emblem);
+            var centreX = Screen.width * 5f / 6f;
+            var top = Screen.height * 0.045f;
+            switch (style)
             {
-                var side = Screen.height * 0.055f;
-                var centre = new Vector2(Screen.width * 0.5f, centreY);
-                // World y points up and GUI y points down; the texture points right.
-                var angle = -Mathf.Atan2(direction.Value.y, direction.Value.x) * Mathf.Rad2Deg;
-                var matrix = GUI.matrix;
-                GUIUtility.RotateAroundPivot(angle, centre);
-                GUI.DrawTexture(new Rect(centre.x - side / 2, centre.y - side / 2, side, side), arrow);
-                GUI.matrix = matrix;
+                case PanelStyle.Estandarte:
+                    Banner(centreX, top, title, task, place, icon);
+                    break;
+                case PanelStyle.Discreto:
+                    Plain(centreX, top, task, place, icon);
+                    break;
+                default:
+                    Wish(centreX, top, title, task, place, icon);
+                    break;
             }
+        }
 
-            var height = header.fontSize * 1.4f;
-            var box = new Rect(Screen.width * 5f / 6f - Screen.width * 0.11f, centreY - height * 1.5f,
-                Screen.width * 0.22f, height * 3.3f);
-            GUI.Box(box, GUIContent.none);
-            GUI.Label(new Rect(box.x, box.y + height * 0.1f, box.width, height), title, header);
-            GUI.Label(new Rect(box.x, box.y + height * 1.1f, box.width, height), what, line);
-            GUI.Label(new Rect(box.x, box.y + height * 2.1f, box.width, height), where, line);
+        private static float PanelWidth => Mathf.Min(Screen.width * 0.22f, Screen.height * 0.4f);
+
+        private void Wish(float centreX, float top, string title, string task, string place, Texture2D icon)
+        {
+            var width = PanelWidth;
+            var gap = Screen.height * 0.006f;
+            var iconSide = icon == null ? 0 : Screen.height * 0.04f;
+            var inner = width - gap * 4;
+            var height = gap * 3 + iconSide + Height(header, title, inner) + Height(what, task, inner)
+                + Height(where, place, inner) + gap * 3;
+
+            var previous = GUI.color;
+            GUI.color = new Color(0.02f, 0.02f, 0.02f, 0.72f);
+            GUI.DrawTexture(new Rect(centreX - width / 2, top, width, height), Texture2D.whiteTexture);
+            GUI.color = previous;
+            Flourish(centreX, top, width, false);
+            Flourish(centreX, top + height, width, true);
+
+            var y = top + gap * 3;
+            y = Icon(centreX, y, iconSide, icon);
+            y = Line(header, title.ToUpperInvariant(), centreX, y, inner, Red);
+            y = Line(what, task, centreX, y + gap, inner, White);
+            Line(where, place, centreX, y + gap, inner, Soft);
+        }
+
+        private void Plain(float centreX, float top, string task, string place, Texture2D icon)
+        {
+            var width = PanelWidth;
+            var y = Icon(centreX, top, icon == null ? 0 : Screen.height * 0.035f, icon);
+            y = Line(what, task, centreX, y, width, White);
+            var ornament = width * 0.7f;
+            Flourish(centreX, y + ornament * 0.06f, ornament, true);
+            Line(where, place, centreX, y + ornament * 0.12f, width, Soft);
+        }
+
+        private void Banner(float centreX, float top, string title, string task, string place, Texture2D icon)
+        {
+            // Positions in the banner art's own units (212 x 340).
+            var width = Mathf.Min(Screen.width * 0.17f, Screen.height * 0.28f);
+            var unit = width / 212f;
+            var left = centreX - width / 2;
+            var cloth = art.Get("banner");
+            if (cloth != null) GUI.DrawTexture(new Rect(left, top, width, 340 * unit), cloth);
+
+            var inner = 126 * unit;
+            if (icon != null)
+                GUI.DrawTexture(new Rect(centreX - 18 * unit, top + 62 * unit, 36 * unit, 36 * unit), icon);
+            var y = Line(header, title.ToUpperInvariant(), centreX, top + 112 * unit, inner, Rose);
+            Flourish(centreX, y + 8 * unit, inner * 0.8f, false);
+            y = Line(what, task, centreX, y + 18 * unit, inner, White);
+            y = Line(where, place, centreX, y + 6 * unit, inner, Soft);
+            Flourish(centreX, Mathf.Max(top + 250 * unit, y + 10 * unit), inner * 0.8f, true);
+        }
+
+        private static float Icon(float centreX, float y, float side, Texture2D icon)
+        {
+            if (icon != null) GUI.DrawTexture(new Rect(centreX - side / 2, y, side, side), icon);
+            return y + side;
+        }
+
+        /// <summary>White ornament centred on a height; flipped for the lower edge.</summary>
+        private void Flourish(float centreX, float centreY, float width, bool flipped)
+        {
+            var texture = art.Get("flourish");
+            if (texture == null) return;
+            var height = width * 96f / 800f;
+            var area = new Rect(centreX - width / 2, centreY - height / 2, width, height);
+            GUI.DrawTextureWithTexCoords(area, texture, flipped ? new Rect(0, 1, 1, -1) : new Rect(0, 0, 1, 1));
+        }
+
+        private static float Height(GUIStyle style, string text, float width) =>
+            style.CalcHeight(new GUIContent(text), width);
+
+        /// <summary>Wrapped, centred text with a shadow; returns where the next line starts.</summary>
+        private static float Line(GUIStyle style, string text, float centreX, float y, float width, Color colour)
+        {
+            var area = new Rect(centreX - width / 2, y, width, Height(style, text, width));
+            style.normal.textColor = new Color(0, 0, 0, 0.85f);
+            GUI.Label(new Rect(area.x + 1, area.y + 1, area.width, area.height), text, style);
+            style.normal.textColor = colour;
+            GUI.Label(area, text, style);
+            return area.yMax;
         }
 
         private void Prepare()
         {
-            var fontSize = Mathf.Max(12, Screen.height / 55);
             if (header == null)
             {
-                header = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter };
-                header.normal.textColor = new Color(0.75f, 0.75f, 0.8f);
-                line = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter };
-                line.normal.textColor = Color.white;
-                arrow = BuildArrow();
+                var serif = Font.CreateDynamicFontFromOSFont(new[] { "Palatino Linotype", "Georgia" }, 20);
+                header = Text(serif, FontStyle.Normal);
+                what = Text(serif, FontStyle.Normal);
+                where = Text(serif, FontStyle.Italic);
             }
-            header.fontSize = fontSize;
-            line.fontSize = fontSize;
+
+            header.fontSize = Mathf.Max(10, Screen.height / 78);
+            what.fontSize = Mathf.Max(13, Screen.height / 48);
+            where.fontSize = Mathf.Max(11, Screen.height / 62);
         }
 
-        private static Texture2D BuildArrow()
+        private static GUIStyle Text(Font font, FontStyle style) => new GUIStyle(GUI.skin.label)
         {
-            var texture = new Texture2D(Size, Size, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
-            for (var x = 0; x < Size; x++)
-            for (var y = 0; y < Size; y++)
-            {
-                var offset = Mathf.Abs(y - (Size - 1) / 2f);
-                var shaft = x >= 6 && x < 34 && offset <= 8f;
-                var head = x >= 34 && x < 60 && offset <= 60 - x;
-                texture.SetPixel(x, y, shaft || head ? Color.white : Color.clear);
-            }
-            texture.Apply();
-            return texture;
-        }
+            font = font,
+            fontStyle = style,
+            alignment = TextAnchor.UpperCenter,
+            wordWrap = true
+        };
     }
 }
