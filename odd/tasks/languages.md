@@ -10,4 +10,5 @@ Route: inline (user did not ask for delegation).
 - [x] L3 README, version 0.8.0
 - [x] L4 Official proper names read from the game at run time (only keys committed; 96 core tests)
 
-Next step: check in game with the game set to Chinese; then release 0.8.0.
+Checked in game (player screenshot): Chinese panel reads fully in Chinese. A Japanese game showed mixed languages; fixed (365164b).
+Next step: native review, then release 0.8.0.
