@@ -81,12 +81,12 @@ If 1 or 2 fails, stop and revisit the design.
 ## Left to the builder
 Code structure, arrow art, hotkey defaults, data conversion format, tests for pathfinding.
 
-## KEPA: look and settings (approved 2026-12-02, silk wrap under review)
+## KEPA: look and settings (approved 2026-12-02)
 
 Intent: make the mod look like part of the game before the repository is made public.
 
 - **Name:** the mod is called KEPA.
-- **Arrow:** Hornet's needle: long faceted blade, short neck, small ring, no crossguard. Red silk wraps the ring three times; the loose end hangs from the ring centre and swings (a point chain) with the needle's turning and Hornet's movement.
+- **Arrow:** Hornet's needle: long faceted blade, short neck, small ring, no crossguard. Three evenly spaced red wraps sit only on the metal at the back of the ring; the loose end hangs from the middle one and swings (a point chain) with the needle's turning and Hornet's movement.
 - **Objective emblem:** a red mark above the header by kind: boss, bell shrine, ability, lever, lock.
 - **Panel styles, player's choice:** "Deseo" (default: translucent black, white flourishes), "Discreto" (no background), "Estandarte" (dark red banner).
 - **Settings:** Options > Mods > KEPA, through Silksong.ModMenu: guide on or off, route (finish the game; 100 % shown as coming soon), panel style with a preview on the right.
