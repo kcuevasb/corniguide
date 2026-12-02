@@ -7,7 +7,7 @@ using Silksong.ModMenu.Screens;
 
 namespace Guide.Plugin
 {
-    /// <summary>The KEPA screen under Options &gt; Mods.</summary>
+    /// <summary>The KEPA screen, opened from Extras.</summary>
     internal sealed class SettingsMenu
     {
         private SelectableElement look;

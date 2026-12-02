@@ -4,17 +4,21 @@ using System.IO;
 using BepInEx;
 using BepInEx.Configuration;
 using Guide.Core;
-using Silksong.ModMenu.Plugin;
+using Silksong.ModMenu.Models;
 using Silksong.ModMenu.Screens;
 using UnityEngine;
 
 namespace Guide.Plugin
 {
-    [BepInPlugin("kepa.silksong.guide", "KEPA", "0.6.0")]
+    [BepInPlugin("kepa.silksong.guide", "KEPA", "0.6.1")]
     [BepInDependency("org.silksong-modding.modmenu")]
-    public class Plugin : BaseUnityPlugin, IModMenuCustomMenu
+    // The settings live under Extras, so keep ModMenu from listing them in Options.
+    [ModMenuIgnore]
+    public class Plugin : BaseUnityPlugin
     {
         private readonly SettingsMenu settings = new SettingsMenu();
+        private ExtrasButton extras;
+        private AbstractMenuScreen settingsScreen;
         private Overlay overlay;
         private Needle needle;
         private readonly HashSet<string> markedDone = new HashSet<string>();
@@ -32,9 +36,13 @@ namespace Guide.Plugin
         private int offset;
         private float nextRefresh;
 
-        public string ModMenuName() => "KEPA";
-
-        public AbstractMenuScreen BuildCustomMenu() => settings.Build(enabledEntry, panelStyle);
+        private void OpenSettings()
+        {
+            // The game destroys menu screens together with the menu itself.
+            if (settingsScreen == null || settingsScreen.Container == null)
+                settingsScreen = settings.Build(enabledEntry, panelStyle);
+            MenuScreenNavigation.Show(settingsScreen, HistoryMode.Add);
+        }
 
         private void Awake()
         {
@@ -48,6 +56,7 @@ namespace Guide.Plugin
             var art = new Art(Path.Combine(Path.GetDirectoryName(Info.Location), "art"), Logger);
             overlay = new Overlay(art);
             needle = new Needle(art);
+            extras = new ExtrasButton(Logger, OpenSettings);
             try
             {
                 var folder = Path.GetDirectoryName(Info.Location);
@@ -64,6 +73,8 @@ namespace Guide.Plugin
 
         private void Update()
         {
+            extras.Keep();
+
             if (Input.GetKeyDown(hideKey.Value)) hidden = !hidden;
             if (Input.GetKeyDown(previousKey.Value)) Move(-1);
             if (Input.GetKeyDown(nextKey.Value)) Move(1);

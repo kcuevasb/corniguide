@@ -56,5 +56,8 @@ KEPA look (plan `docs/superpowers/plans/2026-12-02-kepa-look.md`, route: direct 
 
 - K7-K9 not reviewed: the open review (lineage review-cb263570e8e6b717) needs a working `claude` sign-in and covers the code before these changes.
 
+- 2026-12-02: no "Mods" entry in game. Cause: ModMenu 1.0.0 throws MissingMethodException with UnityHelper 1.0.1; updated to 1.2.0 with the user's permission.
+- K10 (user decision): KEPA opens from the title menu's Extras, not from Options. 0.6.1: build 0 errors, dotnet 60/60, deployed; in-game check pending. Extras button hierarchy, back navigation and the style preview are unverified. Not reviewed.
+
 ## Next step
-Player checks in game: panel texts, Options > Mods > KEPA, the preview on the style row, and that changes apply.
+Player checks title menu > Extras > KEPA; then read BepInEx/LogOutput.log.
