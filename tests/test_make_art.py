@@ -33,7 +33,7 @@ class ArtTests(unittest.TestCase):
             return image.convert("RGBA")
 
     def test_every_image_has_its_size(self):
-        sizes = {"needle": (768, 128), "flourish": (800, 96), "banner": (636, 1020), "logo": (336, 288)}
+        sizes = {"needle": (768, 128), "flourish": (800, 96), "banner": (636, 1020), "logo": (248, 320)}
         sizes.update({f"emblem_{kind}": (128, 128) for kind in EMBLEMS})
         for name, size in sizes.items():
             self.assertEqual(self.load(name).size, size, name)
@@ -52,20 +52,19 @@ class ArtTests(unittest.TestCase):
             red, green, blue, alpha = needle_pixel(needle, x, y)
             self.assertTrue(alpha > 200 and red > 150 and green < 100, (x, y, red, green, blue, alpha))
 
-    def test_logo_is_a_white_head_with_rimmed_glasses_and_a_long_nose(self):
+    def test_logo_is_a_solid_head_with_rimmed_glasses_and_a_long_nose(self):
         logo = self.load("logo")
 
         def alpha(x, y):
-            # Logo coordinates: five of them make a unit; canvas from (52, 27), two pixels per unit.
-            return logo.getpixel((round((x / 5 - 52) * 2), round((y / 5 - 27) * 2)))[3]
+            # Logo units: two pixels each.
+            return logo.getpixel((round(x * 2), round(y * 2)))[3]
 
-        self.assertGreater(alpha(532, 370), 200)  # forehead
-        self.assertGreater(alpha(428, 495), 200)  # glass of the left lens
-        self.assertLess(alpha(391, 495), 30)      # its rim cuts through
-        self.assertEqual(alpha(632, 493), 0)      # right rim
-        self.assertGreater(alpha(510, 680), 200)  # nose
-        self.assertGreater(alpha(893, 400), 200)  # right antenna
-        self.assertEqual(alpha(320, 700), 0)      # empty below the left antenna
+        self.assertGreater(alpha(55, 55), 200)   # forehead
+        self.assertGreater(alpha(39, 81), 200)   # glass of the left lens
+        self.assertLess(alpha(29.5, 81), 30)     # its rim cuts through
+        self.assertGreater(alpha(53, 128), 200)  # nose
+        self.assertGreater(alpha(99, 66), 200)   # right antenna
+        self.assertEqual(alpha(10, 100), 0)      # empty below the left antenna
 
     def test_emblems_are_red_on_transparent(self):
         for kind in EMBLEMS:

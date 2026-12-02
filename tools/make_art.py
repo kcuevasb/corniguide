@@ -190,32 +190,29 @@ def banner(path):
 def logo(path):
     """Title mark: a fan-drawn head with round glasses, in homage to Cornifer.
 
-    The coordinates are five times the canvas units.
+    Solid and compact, to weigh as much as the studio mark it sits beside.
     """
-    canvas = Canvas(52, 27, 168, 144, 2)
+    canvas = Canvas(0, 0, 124, 160, 2)
     white, clear = "#ffffff", (0, 0, 0, 0)
 
     def shapes(data):
-        return [[(x / 5, y / 5) for x, y in points] for points, _ in subpaths(data)]
+        return [points for points, _ in subpaths(data)]
 
-    # Antennae: two tall arches, the right one hanging much lower.
-    for points in shapes("M455 330 C465 220 435 155 380 158 C320 162 285 230 284 330 C283 400 310 465 385 482"
-                         " M598 330 C610 220 680 160 762 158 C850 160 880 260 893 400"
-                         " C905 540 1040 580 1060 690 C1070 760 1035 805 975 815"):
-        canvas.line(points, 7, white)
+    # Antennae: two arches, the right one hanging much lower.
+    for points in shapes("M40 60 C42 22 36 8 23 8 C9 8 6 26 9 42 C11 55 18 64 28 70"
+                         " M68 58 C70 30 76 20 87 22 C99 24 97 50 99 66 C101 84 114 88 112 106"
+                         " C111 116 104 120 96 118"):
+        canvas.line(points, 11, white)
 
-    canvas.fill(shapes("M362 460 C362 370 440 306 535 308 C635 310 705 380 702 450 C700 520 640 560 560 560"
-                       " C530 566 490 566 460 560 C400 550 362 520 362 460 Z")[0], white)
-    nose = shapes("M468 535 C480 650 505 750 597 812 C560 740 524 660 532 570 C533 555 540 548 548 545 Z")[0]
-    canvas.fill(nose, white)
-    canvas.line(nose, 1.8, clear)
+    canvas.fill(shapes("M16 80 C16 58 33 46 55 46 C78 46 94 59 94 79 C94 99 78 108 55 108"
+                       " C32 108 16 100 16 80 Z")[0], white)
+    canvas.fill(shapes("M40 98 C40 124 50 145 74 154 C64 138 59 120 66 100 Z")[0], white)
 
     # Glasses: drawing with a clear colour cuts the thick rims through the head.
-    for centre in ((428, 495), (595, 493)):
-        x, y = centre[0] / 5, centre[1] / 5
-        canvas.circle((x, y), 10, fill=clear)
-        canvas.circle((x, y), 6.2, fill=white)
-    canvas.line(shapes("M470 497 C490 474 530 474 550 494")[0], 3, clear)
+    for x in (39, 70):
+        canvas.circle((x, 81), 12.5, fill=clear)
+        canvas.circle((x, 81), 6.5, fill=white)
+    canvas.line(shapes("M49 80 C52 74 58 74 61 80")[0], 4, clear)
     canvas.save(path)
 
 

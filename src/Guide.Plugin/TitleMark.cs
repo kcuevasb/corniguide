@@ -11,7 +11,7 @@ namespace Guide.Plugin
     internal sealed class TitleMark
     {
         // Heights and positions are shares of the screen height, measured on Team Cherry's mark.
-        private const float CentreX = 0.32f, LogoY = 0.828f, LogoHeight = 0.058f, NameY = 0.871f, VersionY = 0.8956f;
+        private const float CentreX = 0.32f, LogoY = 0.8254f, LogoHeight = 0.063f, NameY = 0.871f, VersionY = 0.8956f;
         // Team Cherry's letters are a tenth taller than Calibri's at the same width.
         private const float NameStretch = 1.1f;
         // Text is rasterised this many times larger and shrunk, for smooth edges.
@@ -87,6 +87,47 @@ namespace Guide.Plugin
             gameFont = label.font;
             number = null;
             log.LogInfo("Title mark uses the version label's font: " + gameFont.name);
+            Describe(label);
+        }
+
+        /// <summary>
+        /// Temporary: logs how the studio mark is built, to copy its fonts and layout exactly.
+        /// </summary>
+        private void Describe(Text label)
+        {
+            var root = label.transform;
+            for (var up = 0; up < 2 && root.parent != null; up++) root = root.parent;
+            var path = root.name;
+            for (var above = root.parent; above != null; above = above.parent) path = above.name + "/" + path;
+            log.LogInfo("MARK root " + path + " | screen " + Screen.width + "x" + Screen.height + " | label " + label.name);
+            var named = Object.FindObjectsByType<Transform>(FindObjectsSortMode.None)
+                .Where(t => Regex.IsMatch(t.name, "cherry|studio|version", RegexOptions.IgnoreCase));
+            foreach (var item in root.GetComponentsInChildren<Transform>(true).Take(80).Concat(named).Distinct())
+                log.LogInfo("MARK " + Line(item));
+        }
+
+        private static string Line(Transform item)
+        {
+            var line = (item.parent == null ? "" : item.parent.name + "/") + item.name
+                + (item.gameObject.activeInHierarchy ? "" : " (off)") + " [";
+            line += string.Join(", ", item.GetComponents<Component>().Where(c => c != null).Select(c => c.GetType().Name)) + "]";
+            if (item.TryGetComponent<Text>(out var text))
+                line += " text='" + text.text + "' font=" + (text.font == null ? "-" : text.font.name)
+                    + " size=" + text.fontSize + " style=" + text.fontStyle;
+            if (item.TryGetComponent<Image>(out var image) && image.sprite != null) line += " sprite=" + image.sprite.name;
+            if (item.TryGetComponent<SpriteRenderer>(out var sprite) && sprite.sprite != null) line += " sprite=" + sprite.sprite.name;
+            if (item is RectTransform rect)
+            {
+                var corners = new Vector3[4];
+                rect.GetWorldCorners(corners);
+                var canvas = rect.GetComponentInParent<Canvas>();
+                var camera = canvas == null || canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
+                var low = RectTransformUtility.WorldToScreenPoint(camera, corners[0]);
+                var high = RectTransformUtility.WorldToScreenPoint(camera, corners[2]);
+                line += " screen=(" + Mathf.RoundToInt(low.x) + "," + Mathf.RoundToInt(low.y) + ")-("
+                    + Mathf.RoundToInt(high.x) + "," + Mathf.RoundToInt(high.y) + ")";
+            }
+            return line;
         }
 
         private void Prepare()
