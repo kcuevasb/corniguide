@@ -187,11 +187,44 @@ def banner(path):
     canvas.save(path)
 
 
+def logo(path):
+    """Title mark: a fan-drawn head with round glasses, in homage to Cornifer.
+
+    The coordinates are five times the canvas units.
+    """
+    canvas = Canvas(52, 27, 168, 144, 2)
+    white, clear = "#ffffff", (0, 0, 0, 0)
+
+    def shapes(data):
+        return [[(x / 5, y / 5) for x, y in points] for points, _ in subpaths(data)]
+
+    # Antennae: two tall arches, the right one hanging much lower.
+    for points in shapes("M455 330 C465 220 435 155 380 158 C320 162 285 230 284 330 C283 400 310 465 385 482"
+                         " M598 330 C610 220 680 160 762 158 C850 160 880 260 893 400"
+                         " C905 540 1040 580 1060 690 C1070 760 1035 805 975 815"):
+        canvas.line(points, 7, white)
+
+    canvas.fill(shapes("M362 460 C362 370 440 306 535 308 C635 310 705 380 702 450 C700 520 640 560 560 560"
+                       " C530 566 490 566 460 560 C400 550 362 520 362 460 Z")[0], white)
+    nose = shapes("M468 535 C480 650 505 750 597 812 C560 740 524 660 532 570 C533 555 540 548 548 545 Z")[0]
+    canvas.fill(nose, white)
+    canvas.line(nose, 1.8, clear)
+
+    # Glasses: drawing with a clear colour cuts the thick rims through the head.
+    for centre in ((428, 495), (595, 493)):
+        x, y = centre[0] / 5, centre[1] / 5
+        canvas.circle((x, y), 10, fill=clear)
+        canvas.circle((x, y), 6.2, fill=white)
+    canvas.line(shapes("M470 497 C490 474 530 474 550 494")[0], 3, clear)
+    canvas.save(path)
+
+
 def build(folder):
     folder.mkdir(parents=True, exist_ok=True)
     needle(folder / "needle.png")
     flourish(folder / "flourish.png")
     banner(folder / "banner.png")
+    logo(folder / "logo.png")
     for kind in EMBLEMS:
         emblem(kind, folder / f"emblem_{kind}.png")
 

@@ -11,7 +11,7 @@ namespace Guide.Plugin
     internal sealed class TitleMark
     {
         // Heights and positions are shares of the screen height, measured on Team Cherry's mark.
-        private const float CentreX = 0.34f, LogoY = 0.826f, LogoHeight = 0.060f, NameY = 0.872f, VersionY = 0.897f;
+        private const float CentreX = 0.34f, LogoY = 0.819f, LogoHeight = 0.072f, NameY = 0.872f, VersionY = 0.897f;
 
         private readonly Art art;
         private readonly string version;
@@ -42,16 +42,12 @@ namespace Guide.Plugin
             // Follow the menu's fades.
             GUI.color = new Color(1, 1, 1, alpha);
 
-            var needle = art.Get("needle");
-            if (needle != null)
+            var logo = art.Get("logo");
+            if (logo != null)
             {
-                // The art points right; stand it up. Its drawn part is 167 of its 192 units.
-                var length = screen * LogoHeight * 192f / 167f;
-                var centre = new Vector2(centreX, screen * LogoY);
-                var matrix = GUI.matrix;
-                GUIUtility.RotateAroundPivot(-90, centre);
-                GUI.DrawTexture(new Rect(centre.x - length / 2, centre.y - length / 12, length, length / 6), needle);
-                GUI.matrix = matrix;
+                var height = screen * LogoHeight;
+                var width = height * logo.width / logo.height;
+                GUI.DrawTexture(new Rect(centreX - width / 2, screen * LogoY - height / 2, width, height), logo);
             }
 
             Centred(name, "kepa", centreX, screen * NameY);

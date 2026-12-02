@@ -15,7 +15,7 @@ F6 show/hide, F7 previous objective, F8 skip objective, F9 mark the pending boss
 ## Settings
 In game: title menu > Extras > KEPA. The same settings are in the file above: `Enabled` turns the guide off, `PanelStyle` is `Deseo` (default), `Discreto` or `Estandarte`.
 
-The art in `art/` is drawn by `py tools/make_art.py` (needs Pillow). No game images or fonts are used.
+The art in `art/` is drawn by `py tools/make_art.py` (needs Pillow). No game images or fonts are used. The title-screen head is a fan-drawn homage to Cornifer, a Team Cherry character.
 
 ## Known gaps
 - No known route across one Blasted Steps ledge before Last Judge.
