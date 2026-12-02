@@ -9,8 +9,8 @@
 ## Tasks
 - [ ] T1 Plugin shows the current scene (build needs BepInEx; in-game check by player)
 - [ ] T2 Arrow to a visible exit (in-game check by player)
-- [ ] T3 Graph conversion (`py -m unittest tests/test_build_graph.py`)
-- [ ] T4 Pathfinding core (`dotnet test`)
+- [x] T3 Graph conversion (`py -m unittest tests/test_build_graph.py`): 8/8, commit c33256e
+- [x] T4 Pathfinding core (`dotnet test`): 7/7, commit 422fddb
 - [ ] T5 Objectives and Act 1 list
 - [ ] T6 Integration
 
@@ -18,5 +18,8 @@
 - 2026-12-02: .NET SDK 8.0.428 present; save backup present; r2modman/BepInEx not found.
 - Order change: T3 and T4 first, because they can be verified without BepInEx.
 
+- Finding: story events gate routes. Rooms reachable from the start: 4 without events, 77 with all events granted (204 with dash, cloak, cling grip too). Open decision: route through the event location first (needs room events in the graph).
+- Review after T4: granted, but refused (lens_context_budget_exceeded, generated graph.json too large). T3 and T4 are unreviewed.
+
 ## Next step
-T3.
+Player installs r2modman + BepInExPack_Silksong (T1 build). Decide how to treat story events.
