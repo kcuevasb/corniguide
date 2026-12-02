@@ -26,5 +26,7 @@
 
 - BepInEx 5 (pack 1.0.3, sha256 a343275c...) installed manually into the game folder at the user's request. T1 plugin builds (0 errors) and is deployed; in-game check pending.
 
+- Review: range from cc96dfd was due but contains the regenerated graph.json (known budget refusal); from 49351ea: medium, under_budget (T1, T2 pending in the slice).
+
 ## Next step
 Player checks T2 in game (arrow, legend, no HUD overlap).
