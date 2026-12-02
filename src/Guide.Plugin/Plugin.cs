@@ -30,7 +30,7 @@ namespace Guide.Plugin
         private Vector2? target;
         private string scene, node, loadError, lastReport;
         private string area, previousArea;
-        private bool hidden;
+        private bool hidden, hudVisible = true;
         private int offset;
         private float nextRefresh;
 
@@ -79,6 +79,12 @@ namespace Guide.Plugin
 
             if (Input.GetKeyDown(styleKey.Value))
                 panelStyle.Value = (PanelStyle)(((int)panelStyle.Value + 1) % 3);
+
+            if (GameState.HudVisible != hudVisible)
+            {
+                hudVisible = !hudVisible;
+                Logger.LogInfo("Health display " + (hudVisible ? "shown" : "hidden"));
+            }
 
             if (loadError != null) return;
             var current = GameState.SceneName;
@@ -172,7 +178,7 @@ namespace Guide.Plugin
             }
 
             titleMark.Draw();
-            if (hidden || !enabledEntry.Value || !GameState.TryGetHeroPosition(out _)) return;
+            if (hidden || !enabledEntry.Value || !hudVisible || !GameState.TryGetHeroPosition(out _)) return;
             if (loadError != null)
             {
                 overlay.Draw(panelStyle.Value, "KEPA", "Error al cargar", "Mira el registro de BepInEx", null);

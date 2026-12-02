@@ -24,6 +24,16 @@ namespace Guide.Plugin
 
         private static readonly Dictionary<string, FieldInfo> Fields = new Dictionary<string, FieldInfo>();
 
+        /// <summary>False while the game puts away its health display: dialogues, cutscenes.</summary>
+        public static bool HudVisible
+        {
+            get
+            {
+                var cameras = GameCameras.SilentInstance;
+                return cameras == null || cameras.IsHudVisible;
+            }
+        }
+
         /// <summary>False in menus, loads and any moment without Hornet.</summary>
         public static bool TryGetHeroPosition(out Vector2 position)
         {
