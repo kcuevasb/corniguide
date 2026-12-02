@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using BepInEx.Configuration;
+using Guide.Core;
 using Silksong.ModMenu.Elements;
 using Silksong.ModMenu.Models;
 using Silksong.ModMenu.Plugin;
@@ -16,30 +17,43 @@ namespace Guide.Plugin
         public bool ChoosingStyle =>
             look != null && look.Container != null && look.Container.activeInHierarchy && look.IsSelected;
 
-        public AbstractMenuScreen Build(ConfigEntry<bool> enabled, ConfigEntry<PanelStyle> style)
+        public AbstractMenuScreen Build(ConfigEntry<bool> enabled, ConfigEntry<PanelStyle> style,
+            ConfigEntry<GuideLanguage> language, Texts texts)
         {
             var screen = new SimpleMenuScreen("KEPA");
 
-            var guide = new ChoiceElement<bool>("Guía", ChoiceModels.ForBool("Desactivada", "Activada"),
-                "Muestra la aguja y el objetivo");
+            var guide = new ChoiceElement<bool>(texts.Guide, ChoiceModels.ForBool(texts.Off, texts.On),
+                texts.GuideHelp);
             guide.SynchronizeWith(enabled);
 
             // Only one route exists so far.
-            var route = new ChoiceElement<string>("Ruta", new List<string> { "Solo pasarlo" },
-                "El 100 % llega pronto");
+            var route = new ChoiceElement<string>(texts.Route, new List<string> { texts.StoryOnly },
+                texts.RouteHelp);
 
-            var styles = new ChoiceElement<PanelStyle>("Estilo del panel",
+            var styles = new ChoiceElement<PanelStyle>(texts.Style,
                 ChoiceModels.ForNamedValues(new[]
                 {
-                    (PanelStyle.Deseo, "Deseo"),
-                    (PanelStyle.Discreto, "Discreto"),
-                    (PanelStyle.Estandarte, "Estandarte")
+                    (PanelStyle.Deseo, texts.Wish),
+                    (PanelStyle.Discreto, texts.Subtle),
+                    (PanelStyle.Estandarte, texts.Banner)
                 }),
-                "Aspecto del cartel del objetivo");
+                texts.StyleHelp);
             styles.SynchronizeWith(style);
             look = styles;
 
+            var languages = new ChoiceElement<GuideLanguage>(texts.LanguageName,
+                ChoiceModels.ForNamedValues(new[]
+                {
+                    (GuideLanguage.Auto, texts.Automatic),
+                    (GuideLanguage.Spanish, "Español"),
+                    (GuideLanguage.English, "English"),
+                    (GuideLanguage.Chinese, "中文")
+                }),
+                texts.LanguageHelp);
+            languages.SynchronizeWith(language);
+
             screen.Add(guide);
+            screen.Add(languages);
             screen.Add(route);
             screen.Add(styles);
             return screen;

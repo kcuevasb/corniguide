@@ -12,7 +12,7 @@ using UnityEngine;
 
 namespace Guide.Plugin
 {
-    [BepInPlugin("kepa.silksong.guide", "KEPA", "0.7.11")]
+    [BepInPlugin("kepa.silksong.guide", "KEPA", "0.8.0")]
     [BepInDependency("org.silksong-modding.modmenu")]
     public class Plugin : BaseUnityPlugin, IModMenuCustomMenu
     {
@@ -24,6 +24,7 @@ namespace Guide.Plugin
         private ConfigEntry<KeyCode> hideKey, previousKey, nextKey, doneKey, styleKey;
         private ConfigEntry<bool> enabledEntry;
         private ConfigEntry<PanelStyle> panelStyle;
+        private ConfigEntry<GuideLanguage> language;
         private Vector2? lastHero;
         private Vector2 heroVelocity;
         private Graph graph;
@@ -42,7 +43,9 @@ namespace Guide.Plugin
         // ModMenu lists these under Options > Mods.
         public string ModMenuName() => "KEPA";
 
-        public AbstractMenuScreen BuildCustomMenu() => settings.Build(enabledEntry, panelStyle);
+        public AbstractMenuScreen BuildCustomMenu() => settings.Build(enabledEntry, panelStyle, language, Words);
+
+        private Texts Words => Texts.For(language.Value, GameState.LanguageCode);
 
         private void Awake()
         {
@@ -53,6 +56,7 @@ namespace Guide.Plugin
             styleKey = Config.Bind("Keys", "NextStyle", KeyCode.F10, "Change the panel style");
             enabledEntry = Config.Bind("General", "Enabled", true, "Show the guide");
             panelStyle = Config.Bind("Look", "PanelStyle", PanelStyle.Deseo, "Look of the objective panel");
+            language = Config.Bind("Look", "Language", GuideLanguage.Auto, "Auto follows the game's language");
             var art = new Art(Path.Combine(Path.GetDirectoryName(Info.Location), "art"), Logger);
             overlay = new Overlay(art);
             needle = new Needle(art);
@@ -199,7 +203,7 @@ namespace Guide.Plugin
             var watch = timedRoute ? null : Stopwatch.StartNew();
             guidance = Navigator.Compute(graph, objectives, GameState.Read,
                 cursor.Offset(objectives, GameState.Read),
-                scene, hero.x, hero.y, node, markedDone);
+                scene, hero.x, hero.y, node, markedDone, Words);
             if (watch != null)
             {
                 timedRoute = true;
@@ -231,23 +235,26 @@ namespace Guide.Plugin
             if (settings.ChoosingStyle)
             {
                 // A sample of the chosen panel, beside the menu.
-                overlay.DrawSample(panelStyle.Value, "Siguiente objetivo", "Derrota a Moss Mother",
-                    "Capilla en ruinas", "boss");
+                // The first objective serves as the example.
+                var sample = objectives?.Steps[0];
+                if (sample != null)
+                    overlay.DrawSample(panelStyle.Value, Words.NextObjective, sample.WhatIn(Words),
+                        sample.WhereIn(Words), "boss");
                 return;
             }
 
             if (hidden || !enabledEntry.Value || !hudVisible || !GameState.TryGetHeroPosition(out _)) return;
             if (loadError != null)
             {
-                overlay.Draw(panelStyle.Value, "KEPA", "Error al cargar", "Mira el registro de BepInEx", null);
+                overlay.Draw(panelStyle.Value, "KEPA", Words.LoadError, Words.CheckLog, null);
                 return;
             }
             if (guidance == null) return;
             needle.Draw();
             // The game keeps no record of these steps that the mod can read, so the player says.
             var place = guidance.PendingEventId == null ? guidance.Where
-                : guidance.Where + " (" + doneKey.Value + ": hecho)";
-            overlay.Draw(panelStyle.Value, "Siguiente objetivo", guidance.What, place, guidance.Emblem);
+                : guidance.Where + " (" + doneKey.Value + ": " + Words.Done + ")";
+            overlay.Draw(panelStyle.Value, Words.NextObjective, guidance.What, place, guidance.Emblem);
         }
     }
 }

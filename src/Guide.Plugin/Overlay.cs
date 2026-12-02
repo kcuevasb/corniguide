@@ -157,7 +157,9 @@ namespace Guide.Plugin
         {
             if (header == null)
             {
-                var serif = Font.CreateDynamicFontFromOSFont(new[] { "Palatino Linotype", "Georgia" }, 20);
+                var serif = Font.CreateDynamicFontFromOSFont(
+                    // The last two supply Chinese characters.
+                    new[] { "Palatino Linotype", "Georgia", "Microsoft YaHei", "SimSun" }, 20);
                 header = Text(serif, FontStyle.Normal);
                 what = Text(serif, FontStyle.Normal);
                 where = Text(serif, FontStyle.Italic);

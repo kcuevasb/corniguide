@@ -12,6 +12,9 @@ namespace Guide.Plugin
 
         public static string SceneName => SceneManager.GetActiveScene().name;
 
+        /// <summary>The language the game is set to, such as EN, ES or ZH.</summary>
+        public static string LanguageCode => TeamCherry.Localization.Language.CurrentLanguage().ToString();
+
         /// <summary>Read-only look at a PlayerData member; null when there is no such member.</summary>
         public static object Read(string field)
         {

@@ -7,7 +7,7 @@
   Hornet's needle points the way. A panel tells you what comes next.
 </p>
 
-<p align="center"><i>PC (Steam) · BepInEx 5 · Act 1 · In-game text in Spanish</i></p>
+<p align="center"><i>PC (Steam) · BepInEx 5 · Act 1 · Español · English · 中文</i></p>
 
 ---
 
@@ -64,6 +64,12 @@ Clone this repository, copy `Local.props.example` to `Local.props`, set `GameDir
 dotnet build src/Guide.Plugin
 ```
 
+## Languages
+
+One download holds Spanish, English and Simplified Chinese. The guide follows the game's language, and shows English for any other. To override it: **Options > Mods > KEPA > Language**.
+
+In Chinese, boss, ability and area names are still written in English.
+
 ## Controls
 
 | Key | Does |
@@ -80,7 +86,7 @@ Change the keys in `BepInEx/config/kepa.silksong.guide.cfg`.
 
 ## Settings
 
-In game: **Options > Mods > KEPA**. You can turn the guide off and pick the panel style.
+In game: **Options > Mods > KEPA**. You can turn the guide off, pick its language and pick the panel style.
 
 | Style | Look |
 |-------|------|

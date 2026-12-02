@@ -39,7 +39,7 @@ namespace Guide.Core
             Route = "Ruta", StoryOnly = "Solo pasarlo", RouteHelp = "El 100 % llega pronto",
             Style = "Estilo del panel", StyleHelp = "Aspecto del cartel del objetivo",
             Wish = "Deseo", Subtle = "Discreto", Banner = "Estandarte",
-            LanguageName = "Idioma", Automatic = "El del juego", LanguageHelp = "Los menús cambian al reabrirlos"
+            LanguageName = "Idioma", Automatic = "El del juego", LanguageHelp = "Idioma de la aguja y el objetivo"
         };
 
         public static readonly Texts English = new Texts
@@ -55,7 +55,7 @@ namespace Guide.Core
             Route = "Route", StoryOnly = "Story only", RouteHelp = "100 % is coming",
             Style = "Panel style", StyleHelp = "Look of the objective panel",
             Wish = "Wish", Subtle = "Subtle", Banner = "Banner",
-            LanguageName = "Language", Automatic = "Game language", LanguageHelp = "Menus change when reopened"
+            LanguageName = "Language", Automatic = "Game language", LanguageHelp = "Language of the needle and objective"
         };
 
         public static readonly Texts Chinese = new Texts
@@ -71,7 +71,7 @@ namespace Guide.Core
             Route = "路线", StoryOnly = "仅通关", RouteHelp = "全收集路线即将推出",
             Style = "面板样式", StyleHelp = "目标面板的外观",
             Wish = "祈愿", Subtle = "简洁", Banner = "旗帜",
-            LanguageName = "语言", Automatic = "跟随游戏", LanguageHelp = "重新打开菜单后生效"
+            LanguageName = "语言", Automatic = "跟随游戏", LanguageHelp = "指引使用的语言"
         };
 
         /// <summary>The chosen language; Auto follows the game's code and falls back to English.</summary>

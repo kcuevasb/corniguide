@@ -11,6 +11,7 @@
     <Reference Include="Silksong.ModMenu" HintPath="$(GameDir)/BepInEx/plugins/silksong_modding-ModMenu/Silksong.ModMenu.dll" Private="false" />
     <Reference Include="UnityEngine.UI" HintPath="$(GameManagedDir)/UnityEngine.UI.dll" Private="false" />
     <Reference Include="UnityEngine.UIModule" HintPath="$(GameManagedDir)/UnityEngine.UIModule.dll" Private="false" />
+    <Reference Include="TeamCherry.Localization" HintPath="$(GameManagedDir)/TeamCherry.Localization.dll" Private="false" />
     <Reference Include="Assembly-CSharp" HintPath="$(GameManagedDir)/Assembly-CSharp.dll" Private="false" />
     <Reference Include="UnityEngine" HintPath="$(GameManagedDir)/UnityEngine.dll" Private="false" />
     <Reference Include="UnityEngine.CoreModule" HintPath="$(GameManagedDir)/UnityEngine.CoreModule.dll" Private="false" />
