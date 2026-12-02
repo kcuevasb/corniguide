@@ -10,7 +10,7 @@ using UnityEngine;
 
 namespace Guide.Plugin
 {
-    [BepInPlugin("kepa.silksong.guide", "KEPA", "0.7.7")]
+    [BepInPlugin("kepa.silksong.guide", "KEPA", "0.7.8")]
     [BepInDependency("org.silksong-modding.modmenu")]
     public class Plugin : BaseUnityPlugin, IModMenuCustomMenu
     {

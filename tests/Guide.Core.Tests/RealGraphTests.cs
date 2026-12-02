@@ -37,6 +37,20 @@ public class RealGraphTests
     }
 
     [Fact]
+    public void ClimbingOverTheMarrowLavaTheNeedleNeverPointsBackDown()
+    {
+        // Above the floor area but not yet in the next one: the needle pointed at the gap below.
+        var graph = Load();
+        var steps = ObjectiveList.Load(File.ReadAllText(Path.Combine(DataFolder(), "objectives.json")));
+        Func<string, object> save = field => field == "defeatedMossMother" ? (object)true : null;
+        var guidance = Navigator.Compute(graph, steps, save, 0, "Bone_02", 95, 31,
+            "the-marrow/the-marrow-lava-intro#ground-right", new HashSet<string>());
+        Assert.Equal("Bone_03", guidance.ExitScene);
+        Assert.True(guidance.TargetX < 95, "should lead left, was " + guidance.TargetX);
+        Assert.True(guidance.TargetY > 31, "should lead up, was " + guidance.TargetY);
+    }
+
+    [Fact]
     public void EveryStepIsReachableInOrder()
     {
         var graph = Load();

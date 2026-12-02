@@ -92,8 +92,8 @@ namespace Guide.Core
 
             Shared(current.X.Value, current.W.Value, next.X.Value, next.W.Value, out var left, out var right);
             Shared(current.Y.Value, current.H.Value, next.Y.Value, next.H.Value, out var bottom, out var top);
-            var passageX = (left + right) / 2;
-            var passageY = (bottom + top) / 2;
+            var passageX = Onward(x, left, right, next.X.Value);
+            var passageY = Onward(y, bottom, top, next.Y.Value);
 
             // Areas side by side are crossed walking, so stay at the player's height.
             var sideways = top > bottom && top - bottom > right - left;
@@ -107,6 +107,19 @@ namespace Guide.Core
 
             guidance.TargetX = passageX;
             guidance.TargetY = passageY;
+        }
+
+        /// <summary>
+        /// Where to head on one axis: the middle of what the two areas share. Across a gap
+        /// between them, once past its middle, on towards the next area and never back.
+        /// </summary>
+        private static double Onward(double hero, double low, double high, double next)
+        {
+            var middle = (low + high) / 2;
+            if (low <= high) return middle;
+            if (next > middle && hero > middle) return Math.Max(next, hero);
+            if (next < middle && hero < middle) return Math.Min(next, hero);
+            return middle;
         }
 
         /// <summary>Stretch two areas share on one axis; low is above high when there is a gap.</summary>
