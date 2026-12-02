@@ -104,7 +104,7 @@ Act 1: fifteen objectives, from Moss Mother to the Last Judge. Acts 2 and 3 and 
 
 - No known route across one Blasted Steps ledge before the Last Judge.
 - The save fields for Silkspear and the bell shrines are not yet verified in game. If a step stays after you finish it, press `F8`.
-- Levers, walls, locks and fights already done are read from your save, but not all of them can be told apart: about two thirds are. Press `F9` when the guide asks for one you already did.
+- Levers, walls, locks and fights already done are read from your save, but not all of them can be told apart: about six in ten are. Press `F9` when the guide asks for one you already did.
 - Areas are rough rectangles, so the needle can be off in tight spots.
 
 ## Report a wrong needle

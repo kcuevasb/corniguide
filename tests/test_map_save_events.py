@@ -56,6 +56,20 @@ class MatchTest(unittest.TestCase):
         self.assertEqual({"e0": [["Bone_01", "Battle Scene"]]},
                          match(graph("gauntlet", "miniboss"), [item("Battle Scene")]))
 
+    def test_one_lever_cannot_stand_for_two_switches(self):
+        self.assertEqual({}, match(graph("switch", "switch"), [item("Bone Lever")]))
+
+    def test_two_switches_with_two_levers_wait_for_both(self):
+        both = [["Bone_01", "Bone Lever"], ["Bone_01", "Bone Lever (1)"]]
+        self.assertEqual({"e0": both, "e1": both},
+                         match(graph("switch", "switch"), [item("Bone Lever"), item("Bone Lever (1)")]))
+
+    def test_a_switch_whose_levers_are_partly_anothers_is_left_out(self):
+        two = graph("switch", "switch")
+        two["nodes"].append({"id": "far", "scene": "Bone_01", "x": 22, "y": 10, "w": 20, "h": 20})
+        two["events"][1]["node"] = "far"
+        self.assertEqual({}, match(two, [item("Bone Lever"), item("Bone Lever (1)", x=34)]))
+
     def test_objects_of_an_added_scene_belong_to_its_room(self):
         rows = [item("Battle Scene", bundle="bone_01_boss")]
         self.assertEqual({"e0": [["Bone_01", "Battle Scene"]]}, match(graph("boss"), rows))

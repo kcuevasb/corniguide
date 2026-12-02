@@ -29,7 +29,7 @@ namespace Guide.Plugin
         private Vector2 heroVelocity;
         private Graph graph;
         private ObjectiveList objectives;
-        private Task<(Graph Graph, ObjectiveList Objectives, SaveEvents Events, long Milliseconds)> loading;
+        private Task<(Graph Graph, ObjectiveList Objectives, SaveEvents Events, string TableError, long Milliseconds)> loading;
         private SaveEvents saveEvents;
         private readonly WorldState world = new WorldState();
         private readonly HashSet<string> done = new HashSet<string>();
@@ -73,15 +73,27 @@ namespace Guide.Plugin
             loading = Task.Run(() => Load(folder));
         }
 
-        private static (Graph, ObjectiveList, SaveEvents, long) Load(string folder)
+        /// <summary>The table only adds what is already done: without it the guide still works.</summary>
+        private static SaveEvents LoadSaveEvents(string path, out string error)
+        {
+            error = null;
+            try { return SaveEvents.Load(File.ReadAllText(path)); }
+            catch (System.Exception failure) when (failure is IOException || failure is System.FormatException)
+            {
+                error = failure.Message;
+                return SaveEvents.Load("{}");
+            }
+        }
+
+        private static (Graph, ObjectiveList, SaveEvents, string, long) Load(string folder)
         {
             var watch = Stopwatch.StartNew();
             var map = Graph.Load(File.ReadAllText(Path.Combine(folder, "graph.json")));
             var list = ObjectiveList.Load(File.ReadAllText(Path.Combine(folder, "objectives.json")));
-            var events = SaveEvents.Load(File.ReadAllText(Path.Combine(folder, "save_events.json")));
+            var events = LoadSaveEvents(Path.Combine(folder, "save_events.json"), out var tableError);
             // One throwaway route, so the first real one does not pay for compiling the code.
             Navigator.Compute(map, list, field => null, 0, "Tut_01", 0, 0, null, new HashSet<string>());
-            return (map, list, events, watch.ElapsedMilliseconds);
+            return (map, list, events, tableError, watch.ElapsedMilliseconds);
         }
 
         /// <summary>True once the data is in; false while it loads or if it cannot.</summary>
@@ -97,7 +109,9 @@ namespace Guide.Plugin
                 return false;
             }
 
-            (graph, objectives, saveEvents, _) = loading.Result;
+            (graph, objectives, saveEvents, _, _) = loading.Result;
+            if (loading.Result.TableError != null)
+                Logger.LogWarning("Cannot read what is already done from the save: " + loading.Result.TableError);
             Logger.LogInfo("KEPA loaded: " + objectives.Steps.Count + " objectives, in "
                 + loading.Result.Milliseconds + " ms off the main thread");
             return true;

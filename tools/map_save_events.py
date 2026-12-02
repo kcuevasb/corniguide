@@ -86,7 +86,23 @@ def match(graph, rows):
         keys = sorted({(row["scene"] or node["scene"], row["id"] or row["name"]) for row in found})
         if keys:
             table[event["id"]] = [list(key) for key in keys]
-    return table
+    return distinct(table, {event["id"]: event["kind"] for event in graph["events"]})
+
+
+def distinct(table, kinds):
+    """Drop events that cannot be told from another of their kind: one lever never stands
+    for two switches. Sharing is sound only when all want the same objects, one each."""
+    owners = collections.defaultdict(set)
+    for event, keys in table.items():
+        for key in keys:
+            owners[kinds[event], tuple(key)].add(event)
+
+    def sound(event):
+        sharers = set().union(*(owners[kinds[event], tuple(key)] for key in table[event]))
+        return len(sharers) == 1 or (len(sharers) <= len(table[event])
+                                     and all(table[other] == table[event] for other in sharers))
+
+    return {event: keys for event, keys in table.items() if sound(event)}
 
 
 def main(dump_path):
