@@ -22,7 +22,7 @@
     <ProjectReference Include="../Guide.Core/Guide.Core.csproj" />
   </ItemGroup>
   <Target Name="Deploy" AfterTargets="Build" Condition="'$(PluginDeployDir)' != ''">
-    <Copy SourceFiles="$(TargetPath);$(TargetDir)Guide.Core.dll;../../data/graph.json;../../data/objectives.json" DestinationFolder="$(PluginDeployDir)" />
+    <Copy SourceFiles="$(TargetPath);$(TargetDir)Guide.Core.dll;../../data/graph.json;../../data/objectives.json;../../data/save_events.json" DestinationFolder="$(PluginDeployDir)" />
     <ItemGroup>
       <ArtFiles Include="../../art/*.png" />
     </ItemGroup>

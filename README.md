@@ -19,6 +19,8 @@
 
 If a boss, fight or lever stands in the way, the panel sends you there first.
 
+It starts from wherever your save is: it reads the objectives and abilities you already have, and most levers, walls and fights you already dealt with.
+
 <p align="center">
   <img src="art/emblem_boss.png" width="56" alt="Boss emblem">
   &nbsp;&nbsp;
@@ -102,7 +104,7 @@ Act 1: fifteen objectives, from Moss Mother to the Last Judge. Acts 2 and 3 and 
 
 - No known route across one Blasted Steps ledge before the Last Judge.
 - The save fields for Silkspear and the bell shrines are not yet verified in game. If a step stays after you finish it, press `F8`.
-- The guide cannot see whether most levers and fights are done. Press `F9` when it asks for one you already did.
+- Levers, walls, locks and fights already done are read from your save, but not all of them can be told apart: about two thirds are. Press `F9` when the guide asks for one you already did.
 - Areas are rough rectangles, so the needle can be off in tight spots.
 
 ## Report a wrong needle
@@ -124,14 +126,14 @@ To remove BepInEx itself (manual install), also delete `winhttp.dll`, `doorstop_
 | `src/Guide.Core` | Route finding and objectives, no game dependency |
 | `src/Guide.Plugin` | The BepInEx plugin: needle, panel, menu, title mark |
 | `data/` | Map graph and objective list |
-| `tools/` | Builds the graph and draws the art |
+| `tools/` | Builds the graph and the table of saved objects, draws the art |
 
 ```powershell
 dotnet test tests/Guide.Core.Tests
 ```
 
 ```powershell
-py -m unittest tests/test_build_graph.py tests/test_make_art.py tests/test_package.py
+py -m unittest tests/test_build_graph.py tests/test_make_art.py tests/test_map_save_events.py tests/test_package.py
 ```
 
 ```powershell
@@ -139,6 +141,16 @@ py tools/make_art.py
 ```
 
 The last one redraws `art/` and the banner (needs Pillow).
+
+`data/save_events.json` says which saved objects stand for each lever, wall or fight. To rebuild it after a game update, install [UnityPy](https://pypi.org/project/UnityPy/) 1.25.4 in a virtual environment, dump the objects from your own game, and match them:
+
+```powershell
+python tools/dump_saved_objects.py "<game>/Hollow Knight Silksong_Data/StreamingAssets/aa/StandaloneWindows64" saved_objects.json
+```
+
+```powershell
+py tools/map_save_events.py saved_objects.json
+```
 
 To build the downloadable zip into `dist/`:
 

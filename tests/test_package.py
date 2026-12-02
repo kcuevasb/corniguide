@@ -28,7 +28,7 @@ class PackageTests(unittest.TestCase):
             names = set(archive.namelist())
         art = {PLUGIN + "art/" + png.name for png in (ROOT / "art").glob("*.png")}
         self.assertEqual(names, art | {PLUGIN + name for name in (
-            "SilksongGuide.dll", "Guide.Core.dll", "graph.json", "objectives.json", "NOTICE.md")})
+            "SilksongGuide.dll", "Guide.Core.dll", "graph.json", "objectives.json", "save_events.json", "NOTICE.md")})
 
     def test_a_binary_naming_a_user_folder_is_refused(self):
         (self.build / "SilksongGuide.dll").write_bytes(b"x C:\\Users\\someone\\a.pdb")

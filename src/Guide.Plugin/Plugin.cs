@@ -12,7 +12,7 @@ using UnityEngine;
 
 namespace Guide.Plugin
 {
-    [BepInPlugin("kepa.silksong.guide", "KEPA", "0.8.0")]
+    [BepInPlugin("kepa.silksong.guide", "KEPA", "0.9.0")]
     [BepInDependency("org.silksong-modding.modmenu")]
     public class Plugin : BaseUnityPlugin, IModMenuCustomMenu
     {
@@ -29,7 +29,11 @@ namespace Guide.Plugin
         private Vector2 heroVelocity;
         private Graph graph;
         private ObjectiveList objectives;
-        private Task<(Graph Graph, ObjectiveList Objectives, long Milliseconds)> loading;
+        private Task<(Graph Graph, ObjectiveList Objectives, SaveEvents Events, long Milliseconds)> loading;
+        private SaveEvents saveEvents;
+        private readonly WorldState world = new WorldState();
+        private readonly HashSet<string> done = new HashSet<string>();
+        private int savedCount = -1;
         private ISet<string> have;
         private bool timedRoute;
         private Guidance guidance;
@@ -69,14 +73,15 @@ namespace Guide.Plugin
             loading = Task.Run(() => Load(folder));
         }
 
-        private static (Graph, ObjectiveList, long) Load(string folder)
+        private static (Graph, ObjectiveList, SaveEvents, long) Load(string folder)
         {
             var watch = Stopwatch.StartNew();
             var map = Graph.Load(File.ReadAllText(Path.Combine(folder, "graph.json")));
             var list = ObjectiveList.Load(File.ReadAllText(Path.Combine(folder, "objectives.json")));
+            var events = SaveEvents.Load(File.ReadAllText(Path.Combine(folder, "save_events.json")));
             // One throwaway route, so the first real one does not pay for compiling the code.
             Navigator.Compute(map, list, field => null, 0, "Tut_01", 0, 0, null, new HashSet<string>());
-            return (map, list, watch.ElapsedMilliseconds);
+            return (map, list, events, watch.ElapsedMilliseconds);
         }
 
         /// <summary>True once the data is in; false while it loads or if it cannot.</summary>
@@ -92,7 +97,7 @@ namespace Guide.Plugin
                 return false;
             }
 
-            (graph, objectives, _) = loading.Result;
+            (graph, objectives, saveEvents, _) = loading.Result;
             Logger.LogInfo("KEPA loaded: " + objectives.Steps.Count + " objectives, in "
                 + loading.Result.Milliseconds + " ms off the main thread");
             return true;
@@ -125,6 +130,7 @@ namespace Guide.Plugin
                 guidance = null;
                 lastHero = null;
                 nextRefresh = 0;
+                world.Forget();
                 // Back at the title another save may be loaded.
                 if (current.StartsWith("Menu")) Forget();
             }
@@ -134,8 +140,9 @@ namespace Guide.Plugin
             var due = have == null || Time.unscaledTime >= nextRefresh;
             if (due)
             {
+                ReadWorld();
                 have = objectives.Abilities(GameState.Read);
-                have.UnionWith(markedDone);
+                have.UnionWith(done);
             }
 
             // Standing still cannot change the area between refreshes.
@@ -193,12 +200,28 @@ namespace Guide.Plugin
             }
         }
 
+        /// <summary>What is already done: read from the game, plus what the player told the guide.</summary>
+        private void ReadWorld()
+        {
+            world.Look();
+            done.Clear();
+            done.UnionWith(saveEvents.Done(world.IsSet));
+            if (done.Count != savedCount)
+            {
+                savedCount = done.Count;
+                Logger.LogInfo("Already done in this save: " + savedCount + " map events");
+            }
+            done.UnionWith(markedDone);
+        }
+
         /// <summary>Drops what the player told the guide about the save in play.</summary>
         private void Forget()
         {
             cursor.Reset();
             markedDone.Clear();
             have = null;
+            done.Clear();
+            savedCount = -1;
         }
 
         private void Refresh(Vector2 hero)
@@ -206,7 +229,7 @@ namespace Guide.Plugin
             var watch = timedRoute ? null : Stopwatch.StartNew();
             guidance = Navigator.Compute(graph, objectives, GameState.Read,
                 cursor.Offset(objectives, GameState.Read),
-                scene, hero.x, hero.y, node, markedDone, Words);
+                scene, hero.x, hero.y, node, done, Words);
             // Names as the player reads them in the game.
             guidance.What = Named(guidance.What);
             guidance.Where = Named(guidance.Where);

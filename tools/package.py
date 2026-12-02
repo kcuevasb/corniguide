@@ -11,7 +11,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 FOLDER = "BepInEx/plugins/SilksongGuide/"
 # Build outputs by name: the game's own libraries must never ship.
 BINARIES = ("SilksongGuide.dll", "Guide.Core.dll")
-DATA = ("graph.json", "objectives.json", "NOTICE.md")
+DATA = ("graph.json", "objectives.json", "save_events.json", "NOTICE.md")
 
 
 def version():

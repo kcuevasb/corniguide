@@ -1,0 +1,65 @@
+import pathlib
+import sys
+import unittest
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "tools"))
+
+from map_save_events import match  # noqa: E402
+
+
+def graph(*events, area=True):
+    box = {"x": 10, "y": 10, "w": 20, "h": 20} if area else {"x": None, "y": None, "w": None, "h": None}
+    return {"nodes": [{"id": "n", "scene": "Bone_01", **box}],
+            "events": [{"id": f"e{i}", "node": "n", "kind": kind} for i, kind in enumerate(events)]}
+
+
+def item(name, x=10, y=10, **extra):
+    return {"bundle": "bone_01", "type": "PersistentBoolItem", "name": name, "id": "", "scene": "",
+            "semi": False, "x": x, "y": y, **extra}
+
+
+class MatchTest(unittest.TestCase):
+    def test_a_lever_in_the_area_belongs_to_the_switch(self):
+        self.assertEqual({"e0": [["Bone_01", "Bone Lever"]]}, match(graph("switch"), [item("Bone Lever")]))
+
+    def test_explicit_id_and_scene_win_over_the_names(self):
+        rows = [item("Bone Lever", id="lever_a", scene="Bone_01_room")]
+        self.assertEqual({"e0": [["Bone_01_room", "lever_a"]]}, match(graph("switch"), rows))
+
+    def test_scenery_and_other_families_are_not_taken(self):
+        rows = [item("Remasker New"), item("Breakable Wall"), item("Collectable Item Pickup")]
+        self.assertEqual({}, match(graph("switch"), rows))
+
+    def test_walls_belong_to_blockades(self):
+        rows = [item("Breakable Wall (1)"), item("Moss Vine Cluster"), item("Bone Lever")]
+        self.assertEqual({"e0": [["Bone_01", "Breakable Wall (1)"]]}, match(graph("blockade"), rows))
+
+    def test_objects_outside_the_area_are_not_taken(self):
+        self.assertEqual({}, match(graph("switch"), [item("Bone Lever", x=60)]))
+
+    def test_things_that_come_back_are_not_taken(self):
+        self.assertEqual({}, match(graph("switch"), [item("Bone Lever", semi=True)]))
+
+    def test_a_node_without_area_takes_the_room_only_when_it_has_one_such_event(self):
+        rows = [item("Bone Lever", x=60)]
+        self.assertEqual({"e0": [["Bone_01", "Bone Lever"]]}, match(graph("switch", area=False), rows))
+        self.assertEqual({}, match(graph("switch", "switch", area=False), rows))
+
+    def test_the_only_fight_of_a_room_takes_its_battle_wherever_it_sits(self):
+        rows = [item("Battle Scene", x=0, y=999), item("Battle Scene Act3")]
+        self.assertEqual({"e0": [["Bone_01", "Battle Scene"]]}, match(graph("gauntlet"), rows))
+
+    def test_two_fights_in_a_room_cannot_be_told_apart(self):
+        self.assertEqual({}, match(graph("gauntlet", "boss"), [item("Battle Scene")]))
+
+    def test_a_minor_fight_does_not_hide_the_rooms_only_gauntlet(self):
+        self.assertEqual({"e0": [["Bone_01", "Battle Scene"]]},
+                         match(graph("gauntlet", "miniboss"), [item("Battle Scene")]))
+
+    def test_objects_of_an_added_scene_belong_to_its_room(self):
+        rows = [item("Battle Scene", bundle="bone_01_boss")]
+        self.assertEqual({"e0": [["Bone_01", "Battle Scene"]]}, match(graph("boss"), rows))
+
+
+if __name__ == "__main__":
+    unittest.main()
