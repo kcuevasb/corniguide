@@ -33,12 +33,12 @@ namespace Guide.Plugin
         /// <summary>A sample under the settings rows, above the menu's back button.</summary>
         public void DrawSample(PanelStyle style, string title, string task, string place, string emblem)
         {
-            var pivot = new Vector2(Screen.width / 2f, Screen.height * 0.53f);
+            var pivot = new Vector2(Screen.width / 2f, Screen.height * 0.605f);
             var matrix = GUI.matrix;
             // The banner is tall, so it is shrunk to fit the gap.
             if (style == PanelStyle.Estandarte)
                 GUIUtility.ScaleAroundPivot(
-                    Vector2.one * Mathf.Min(1, Screen.height * 0.29f / (BannerWidth * 340f / 212f)), pivot);
+                    Vector2.one * Mathf.Min(1, Screen.height * 0.24f / (BannerWidth * 340f / 212f)), pivot);
             At(style, pivot.x, pivot.y, title, task, place, emblem);
             GUI.matrix = matrix;
         }
