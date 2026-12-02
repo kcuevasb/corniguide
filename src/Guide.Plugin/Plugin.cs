@@ -8,7 +8,7 @@ using UnityEngine;
 
 namespace Guide.Plugin
 {
-    [BepInPlugin("kepa.silksong.guide", "Silksong Guide", "0.3.0")]
+    [BepInPlugin("kepa.silksong.guide", "Silksong Guide", "0.4.0")]
     public class Plugin : BaseUnityPlugin
     {
         private readonly Overlay overlay = new Overlay();
@@ -18,7 +18,7 @@ namespace Guide.Plugin
         private ObjectiveList objectives;
         private Guidance guidance;
         private Vector2? target;
-        private string scene, node, arrivedNode, loadError, lastReport;
+        private string scene, node, loadError, lastReport;
         private bool hidden;
         private int offset;
         private float nextRefresh;
@@ -58,17 +58,24 @@ namespace Guide.Plugin
             var current = GameState.SceneName;
             if (current != scene)
             {
-                arrivedNode = Navigator.Arrival(graph, node, current);
+                node = Navigator.Arrival(graph, node, current);
                 scene = current;
                 guidance = null;
                 nextRefresh = 0;
             }
             if (!GameState.TryGetHeroPosition(out var hero)) return;
 
+            var area = graph.NodeAt(current, hero.x, hero.y, node);
+            if (area != node)
+            {
+                node = area;
+                nextRefresh = 0;
+            }
+
             // Exits move into place a moment after the scene does, so keep looking.
             if (Time.unscaledTime >= nextRefresh)
             {
-                nextRefresh = Time.unscaledTime + 1f;
+                nextRefresh = Time.unscaledTime + 0.5f;
                 Refresh(hero);
             }
         }
@@ -82,12 +89,11 @@ namespace Guide.Plugin
         private void Refresh(Vector2 hero)
         {
             guidance = Navigator.Compute(graph, objectives, GameState.Read, offset,
-                scene, hero.x, hero.y, arrivedNode, markedDone);
-            node = guidance.Node ?? node;
+                scene, hero.x, hero.y, node, markedDone);
             var hint = guidance.TargetX.HasValue
                 ? new Vector2((float)guidance.TargetX.Value, (float)guidance.TargetY.Value)
                 : (Vector2?)null;
-            if (guidance.ExitScene != null)
+            if (guidance.UseDoor)
                 target = ExitLocator.TryFind(guidance.ExitScene, hint, out var exit) ? exit : (Vector2?)null;
             else
                 target = hint;

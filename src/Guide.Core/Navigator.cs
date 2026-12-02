@@ -15,6 +15,9 @@ namespace Guide.Core
         public double? TargetX;
         public double? TargetY;
 
+        /// <summary>True when the next step leaves the room, so the exit door is the target.</summary>
+        public bool UseDoor;
+
         /// <summary>True when there is an exit or a spot to point at.</summary>
         public bool HasTarget => ExitScene != null || TargetX.HasValue;
     }
@@ -24,13 +27,13 @@ namespace Guide.Core
         public const string NoRoute = "Sin ruta conocida";
 
         public static Guidance Compute(Graph graph, ObjectiveList objectives, Func<string, object> read, int offset,
-            string scene, double x, double y, string arrivedNode, ISet<string> markedDone)
+            string scene, double x, double y, string lastNode, ISet<string> markedDone)
         {
             var step = objectives.Current(read, offset);
             if (step == null) return new Guidance { What = "Acto 1 completado", Where = "" };
 
             var guidance = new Guidance { What = step.What, Where = step.Where };
-            guidance.Node = graph.NodeAt(scene, x, y, arrivedNode);
+            guidance.Node = graph.NodeAt(scene, x, y, lastNode);
             var have = objectives.Abilities(read);
             have.UnionWith(markedDone);
             var route = Pathfinder.Find(graph, guidance.Node, step.Node, have);
@@ -47,12 +50,47 @@ namespace Guide.Core
                 guidance.Where = "Para: " + step.What;
             }
 
-            var spot = graph.Node(route.ExitNodeId);
             guidance.ExitScene = route.NextExitScene;
-            guidance.TargetX = spot.X;
-            guidance.TargetY = spot.Y;
+            Aim(graph, route, x, y, guidance);
             return guidance;
         }
+
+        /// <summary>Within this distance of a passage, point past it.</summary>
+        private const double Reached = 3;
+
+        /// <summary>
+        /// Points at the way into the next area of this room; once the next step leaves the
+        /// room, at the exit.
+        /// </summary>
+        private static void Aim(Graph graph, Route route, double x, double y, Guidance guidance)
+        {
+            var next = route.Path.TakeWhile(edge => edge.ExitScene == null)
+                .Select(edge => graph.Node(edge.To))
+                .FirstOrDefault(node => node.X.HasValue && node.Y.HasValue);
+            if (next == null)
+            {
+                var spot = graph.Node(route.ExitNodeId);
+                guidance.UseDoor = route.NextExitScene != null;
+                guidance.TargetX = spot.X;
+                guidance.TargetY = spot.Y;
+                return;
+            }
+
+            guidance.TargetX = next.X;
+            guidance.TargetY = next.Y;
+            var current = graph.Node(guidance.Node);
+            if (!current.HasArea || !next.HasArea) return;
+
+            // The middle of the shared stretch, or of the gap, on each axis.
+            var passageX = Middle(current.X.Value, current.W.Value, next.X.Value, next.W.Value);
+            var passageY = Middle(current.Y.Value, current.H.Value, next.Y.Value, next.H.Value);
+            if ((passageX - x) * (passageX - x) + (passageY - y) * (passageY - y) <= Reached * Reached) return;
+            guidance.TargetX = passageX;
+            guidance.TargetY = passageY;
+        }
+
+        private static double Middle(double centreA, double sizeA, double centreB, double sizeB) =>
+            (Math.Max(centreA - sizeA / 2, centreB - sizeB / 2) + Math.Min(centreA + sizeA / 2, centreB + sizeB / 2)) / 2;
 
         /// <summary>Node of the new scene that the previous node leads into, if any.</summary>
         public static string Arrival(Graph graph, string previousNode, string scene) =>

@@ -13,6 +13,9 @@ namespace Guide.Core
 
         /// <summary>Story event to do first; null when the way is already open.</summary>
         public string PendingEventId;
+
+        /// <summary>Every edge from here to the target, in walking order.</summary>
+        public List<Edge> Path;
     }
 
     public static class Pathfinder
@@ -116,7 +119,8 @@ namespace Guide.Core
             {
                 NextExitScene = exit?.ExitScene,
                 ExitNodeId = exit?.From ?? target,
-                PendingEventId = pendingEventId
+                PendingEventId = pendingEventId,
+                Path = path
             };
         }
     }
