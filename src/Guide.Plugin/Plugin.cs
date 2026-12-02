@@ -4,13 +4,17 @@ using System.IO;
 using BepInEx;
 using BepInEx.Configuration;
 using Guide.Core;
+using Silksong.ModMenu.Plugin;
+using Silksong.ModMenu.Screens;
 using UnityEngine;
 
 namespace Guide.Plugin
 {
-    [BepInPlugin("kepa.silksong.guide", "KEPA", "0.5.0")]
-    public class Plugin : BaseUnityPlugin
+    [BepInPlugin("kepa.silksong.guide", "KEPA", "0.6.0")]
+    [BepInDependency("org.silksong-modding.modmenu")]
+    public class Plugin : BaseUnityPlugin, IModMenuCustomMenu
     {
+        private readonly SettingsMenu settings = new SettingsMenu();
         private Overlay overlay;
         private Needle needle;
         private readonly HashSet<string> markedDone = new HashSet<string>();
@@ -27,6 +31,10 @@ namespace Guide.Plugin
         private bool hidden;
         private int offset;
         private float nextRefresh;
+
+        public string ModMenuName() => "KEPA";
+
+        public AbstractMenuScreen BuildCustomMenu() => settings.Build(enabledEntry, panelStyle);
 
         private void Awake()
         {
@@ -140,6 +148,14 @@ namespace Guide.Plugin
         private void OnGUI()
         {
             if (Event.current.type != EventType.Repaint) return;
+            if (settings.ChoosingStyle)
+            {
+                // A sample of the chosen panel, beside the menu.
+                overlay.Draw(panelStyle.Value, "Siguiente objetivo", "Derrota a Moss Mother",
+                    "Capilla en ruinas", "boss", 0.3f);
+                return;
+            }
+
             if (hidden || !enabledEntry.Value || !GameState.TryGetHeroPosition(out _)) return;
             if (loadError != null)
             {

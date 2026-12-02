@@ -16,6 +16,17 @@
 - [x] T7 Current area by rectangle containment (fixes the exit flapping seen in Tut_01): d5a6387
 - [x] T8 Arrow follows the path area by area inside the room: f122e9b, plugin 0.4.0 deployed; in-game check pending
 
+KEPA look (plan `docs/superpowers/plans/2026-12-02-kepa-look.md`, route: direct inline):
+- [x] K1 Own art (needle, flourish, banner, emblems): 69eb3a9, `py -m unittest tests/test_make_art.py` 5/5
+- [x] K2 Emblem per objective kind: d866485, dotnet tests
+- [x] K3 Silk chain: 18bdd93, dotnet 58/58
+- [x] K4 Needle and silk on screen: 2ab0228, build 0 errors, deployed; not seen in game
+- [x] K5 Three panel styles, F10, name KEPA 0.5.0: 2ab0228, build 0 errors, deployed; not seen in game
+- [x] K6 Player in-game check of the look: "Se ve perfecto" (Deseo style, screenshot); texts overlapped the lower flourish
+- [x] K7 Panel texts clear of the flourishes: 5901329, dotnet 60/60; in-game check pending
+- [x] K8 ModMenu 1.0.0 and dependencies installed with the user's permission (ruling: no separate plan, the design was already approved)
+- [x] K9 Options > Mods > KEPA screen with style preview, 0.6.0: build 0 errors, deployed; in-game check pending
+
 ## Progress and evidence
 - 2026-12-02: .NET SDK 8.0.428 present; save backup present; r2modman/BepInEx not found.
 - Order change: T3 and T4 first, because they can be verified without BepInEx.
@@ -40,5 +51,10 @@
 - 0.4.2: the chapel bench floor lies on the line between two areas (log: at y 8 it aimed up). Areas are now looked up 1 unit above the player first. dotnet 42/42; in-game check pending.
 - 2026-12-02: player answered yes in game with 0.4.2 (screenshot at the bench: arrow right, matching log (90, 4) -> (101, 8)). The log still shows brief "up" aims at x 101, y 6-7, where the climb is.
 
+- 2026-12-02 KEPA look: dotnet 58/58, Python 10/10 and 5/5, plugin and art deployed. Ruling: K4 and K5 share commit 2ab0228 (the overlay rewrite ties them). Banner text height estimated offline: longest objective ends at 206 of 272 art units.
+- Review assessment from a5ae8b5: medium, slice budget reached; the full range was refused (lens_context_budget_exceeded). Slice from d866485 (lineage review-cb263570e8e6b717) granted; the reviewer did not run because the Claude CLI sign-in expired. T5-T8 and K1-K2 stay unreviewed.
+
+- K7-K9 not reviewed: the open review (lineage review-cb263570e8e6b717) needs a working `claude` sign-in and covers the code before these changes.
+
 ## Next step
-Player checks in game that the arrow follows the natural path (T6, T8).
+Player checks in game: panel texts, Options > Mods > KEPA, the preview on the style row, and that changes apply.

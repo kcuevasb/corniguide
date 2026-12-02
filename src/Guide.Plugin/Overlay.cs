@@ -26,12 +26,13 @@ namespace Guide.Plugin
 
         public Overlay(Art art) => this.art = art;
 
-        public void Draw(PanelStyle style, string title, string task, string place, string emblem)
+        public void Draw(PanelStyle style, string title, string task, string place, string emblem,
+            float height = 0.045f)
         {
             Prepare();
             var icon = emblem == null ? null : art.Get("emblem_" + emblem);
             var centreX = Screen.width * 5f / 6f;
-            var top = Screen.height * 0.045f;
+            var top = Screen.height * height;
             switch (style)
             {
                 case PanelStyle.Estandarte:
