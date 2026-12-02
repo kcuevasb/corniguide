@@ -8,7 +8,7 @@ from PIL import Image
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
-from make_art import build  # noqa: E402
+from make_art import build, readme_banner  # noqa: E402
 
 EMBLEMS = ["boss", "bell", "ability", "lever", "lock"]
 
@@ -73,6 +73,18 @@ class ArtTests(unittest.TestCase):
             opaque = [pixel for pixel in image.getdata() if pixel[3] > 200]
             self.assertTrue(opaque, kind)
             self.assertTrue(all(pixel[0] > pixel[1] for pixel in opaque), kind)
+
+
+    def test_readme_banner_is_a_dark_card_with_the_name_and_red_silk(self):
+        path = pathlib.Path(self.folder.name) / "readme.png"
+        readme_banner(path)
+        with Image.open(path) as image:
+            card = image.convert("RGBA")
+        self.assertEqual(card.size, (1200, 340))
+        self.assertEqual(card.getpixel((0, 0))[3], 0)            # rounded corner
+        self.assertEqual(card.getpixel((600, 20)), (11, 11, 15, 255))
+        self.assertGreater(card.getpixel((400, 140))[1], 200)    # stem of the K
+        self.assertTrue(any(r > 150 and g < 100 for r, g, b, a in card.getdata()))
 
 
 if __name__ == "__main__":

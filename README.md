@@ -1,30 +1,144 @@
-# KEPA
+<p align="center">
+  <img src="docs/banner.png" alt="KEPA: a bespectacled head and Hornet's needle trailing red silk" width="100%">
+</p>
 
-In-game guide mod for Hollow Knight: Silksong (BepInEx 5). Hornet's needle points the way and a panel says what to do next. The player-facing text is in Spanish.
+<p align="center">
+  <b>An in-game guide for Hollow Knight: Silksong.</b><br>
+  Hornet's needle points the way. A panel tells you what comes next.
+</p>
 
-## Setup
-1. Install .NET SDK 8.
-2. Install BepInExPack_Silksong into the game folder (or through r2modman), and the mod `silksong_modding/ModMenu` with its dependencies (UnityHelper 1.2.0 or newer, since ModMenu 1.0.0 fails with the 1.0.1 it declares; WavLib, MonoDetour, MonoDetour_BepInEx_5).
-3. Back up `%USERPROFILE%\AppData\LocalLow\Team Cherry\Hollow Knight Silksong`.
-4. Copy `Local.props.example` to `Local.props` and set the paths.
-5. `dotnet build src/Guide.Plugin` builds and copies the plugin.
+<p align="center"><i>PC (Steam) · BepInEx 5 · Act 1 · In-game text in Spanish</i></p>
 
-## Keys
-F6 show/hide, F7 previous objective, F8 skip objective, F9 mark the pending boss or lever as done (until restart), F10 next panel style. Change them in `BepInEx/config/kepa.silksong.guide.cfg`.
+---
+
+## What you see
+
+- **The needle**, at the top of the screen, points along the way you can actually walk, door by door.
+- **The objective panel**, at the top of the right third, says what to do and where.
+- **Nothing else when the game hides your health**: dialogues and cutscenes stay clean.
+
+If a boss, fight or lever stands in the way, the panel sends you there first.
+
+<p align="center">
+  <img src="art/emblem_boss.png" width="56" alt="Boss emblem">
+  &nbsp;&nbsp;
+  <img src="art/emblem_bell.png" width="56" alt="Bell emblem">
+  &nbsp;&nbsp;
+  <img src="art/emblem_ability.png" width="56" alt="Ability emblem">
+  &nbsp;&nbsp;
+  <img src="art/emblem_lever.png" width="56" alt="Lever emblem">
+  &nbsp;&nbsp;
+  <img src="art/emblem_lock.png" width="56" alt="Lock emblem">
+  <br>
+  <sub>Boss · Bell · Ability · Lever · Lock</sub>
+</p>
+
+KEPA only reads the game state. It never writes your save or changes how the game plays.
+
+## Install
+
+There is no ready-made download yet, so you build it once from source.
+
+**You need**
+
+| What | Notes |
+|------|-------|
+| Hollow Knight: Silksong | PC, Steam |
+| [.NET SDK 8](https://dotnet.microsoft.com/download/dotnet/8.0) | To build the mod |
+| BepInExPack_Silksong | Installed into the game folder |
+| `silksong_modding/ModMenu` | With its dependencies: UnityHelper, WavLib, MonoDetour, MonoDetour_BepInEx_5 |
+
+> **UnityHelper must be 1.2.0 or newer.** ModMenu 1.0.0 declares 1.0.1, but fails with it.
+
+The build looks for ModMenu at `BepInEx/plugins/silksong_modding-ModMenu/` inside the game folder.
+
+**Steps**
+
+1. Back up your saves: `%USERPROFILE%\AppData\LocalLow\Team Cherry\Hollow Knight Silksong`
+2. Clone this repository.
+3. Copy `Local.props.example` to `Local.props` and set `GameDir` to your game folder.
+4. Build. This also copies the mod into the game:
+
+   ```powershell
+   dotnet build src/Guide.Plugin
+   ```
+
+5. Start the game. The KEPA mark appears on the title screen, beside Team Cherry's.
+
+## Controls
+
+| Key | Does |
+|-----|------|
+| `F6` | Show or hide the guide |
+| `F7` | Go back one objective |
+| `F8` | Skip the current objective |
+| `F9` | Mark the pending boss or lever as done |
+| `F10` | Next panel style |
+
+`F7`, `F8` and `F9` work while the panel is on screen. What you tell the guide with them is forgotten when you return to the title screen.
+
+Change the keys in `BepInEx/config/kepa.silksong.guide.cfg`.
 
 ## Settings
-In game: Options > Mods > KEPA. The same settings are in the file above: `Enabled` turns the guide off, `PanelStyle` is `Deseo` (default), `Discreto` or `Estandarte`.
 
-The art in `art/` is drawn by `py tools/make_art.py` (needs Pillow). No game images or fonts are used. The title-screen head is a fan-drawn homage to Cornifer, a Team Cherry character.
+In game: **Options > Mods > KEPA**. You can turn the guide off and pick the panel style.
 
-## Known gaps
-- No known route across one Blasted Steps ledge before Last Judge.
-- Step order and save field names for the bell shrines are not verified in game.
+| Style | Look |
+|-------|------|
+| `Deseo` (default) | Dark card framed by two flourishes |
+| `Discreto` | Text only, with one ornament |
+| `Estandarte` | A hanging banner |
 
-## Tests
-- `dotnet test tests/Guide.Core.Tests`
-- `py -m unittest tests/test_build_graph.py`
-- `py -m unittest tests/test_make_art.py`
+## What it covers
 
-## Uninstalling BepInEx (manual install)
-Delete `winhttp.dll`, `doorstop_config.ini`, `.doorstop_version`, `steam_appid.txt` and the `BepInEx` folder from the game folder.
+Act 1: fifteen objectives, from Moss Mother to the Last Judge. Acts 2 and 3 and a 100 % route are not built yet.
+
+**Known gaps**
+
+- No known route across one Blasted Steps ledge before the Last Judge.
+- The save fields for Silkspear and the bell shrines are not yet verified in game. If a step stays after you finish it, press `F8`.
+- The guide cannot see whether most levers and fights are done. Press `F9` when it asks for one you already did.
+- Areas are rough rectangles, so the needle can be off in tight spots.
+
+## Report a wrong needle
+
+1. In `BepInEx/config/BepInEx.cfg`, under `[Logging.Disk]`, add `Debug` to `LogLevels`.
+2. Reproduce the problem and close the game.
+3. Open an issue with `BepInEx/LogOutput.log`. It records where you were and where the needle aimed. Check it for anything personal, such as folder paths, before attaching it.
+
+## Uninstall
+
+Delete `BepInEx/plugins/SilksongGuide`.
+
+To remove BepInEx itself (manual install), also delete `winhttp.dll`, `doorstop_config.ini`, `.doorstop_version`, `steam_appid.txt` and the `BepInEx` folder from the game folder.
+
+## Development
+
+| Path | Holds |
+|------|-------|
+| `src/Guide.Core` | Route finding and objectives, no game dependency |
+| `src/Guide.Plugin` | The BepInEx plugin: needle, panel, menu, title mark |
+| `data/` | Map graph and objective list |
+| `tools/` | Builds the graph and draws the art |
+
+```powershell
+dotnet test tests/Guide.Core.Tests
+```
+
+```powershell
+py -m unittest tests/test_build_graph.py tests/test_make_art.py
+```
+
+```powershell
+py tools/make_art.py
+```
+
+The last one redraws `art/` and the banner (needs Pillow).
+
+## Credits
+
+- Map data derived from [silksong-archipelago-randomizer](https://github.com/Batatvideogames/silksong-archipelago-randomizer) (MIT, Moriko). See [data/NOTICE.md](data/NOTICE.md).
+- The bespectacled head is a fan-drawn homage to Cornifer.
+- All art here is the mod's own; no game images or fonts are included.
+
+KEPA is a fan project. It is not affiliated with or endorsed by Team Cherry.

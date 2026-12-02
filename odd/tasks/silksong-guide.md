@@ -81,5 +81,10 @@ KEPA look (plan `docs/superpowers/plans/2026-12-02-kepa-look.md`, route: direct 
 - K18 0.7.10 (user: a stutter when the game starts): measured on .NET 8, loading the 1.3 MB graph takes ~90 ms and ran on the main thread in Awake. It now loads in a background task, which also compiles the route code with a throwaway route; held abilities are recomputed twice a second, not every frame. Timings are logged. No unit-testable seam (plugin glue); dotnet 68/68, build 0 errors, deployed. Whether this was the stutter is unverified. Not reviewed.
 - 0.7.10 in game: player confirmed the stutter, which came just before the title menu appeared, is gone.
 
+## Review and publish preparation (0.7.11)
+- Inline code review of `main...feat/prototype`: 10 findings, all fixed. Skips now live in `StepCursor`; skips and F9 marks reset at the title; step keys need a visible panel; route lines are Debug level.
+- README with its own banner (`docs/banner.png`, drawn by `tools/make_art.py`).
+- Checks: 77 core tests, 17 Python tests, build with no warnings. Not yet checked in game.
+
 ## Next step
 Player checks the title mark (copy of Team Cherry's) and that the needle follows Hornet going forward and back.

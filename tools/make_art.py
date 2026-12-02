@@ -5,6 +5,7 @@ Usage: py tools/make_art.py
 import math
 import pathlib
 import re
+import tempfile
 
 from PIL import Image, ImageDraw
 
@@ -203,6 +204,9 @@ def logo(path):
                          " M68 58 C70 30 76 20 87 22 C99 24 97 50 99 66 C101 84 114 88 112 106"
                          " C111 116 104 120 96 118"):
         canvas.line(points, 11, white)
+        # Wide polylines leave nicks at their joints; round each one off.
+        for point in points:
+            canvas.circle(point, 5.5, fill=white)
 
     canvas.fill(shapes("M16 80 C16 58 33 46 55 46 C78 46 94 59 94 79 C94 99 78 108 55 108"
                        " C32 108 16 100 16 80 Z")[0], white)
@@ -214,6 +218,42 @@ def logo(path):
         canvas.circle((x, 81), 6.5, fill=white)
     canvas.line(shapes("M49 80 C52 74 58 74 61 80")[0], 4, clear)
     canvas.save(path)
+
+
+# The name as line art, so no font is needed: each letter with its width.
+LETTERS = [
+    ("M0 0 V110 M62 0 L0 62 M20 42 L66 110", 66),
+    ("M50 0 h-50 v110 h50 M0 55 h40", 50),
+    ("M0 110 V0 C78 -4 78 66 0 62", 60),
+    ("M0 110 L35 0 L70 110 M14 68 h42", 70),
+]
+
+
+def readme_banner(path):
+    """Header of the README: the head, the name, the needle and its silk."""
+    canvas = Canvas(0, 0, 1200, 340, 1)
+    canvas.draw.rounded_rectangle([0, 0, canvas.image.width - 1, canvas.image.height - 1],
+                                  radius=24 * canvas.scale, fill=DARK)
+    left = 400
+    for data, width in LETTERS:
+        for points, _ in subpaths(data):
+            canvas.line([(x + left, y + 85) for x, y in points], 11, WHITE)
+        left += width + 40
+    # Silk from the needle's ring back to the head.
+    canvas.stroke("M852 140 C826 262 700 300 570 274 C450 250 360 312 262 286", 3, SILK)
+    card = canvas.image.resize(canvas.size, Image.LANCZOS)
+
+    with tempfile.TemporaryDirectory() as folder:
+        def paste(draw, size, at):
+            piece = pathlib.Path(folder) / "piece.png"
+            draw(piece)
+            with Image.open(piece) as image:
+                card.alpha_composite(image.convert("RGBA").resize(size, Image.LANCZOS), at)
+
+        paste(logo, (186, 240), (120, 50))
+        paste(flourish, (440, 53), (363, 207))
+        paste(needle, (384, 64), (790, 108))
+    card.save(path)
 
 
 def build(folder):
@@ -228,4 +268,6 @@ def build(folder):
 
 if __name__ == "__main__":
     build(ROOT / "art")
-    print("art written to", ROOT / "art")
+    (ROOT / "docs").mkdir(exist_ok=True)
+    readme_banner(ROOT / "docs" / "banner.png")
+    print("art written to", ROOT / "art", "and", ROOT / "docs" / "banner.png")
