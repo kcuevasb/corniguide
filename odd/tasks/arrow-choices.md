@@ -13,8 +13,8 @@ the uncommitted needle fix in this repo stays out of these commits.
 - [x] A1 Hollow Knight: arrow choice in the core, nail and cursor art, F9 to switch, no silk, new ornament.
 - [x] A2 Shakraguide: arrow choice in the core, needle and cursor art, row in Options > Mods.
 - [x] A3 All tests and both plugin builds.
-- [ ] A4 Native review of each branch.
-- [ ] A5 Install both with the games closed.
+- [x] A4 Native review of each branch.
+- [x] A5 Install both with the games closed.
 
 **Acceptance:** the arrow follows `nailSmithUpgrades` / `nailUpgrades` (0-4); the choice is kept
 between sessions; owner confirms it in play.
@@ -23,3 +23,17 @@ between sessions; owner confirms it in play.
 
 **Evidence:** Hollow Knight 9fe024d, dc76135 (128 core and 31 tool tests, plugin builds).
 Shakraguide: see the two `feat:` commits above this file (167 core and 50 tool tests, plugin builds).
+
+**Review:** one reliability lens per repository, both approved and acknowledged on 2026-12-03.
+Non-blocking follow-ups:
+
+- Hollow Knight: the nail level is read from the save every frame; check that a missing field warns only once.
+- Hollow Knight: no test checks that the committed art matches what the generator draws.
+- Shakraguide: no test ties the cursor tip angle to the drawing in `tools/arrows.py`, and the
+  `Arrow.cs` comment names the wrong script.
+- Shakraguide: `Arrow.Other` is unused and untested.
+
+**Installed:** both games, with them closed; DLLs, art and data match the build. The Shakraguide build
+includes the uncommitted needle fix. A leftover `art/needle.png` stays in each mod folder, unused.
+
+**Pending:** the owner confirms the arrows in play (F9 in Hollow Knight, Options > Mods in Silksong).
