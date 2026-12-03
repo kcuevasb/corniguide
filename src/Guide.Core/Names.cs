@@ -60,6 +60,18 @@ namespace Guide.Core
 
         private const string Han = "一-鿿";
 
+        // Built once: there are more names than .NET's small cache of recent patterns holds.
+        // Whole words only: "Lace" is also part of "Place".
+        private static readonly (string Name, Regex Pattern, string Sheet, string Key)[] Entries = Keys
+            .Select(line => line.Split('|'))
+            .Select(parts => (parts[0], new Regex("(?<![A-Za-z])" + Regex.Escape(parts[0]) + "(?![A-Za-z])",
+                RegexOptions.IgnoreCase | RegexOptions.CultureInvariant), parts[1], parts[2]))
+            .ToArray();
+
+        private static readonly Regex Spaces = new Regex(@"\s+");
+
+        private static readonly Regex HanSpace = new Regex("(?<=[" + Han + "]) (?=[" + Han + "])");
+
         /// <summary>
         /// The game's names, only when it is set to the guide's language: in any other the
         /// phrase would mix two.
@@ -76,20 +88,18 @@ namespace Guide.Core
         public static string Localise(string text, Func<string, string, string> game)
         {
             if (string.IsNullOrEmpty(text)) return text;
-            foreach (var entry in Keys)
+            foreach (var (name, pattern, sheet, key) in Entries)
             {
-                var parts = entry.Split('|');
-                // Whole words only: "Lace" is also part of "Place".
-                var name = "(?<![A-Za-z])" + Regex.Escape(parts[0]) + "(?![A-Za-z])";
-                if (!Regex.IsMatch(text, name, RegexOptions.IgnoreCase)) continue;
-                var own = game(parts[1], parts[2]);
+                // The plain look first costs nothing for the many names a phrase lacks.
+                if (text.IndexOf(name, StringComparison.OrdinalIgnoreCase) < 0 || !pattern.IsMatch(text)) continue;
+                var own = game(sheet, key);
                 if (string.IsNullOrWhiteSpace(own) || own.StartsWith("!!", StringComparison.Ordinal)) continue;
-                own = Regex.Replace(own.Replace("<br>", " "), @"\s+", " ").Trim();
-                text = Regex.Replace(text, name, match => own, RegexOptions.IgnoreCase);
+                own = Spaces.Replace(own.Replace("<br>", " "), " ").Trim();
+                text = pattern.Replace(text, match => own);
             }
 
             // Chinese takes no spaces between its own characters.
-            return Regex.Replace(text, "(?<=[" + Han + "]) (?=[" + Han + "])", "");
+            return HanSpace.Replace(text, "");
         }
     }
 }

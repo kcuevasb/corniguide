@@ -45,6 +45,7 @@ namespace Guide.Plugin
         private Vector2 reportedAt, locatedAt;
         private bool hidden, hudVisible = true;
         private readonly StepCursor cursor = new StepCursor();
+        private readonly RouteCache routes = new RouteCache();
         private float nextRefresh;
 
         // ModMenu lists these under Options > Mods.
@@ -279,7 +280,7 @@ namespace Guide.Plugin
             var watch = timedRoute ? null : Stopwatch.StartNew();
             guidance = Navigator.Compute(graph, objectives, GameState.Read,
                 cursor.Offset(objectives, GameState.Read),
-                scene, hero.x, hero.y, node, done, Words);
+                scene, hero.x, hero.y, node, done, Words, routes);
             // Names as the player reads them in the game.
             guidance.What = Named(guidance.What);
             guidance.Where = Named(guidance.Where);

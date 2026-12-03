@@ -28,7 +28,8 @@ namespace Guide.Core
     public static class Navigator
     {
         public static Guidance Compute(Graph graph, ObjectiveList objectives, Func<string, object> read, int offset,
-            string scene, double x, double y, string lastNode, ISet<string> markedDone, Texts texts = null)
+            string scene, double x, double y, string lastNode, ISet<string> markedDone, Texts texts = null,
+            RouteCache routes = null)
         {
             texts = texts ?? Texts.Spanish;
             var step = objectives.Current(read, offset);
@@ -41,7 +42,9 @@ namespace Guide.Core
             var have = objectives.Abilities(read);
             have.UnionWith(markedDone);
             guidance.Node = graph.NodeAt(scene, x, y, lastNode, have);
-            var route = Pathfinder.Find(graph, guidance.Node, step.Node, have);
+            var route = routes != null
+                ? routes.Find(graph, guidance.Node, step.Node, have)
+                : Pathfinder.Find(graph, guidance.Node, step.Node, have);
             if (route == null)
             {
                 guidance.Where = texts.NoRoute;
