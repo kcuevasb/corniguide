@@ -12,9 +12,9 @@ namespace Guide.Plugin
     /// </summary>
     internal sealed class TitleMark
     {
-        // Measured on Team Cherry's mark at 3840x2160: its box is 199 high and 245 wide. Their
+        // Measured on Team Cherry's mark at 3840x2160: its box is 199 high. Their
         // name is drawn inside their logo image, so ours is set in Calibri Bold, a close match.
-        private const float Box = 199, Beside = 258.5f / 245;
+        private const float Box = 199;
         private const float LogoTop = 0.046f, LogoHeight = 0.673f, NameCentre = 0.874f, NameSize = 45, NameStretch = 1.1f;
 
         private readonly Art art;
@@ -79,7 +79,12 @@ namespace Guide.Plugin
                     Object.DestroyImmediate(copy.transform.GetChild(i).gameObject);
 
             var box = (RectTransform)copy.transform;
-            box.anchoredPosition += Vector2.right * box.rect.width * box.localScale.x * Beside;
+            // Their place mirrored: the same height, as far from the right edge as theirs is from the left.
+            Vector2 low = box.anchorMin, high = box.anchorMax, pivot = box.pivot, position = box.anchoredPosition;
+            box.anchorMin = new Vector2(1 - high.x, low.y);
+            box.anchorMax = new Vector2(1 - low.x, high.y);
+            box.pivot = new Vector2(1 - pivot.x, pivot.y);
+            box.anchoredPosition = new Vector2(-position.x, position.y);
             // Their picture only gives the copy its place and size.
             copy.GetComponent<Image>().enabled = false;
 

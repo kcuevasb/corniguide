@@ -78,3 +78,7 @@ draws over the menu title.
 - The passage file catch misses UnauthorizedAccessException.
 - A passage with a reversed range is accepted and never matches.
 - A passage test fails unclearly if the data file is missing.
+
+- [ ] A13 Owner: the mark crowds the left corner; move it to the right side of the title screen, same height
+  (mirror of Team Cherry's place). Plugin compiles; no automated test, it only moves a Unity object.
+  Install and owner check pending.
