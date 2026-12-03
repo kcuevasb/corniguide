@@ -117,6 +117,18 @@ class TokenTests(unittest.TestCase):
             self.assertEqual(ability, resolve(f"received:{name}'s Melody", tokens))
 
 
+class PogoTests(unittest.TestCase):
+    # The source's own rules: pogo difficulty "none" asks for no technique.
+    def test_a_pogo_without_difficulty_is_free(self):
+        for token in ("mapper:enemy-pogo:none", "mapper:enemy-type-pogo:Peaks Drifter:none"):
+            self.assertEqual("always", resolve(token, TOKENS), token)
+
+    def test_a_pogo_with_difficulty_stays_out(self):
+        for token in ("mapper:enemy-pogo:easy", "mapper:enemy-type-pogo:Peaks Drifter:hard",
+                      "mapper:scuttlebrace:none"):
+            self.assertEqual("never", resolve(token, TOKENS), token)
+
+
 class GeneratedGraphTests(unittest.TestCase):
     def test_transition_edge_carries_exit_scene(self):
         graph = json.loads((ROOT / "data" / "graph.json").read_text(encoding="utf-8"))

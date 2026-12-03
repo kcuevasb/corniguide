@@ -23,7 +23,7 @@ scene where it is used (string search of the scene's components); none was obser
 |---|------|------------|----------|
 | 1 | Reach Songclave | visitedEnclave | choral-chambers/songclave#base |
 | 2 | Cogwork Dancers | defeatedCogworkDancers | cogwork-core/cog-dancers#bossarena |
-| 3 | Clawline | hasHarpoonDash | underworks/underworks-clawline-room#clawline-statue |
+| 3 | Clawline | hasHarpoonDash | underworks/underworks-clawline-room#main-side-door |
 | 4 | Faydown Cloak | hasDoubleJump | mount-fay/fayforn#fayforn |
 | 5 | Vaultkeeper's melody (Library_08) | HasMelodyLibrarian | whispering-vaults/whispering-vaults-bench#cardinius |
 | 6 | Architect's melody (Cog_09) | HasMelodyArchitect | cogwork-core/cogwork-core-architect-s-melody#melody-puzzle |
@@ -34,27 +34,36 @@ scene where it is used (string search of the scene's components); none was obser
 Open: step 8's meaning and step 9 need a real save to confirm. CompletedEndings is a flags value
 (None=0), so its step needs a "not zero" condition; `equals` cannot say that.
 
-## Map gaps (RealGraphTests asserts them)
+## Map gaps (RealGraphTests walks the route and asserts them)
 
-- Clawline room: entered only with Clawline or Faydown Cloak in the source data.
-- Mount Fay: climbed only with `mapper:enemy-type-pogo:Peaks Drifter:none`; whether "none" means no
-  special technique is not confirmed, so the converter still rejects it.
-- No way back out of `mount-fay/fayforn#fayforn` or of the Conductor's room (one-way or fast travel,
-  which the graph does not model). The guide would say it knows no route from there.
+The test walks like a player who does what the guide asks and keeps it done. An earlier version did not,
+and reported gaps at the Conductor's room and the statues that do not exist.
+
+| Gap | State |
+|-----|-------|
+| Mount Fay climb | Closed: the source's rules ask no technique for a pogo of difficulty "none" |
+| Way back from the Conductor's room | Not a gap |
+| Clawline | Open: the room, door included, needs Faydown Cloak, and the cloak needs Clawline |
+| From Faydown Cloak to the Vaults | Open only without the Slab Entrance Switch, which is read from the save |
+
+Clawline needs evidence from a real player (report crossing the Underworks east shaft) before any edge
+is added. Step 3's node is the room's door, `underworks/underworks-clawline-room#main-side-door`.
 
 ## Tasks
 
 - [x] A1 Find each save field (found in game files; unconfirmed in a real save)
-- [ ] A2 Map node per step: chosen and tested, but the four gaps above stay open
+- [x] A2 Map node per step: chosen and walked in a test; the Clawline gap stays open
 - [x] A3 state:act-2 / mapper:act-2 open once act2Started; each melody opens what asks for it
 - [ ] A4 count: requirements read from the save where Act 2 needs them (silkheart)
 - [ ] A5 Objectives with texts in es, en, zh and game names; "not zero" done condition
 - [ ] A6 README, version, build; publishing is the owner's decision
 
-Next step: close the A2 gaps before A5, or the needle goes silent in the middle of Act 2.
+Next step: A5. The Clawline step will say it knows no route until a report closes the gap.
 
 ## Verification and review
 
 - 83b9b11: 121/121 core tests, 37/37 Python tests, plugin compiles (not deployed, not run in game).
 - Native review: assessed medium and due (range 60fa8ba..83b9b11); owner granted it; it was refused with
   lens_context_budget_exceeded (lineage review-35cc8280eb7a4e41), so this range is not reviewed.
+- Map gap work (free pogos, walking test): 121/121 core, 39/39 Python, plugin compiles; not run in game.
+  Not reviewed: the pending range contains the one refused above, so it cannot fit the reviewer either.

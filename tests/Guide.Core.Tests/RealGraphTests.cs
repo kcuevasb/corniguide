@@ -70,12 +70,13 @@ public class RealGraphTests
     }
 
     // The Act 2 route before it becomes objectives: the save field of each step and the
-    // map node where the game's own scene reads it.
+    // map node where the game's own scene reads it. The Clawline step stops at the room's
+    // door: the map enters the statue itself only with Clawline or Faydown Cloak.
     private static readonly (string Field, string Node)[] ActTwo =
     {
         ("visitedEnclave", "choral-chambers/songclave#base"),
         ("defeatedCogworkDancers", "cogwork-core/cog-dancers#bossarena"),
-        ("hasHarpoonDash", "underworks/underworks-clawline-room#clawline-statue"),
+        ("hasHarpoonDash", "underworks/underworks-clawline-room#main-side-door"),
         ("hasDoubleJump", "mount-fay/fayforn#fayforn"),
         ("HasMelodyLibrarian", "whispering-vaults/whispering-vaults-bench#cardinius"),
         ("HasMelodyArchitect", "cogwork-core/cogwork-core-architect-s-melody#melody-puzzle"),
@@ -84,28 +85,48 @@ public class RealGraphTests
         ("CompletedEndings", "the-cradle/act2-gms-arena#arena")
     };
 
+    // Walks like a player who obeys the guide: does each thing it asks for on the way, and
+    // keeps it done. False when it runs out of known route.
+    private static bool Follow(Graph graph, ref string from, string to, ISet<string> have)
+    {
+        while (true)
+        {
+            var route = Pathfinder.Find(graph, from, to, have);
+            if (route == null) return false;
+            if (route.PendingEventId == null) break;
+            from = graph.Events.First(e => e.Id == route.PendingEventId).Node;
+            Assert.True(have.Add(route.PendingEventId), "asked twice: " + route.PendingEventId);
+        }
+        from = to;
+        return true;
+    }
+
     [Fact]
-    public void EveryActTwoPointIsReachableInOrderFromTheLastJudge()
+    public void TheGuideWalksEveryActTwoPointInOrderFromTheLastJudge()
     {
         var graph = Load();
         var steps = ObjectiveList.Load(File.ReadAllText(Path.Combine(DataFolder(), "objectives.json")));
         var done = new HashSet<string>(steps.Steps.Select(step => step.Done.Field)) { "act2Started" };
         Func<string, object> save = field => done.Contains(field);
+        var have = new HashSet<string>();
         var from = steps.Steps.Last().Node;
-        var unreachable = new List<string>();
+        var lost = new List<string>();
         foreach (var (field, node) in ActTwo)
         {
             Assert.True(graph.Node(node) != null, "not on the map: " + node);
-            if (Pathfinder.Find(graph, from, node, steps.Abilities(save)) == null) unreachable.Add(field);
+            have.UnionWith(steps.Abilities(save));
+            if (!Follow(graph, ref from, node, have))
+            {
+                lost.Add(field);
+                from = node;
+            }
             done.Add(field);
-            from = node;
         }
-        // Known gaps in the map data, each leg walked from the previous point:
-        // the Clawline room is entered only with Clawline or Faydown Cloak; Mount Fay is
-        // climbed only with a pogo technique the converter does not accept; and there is
-        // no way back out of the Faydown Cloak spot or of the Conductor's room.
-        Assert.Equal("hasHarpoonDash, hasDoubleJump, HasMelodyLibrarian, UnlockedMelodyLift",
-            string.Join(", ", unreachable));
+        // Known gaps. The map enters the Clawline room, door included, only with Faydown
+        // Cloak, yet climbs to the cloak only with Clawline. And it leaves the cloak's spot
+        // for the Vaults only through the Slab Entrance Switch on the far side, which a
+        // real player's save may already hold (it is in save_events.json).
+        Assert.Equal("hasHarpoonDash, HasMelodyLibrarian", string.Join(", ", lost));
     }
 
     // Exits logged by the plugin inside the real game for the first room.

@@ -12,6 +12,9 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 
 def resolve(token, tokens):
     """Return "always", "never" or the ability name a token stands for."""
+    # The source's rules ask for no technique on an enemy pogo of difficulty "none".
+    if token.startswith(("mapper:enemy-pogo:", "mapper:enemy-type-pogo:")) and token.endswith(":none"):
+        return "always"
     if token in tokens["exact"]:
         return tokens["exact"][token]
     for prefix, value in tokens["prefix"].items():
