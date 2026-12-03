@@ -13,9 +13,12 @@ from make_art import build, readme_banner  # noqa: E402
 EMBLEMS = ["boss", "bell", "ability", "lever", "lock"]
 
 
+NEEDLES = [f"needle_{level}" for level in range(5)]
+
+
 def needle_pixel(image, x, y):
-    """Pixel at needle units: canvas x -96..96, y -16..16, four pixels per unit."""
-    return image.getpixel((round((x + 96) * 4), round((y + 16) * 4)))
+    """Pixel at needle units: canvas x -96..96, y -12..12, six pixels per unit."""
+    return image.getpixel((round((x + 96) * 6), round((y + 12) * 6)))
 
 
 class ArtTests(unittest.TestCase):
@@ -33,24 +36,31 @@ class ArtTests(unittest.TestCase):
             return image.convert("RGBA")
 
     def test_every_image_has_its_size(self):
-        sizes = {"needle": (768, 128), "flourish": (800, 96), "banner": (636, 1020), "logo": (248, 320)}
+        sizes = {"cursor": (516, 516), "flourish": (800, 96), "banner": (636, 1020), "logo": (248, 320)}
         sizes.update({f"emblem_{kind}": (128, 128) for kind in EMBLEMS})
+        sizes.update({name: (1152, 144) for name in NEEDLES})
         for name, size in sizes.items():
             self.assertEqual(self.load(name).size, size, name)
 
-    def test_needle_points_right(self):
-        needle = self.load("needle")
-        self.assertGreater(needle_pixel(needle, 86, 0)[3], 200)
-        self.assertEqual(needle_pixel(needle, 86, -10)[3], 0)
+    def test_every_needle_points_right(self):
+        for name in NEEDLES:
+            needle = self.load(name)
+            self.assertGreater(needle_pixel(needle, 76, 0)[3], 200, name)
+            self.assertLess(needle_pixel(needle, 76, -7)[3], 60, name)
 
     def test_ring_is_hollow(self):
-        self.assertEqual(needle_pixel(self.load("needle"), -65, 0)[3], 0)
+        for name in NEEDLES:
+            self.assertLess(needle_pixel(self.load(name), -80.7, 0)[3], 90, name)
 
-    def test_three_red_wraps_sit_on_the_rear_metal(self):
-        needle = self.load("needle")
-        for x, y in [(-71, 0), (-69.2, -4.2), (-69.2, 4.2)]:
-            red, green, blue, alpha = needle_pixel(needle, x, y)
-            self.assertTrue(alpha > 200 and red > 150 and green < 100, (x, y, red, green, blue, alpha))
+    def test_no_detail_leaves_the_needle(self):
+        # Beyond the guard and its rim there is only soft shadow, if anything.
+        for name in NEEDLES:
+            alpha = self.load(name).getchannel("A")
+            for band in (alpha.crop((0, 0, 1152, 6)), alpha.crop((0, 138, 1152, 144))):
+                self.assertLess(band.getextrema()[1], 60, name)
+
+    def test_each_level_looks_different(self):
+        self.assertEqual(len({self.load(name).tobytes() for name in NEEDLES}), 5)
 
     def test_logo_is_a_solid_head_with_rimmed_glasses_and_a_long_nose(self):
         logo = self.load("logo")

@@ -9,6 +9,8 @@ import tempfile
 
 from PIL import Image, ImageDraw
 
+import arrows
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 SUPERSAMPLE = 4
 
@@ -274,7 +276,7 @@ def readme_banner(path):
 
 def build(folder):
     folder.mkdir(parents=True, exist_ok=True)
-    needle(folder / "needle.png")
+    arrows.build(folder)
     flourish(folder / "flourish.png")
     banner(folder / "banner.png")
     logo(folder / "logo.png")
