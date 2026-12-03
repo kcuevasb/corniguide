@@ -65,7 +65,15 @@ draws over the menu title.
 ## After the second look (owner, 2026-12-03)
 
 - [x] A10 Menu: arrow sample twice as large, panel sample a little higher (3dd75dc); plugin compiles. Not installed yet.
-- [x] A11 New Shakraguide mark: an own drawing of Shakra facing front with the antennae (tools/mark.py),
-  after the owner chose an own drawing and sent a front view as reference (a watermarked picture, not
-  used or committed). Title screen mark and README banner. New tests seen failing first; 51 tool tests.
-  The Hollow Knight mark stays. Not installed yet.
+- [x] A11 New Shakraguide mark, approved by the owner from a sketch: a white head with the horned mask,
+  slit eyes and thin curled antennae, nothing below the chin, in the style of the former Cornifer head
+  (a coloured full figure was rejected). Title screen mark and README banner; 51 tool tests. The Hollow
+  Knight mark stays.
+- [ ] A12 Install the mark and the larger menu samples, and the owner checks them in play.
+
+**Second review** (a5e2f81..e2537ab, one reliability lens): approved and acknowledged. Non-blocking:
+
+- The menu sample reads the save before the guide has loaded (GameState.Read returns null with no save).
+- The passage file catch misses UnauthorizedAccessException.
+- A passage with a reversed range is accepted and never matches.
+- A passage test fails unclearly if the data file is missing.
