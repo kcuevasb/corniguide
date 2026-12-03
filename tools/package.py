@@ -20,7 +20,7 @@ def version():
 
 
 def zip_name():
-    return f"Corniguide-{version()}.zip"
+    return f"Shakraguide-{version()}.zip"
 
 
 def package(build, target):

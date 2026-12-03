@@ -8,7 +8,7 @@ using Silksong.ModMenu.Screens;
 
 namespace Guide.Plugin
 {
-    /// <summary>The Corniguide screen, listed under Options > Mods.</summary>
+    /// <summary>The Shakraguide screen, listed under Options > Mods.</summary>
     internal sealed class SettingsMenu
     {
         private SelectableElement look;
@@ -20,7 +20,7 @@ namespace Guide.Plugin
         public AbstractMenuScreen Build(ConfigEntry<bool> enabled, ConfigEntry<PanelStyle> style,
             ConfigEntry<GuideLanguage> language, Texts texts)
         {
-            var screen = new SimpleMenuScreen("Corniguide");
+            var screen = new SimpleMenuScreen("Shakraguide");
 
             var guide = new ChoiceElement<bool>(texts.Guide, ChoiceModels.ForBool(texts.Off, texts.On),
                 texts.GuideHelp);

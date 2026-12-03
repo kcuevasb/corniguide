@@ -231,8 +231,13 @@ GLYPHS = {
     "U": ("M0 0 V72 C0 122 62 122 62 72 V0", 62),
     "D": ("M0 0 V110 h18 C74 110 74 0 18 0 h-18", 60),
     "E": ("M50 0 h-50 v110 h50 M0 55 h40", 50),
+    "S": ("M56 16 C48 4 38 0 29 0 C12 0 2 10 2 27 C2 45 16 51 30 55 C48 60 58 68 58 83 "
+          "C58 100 46 110 30 110 C18 110 8 106 0 94", 58),
+    "H": ("M0 0 V110 M62 0 V110 M0 55 L62 55", 62),
+    "A": ("M0 110 L31 0 L62 110 M13 70 L49 70", 62),
+    "K": ("M0 0 V110 M58 0 L0 66 M20 46 L60 110", 60),
 }
-NAME = "CORNIGUIDE"
+NAME = "SHAKRAGUIDE"
 
 
 def readme_banner(path):
@@ -240,7 +245,7 @@ def readme_banner(path):
     canvas = Canvas(0, 0, 1200, 340, 1)
     canvas.draw.rounded_rectangle([0, 0, canvas.image.width - 1, canvas.image.height - 1],
                                   radius=24 * canvas.scale, fill=DARK)
-    left, top, size, gap = 366, 123, 0.55, 30
+    left, top, size, gap = 366, 123, 0.55, 22
     for letter in NAME:
         data, width = GLYPHS[letter]
         for points, _ in subpaths(data):

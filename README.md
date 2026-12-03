@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/banner.png" alt="Corniguide: a bespectacled head and Hornet's needle trailing red silk" width="100%">
+  <img src="docs/banner.png" alt="Shakraguide: a bespectacled head and Hornet's needle trailing red silk" width="100%">
 </p>
 
 <p align="center">
@@ -40,7 +40,7 @@ It starts from wherever your save is: it reads the objectives and abilities you 
   <sub>Boss · Bell · Ability · Lever · Lock</sub>
 </p>
 
-Corniguide only reads the game state. It never writes your save or changes how the game plays.
+Shakraguide only reads the game state. It never writes your save or changes how the game plays.
 
 ## Install
 
@@ -57,9 +57,9 @@ Corniguide only reads the game state. It never writes your save or changes how t
 **Steps**
 
 1. Back up your saves: `%USERPROFILE%\AppData\LocalLow\Team Cherry\Hollow Knight Silksong`
-2. Download `Corniguide-<version>.zip` from [Releases](https://github.com/kcuevasb/corniguide/releases/latest).
+2. Download `Shakraguide-<version>.zip` from [Releases](https://github.com/kcuevasb/corniguide/releases/latest).
 3. Unzip it into the game folder, the one holding the `BepInEx` folder.
-4. Start the game. The Corniguide mark appears on the title screen, beside Team Cherry's.
+4. Start the game. The Shakraguide mark appears on the title screen, beside Team Cherry's.
 
 ### Build from source
 
@@ -73,7 +73,7 @@ dotnet build src/Guide.Plugin
 
 ## Languages
 
-One download holds Spanish, English and Simplified Chinese. The guide follows the game's language, and shows English for any other. To override it: **Options > Mods > Corniguide > Language**.
+One download holds Spanish, English and Simplified Chinese. The guide follows the game's language, and shows English for any other. To override it: **Options > Mods > Shakraguide > Language**.
 
 When the guide and the game share a language, boss, ability and area names are the game's own. Otherwise they stay in English.
 
@@ -93,7 +93,7 @@ Change the keys in `BepInEx/config/kepa.silksong.guide.cfg`.
 
 ## Settings
 
-In game: **Options > Mods > Corniguide**. You can turn the guide off, pick its language and pick the panel style.
+In game: **Options > Mods > Shakraguide**. You can turn the guide off, pick its language and pick the panel style.
 
 | Style | Look |
 |-------|------|
@@ -123,12 +123,12 @@ A save already in a later act is not sent back to earlier fights or bells. Act 3
 
 ## Help complete the mod
 
-Play as usual, then send the report Corniguide writes about your session. It shows where the guide got it wrong, and which things it failed to see as done. Needs a release newer than 0.10.0.
+Play as usual, then send the report Shakraguide writes about your session. It shows where the guide got it wrong, and which things it failed to see as done. Needs a release newer than 0.10.0.
 
 1. **Play.** When the guide asks for something you already did, press `F9`: that is the most useful clue of all.
 2. **Close the game.**
 3. **Find the game folder:** in Steam, right-click Hollow Knight: Silksong > **Manage** > **Browse local files**.
-4. **Find the report:** open `BepInEx`, then `plugins`, then `SilksongGuide`. The file is `corniguide-report.log`.
+4. **Find the report:** open `BepInEx`, then `plugins`, then `SilksongGuide`. The file is `shakraguide-report.log`.
 5. **Send it:** open a [game report](https://github.com/kcuevasb/corniguide/issues/new?template=game-report.yml), drag the file into the box and submit. You need a free GitHub account.
 
 The report is replaced each time the game starts, so send it before playing again.
@@ -186,4 +186,4 @@ py tools/package.py
 - The bespectacled head is a fan-drawn homage to Cornifer.
 - All art here is the mod's own; no game images or fonts are included.
 
-Corniguide is a fan project. It is not affiliated with or endorsed by Team Cherry.
+Shakraguide is a fan project. It is not affiliated with or endorsed by Team Cherry.

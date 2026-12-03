@@ -26,14 +26,17 @@ class NameTest(unittest.TestCase):
         files += (ROOT / ".github" / "ISSUE_TEMPLATE").glob("*.yml")
         files += (ROOT / "src").glob("*/*.cs")
         for path in files:
-            # The plugin's identifier stays, so players keep their settings.
+            # The plugin's identifier stays, so players keep their settings, and the
+            # repository address stays until the repository itself is renamed.
             text = path.read_text(encoding="utf-8").replace("kepa.silksong.guide", "")
+            text = text.replace("kcuevasb/corniguide", "")
             self.assertNotIn("kepa", text.lower(), path.name)
+            self.assertNotIn("corniguide", text.lower(), path.name)
 
     def test_the_download_and_the_plugin_take_the_new_name(self):
-        self.assertEqual(f"Corniguide-{version()}.zip", zip_name())
+        self.assertEqual(f"Shakraguide-{version()}.zip", zip_name())
         source = (ROOT / "src" / "Guide.Plugin" / "Plugin.cs").read_text(encoding="utf-8")
-        self.assertIn('[BepInPlugin("kepa.silksong.guide", "Corniguide",', source)
+        self.assertIn('[BepInPlugin("kepa.silksong.guide", "Shakraguide",', source)
 
 
 if __name__ == "__main__":
