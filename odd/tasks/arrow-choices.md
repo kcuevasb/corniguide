@@ -54,7 +54,7 @@ nothing tells the guide about the shaft. An earlier play report shows the climb 
 - [x] A8 Owner asked for the fix: hand-written turns in `data/passages.json`, aimed at spots the earlier
   report saw the player pass (direct inline). Test seen failing first; 182 core and 50 tool tests,
   plugin builds. Commit 07fb668. Risk assessment: medium, under budget, no review due.
-- [ ] A9 Install (done 2026-12-03, DLLs and passages match the build), and the owner walks down from the bench to check the needle.
+- [x] A9 Install (done 2026-12-03, DLLs and passages match the build), and the owner walks down from the bench to check the needle.
 
 Ruling: the turns only cover the bench side already walked (x 0-30, up to y 75); elsewhere in the
 room the needle still aims straight at the exit.
@@ -82,3 +82,8 @@ draws over the menu title.
 - [x] A13 Owner: the mark crowds the left corner; move it to the right side of the title screen, same height
   (mirror of Team Cherry's place). Plugin compiles; no automated test, it only moves a Unity object.
   Installed 2026-12-03, DLLs match the build; the owner saw it on the title screen: "perfecto".
+
+**Play report, 2026-12-03 17:27:** from the bench (19, 65) the needle aimed (7, 52), then (20, 18),
+then the exit (35, 8), and the owner reached it: "parece que la aguja va mejor". Next room
+(Bone_East_01), objective "lever here" up and to the left: the owner reached height 36, went back and
+forth around the area edge there and left; the report ends before the lever. Not explained yet.
