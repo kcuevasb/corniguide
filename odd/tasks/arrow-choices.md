@@ -37,3 +37,13 @@ Non-blocking follow-ups:
 includes the uncommitted needle fix. A leftover `art/needle.png` stays in each mod folder, unused.
 
 **Pending:** the owner confirms the arrows in play (F9 in Hollow Knight, Options > Mods in Silksong).
+
+## After the first look (owner, 2026-12-03)
+
+- [x] A6 Shakraguide menu: on the Arrow row, show the chosen arrow under the rows instead of over the
+  title; move the panel sample a little lower (direct inline). Heading test seen failing first;
+  169 core tests, plugin builds.
+- [ ] A7 Install with Silksong closed; the owner checks both samples on screen.
+
+Ruling: the top arrow is only hidden on the Arrow and Panel style rows; on the other rows it still
+draws over the menu title.
