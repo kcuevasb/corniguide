@@ -79,6 +79,6 @@ draws over the menu title.
 - A passage with a reversed range is accepted and never matches.
 - A passage test fails unclearly if the data file is missing.
 
-- [ ] A13 Owner: the mark crowds the left corner; move it to the right side of the title screen, same height
+- [x] A13 Owner: the mark crowds the left corner; move it to the right side of the title screen, same height
   (mirror of Team Cherry's place). Plugin compiles; no automated test, it only moves a Unity object.
-  Installed 2026-12-03, DLLs match the build; owner check pending.
+  Installed 2026-12-03, DLLs match the build; the owner saw it on the title screen: "perfecto".
