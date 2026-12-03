@@ -69,7 +69,7 @@ namespace Guide.Plugin
 
         private void Dress(GameObject copy)
         {
-            copy.name = "KepaMark";
+            copy.name = "CorniguideMark";
 
             // Whatever would swap the copy's picture or write the game's version back.
             foreach (var language in copy.GetComponents<LogoLanguage>()) Object.DestroyImmediate(language);
@@ -105,7 +105,7 @@ namespace Guide.Plugin
             name.horizontalOverflow = HorizontalWrapMode.Overflow;
             name.verticalOverflow = VerticalWrapMode.Overflow;
             name.color = number.color;
-            name.text = "kepa";
+            name.text = "corniguide";
             Place(name.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(box.rect.width, height * 0.3f), height * NameCentre);
             name.rectTransform.localScale = new Vector3(1, NameStretch, 1);
         }

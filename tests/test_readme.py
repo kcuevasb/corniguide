@@ -7,6 +7,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
 from map_save_events import FIGHTS, NAMES  # noqa: E402
+from package import version, zip_name  # noqa: E402
 
 
 class ReadmeTest(unittest.TestCase):
@@ -17,6 +18,22 @@ class ReadmeTest(unittest.TestCase):
         percent = round(100 * sum(event in table for event in events) / len(events))
         top = (ROOT / "README.md").read_text(encoding="utf-8").split("\n## ")[0]
         self.assertIn(f"{percent} % of the map's levers, walls and fights", top)
+
+
+class NameTest(unittest.TestCase):
+    def test_nothing_shipped_or_read_by_players_still_says_the_old_name(self):
+        files = [ROOT / "README.md", ROOT / "tools" / "package.py", ROOT / "tools" / "make_art.py"]
+        files += (ROOT / ".github" / "ISSUE_TEMPLATE").glob("*.yml")
+        files += (ROOT / "src").glob("*/*.cs")
+        for path in files:
+            # The plugin's identifier stays, so players keep their settings.
+            text = path.read_text(encoding="utf-8").replace("kepa.silksong.guide", "")
+            self.assertNotIn("kepa", text.lower(), path.name)
+
+    def test_the_download_and_the_plugin_take_the_new_name(self):
+        self.assertEqual(f"Corniguide-{version()}.zip", zip_name())
+        source = (ROOT / "src" / "Guide.Plugin" / "Plugin.cs").read_text(encoding="utf-8")
+        self.assertIn('[BepInPlugin("kepa.silksong.guide", "Corniguide",', source)
 
 
 if __name__ == "__main__":

@@ -220,13 +220,19 @@ def logo(path):
     canvas.save(path)
 
 
-# The name as line art, so no font is needed: each letter with its width.
-LETTERS = [
-    ("M0 0 V110 M62 0 L0 62 M20 42 L66 110", 66),
-    ("M50 0 h-50 v110 h50 M0 55 h40", 50),
-    ("M0 110 V0 C78 -4 78 66 0 62", 60),
-    ("M0 110 L35 0 L70 110 M14 68 h42", 70),
-]
+# The name as line art, so no font is needed: each letter's path and width.
+GLYPHS = {
+    "C": ("M60 20 C50 4 38 0 30 0 C10 0 0 22 0 55 C0 88 10 110 30 110 C38 110 50 106 60 90", 60),
+    "O": ("M33 0 C10 0 0 22 0 55 C0 88 10 110 33 110 C56 110 66 88 66 55 C66 22 56 0 33 0", 66),
+    "R": ("M0 110 V0 C78 -4 78 66 0 62 M26 62 L60 110", 60),
+    "N": ("M0 110 V0 L62 110 V0", 62),
+    "I": ("M0 0 V110", 0),
+    "G": ("M60 20 C50 4 38 0 30 0 C10 0 0 22 0 55 C0 88 10 110 32 110 C48 110 60 98 62 85 V62 h-26", 62),
+    "U": ("M0 0 V72 C0 122 62 122 62 72 V0", 62),
+    "D": ("M0 0 V110 h18 C74 110 74 0 18 0 h-18", 60),
+    "E": ("M50 0 h-50 v110 h50 M0 55 h40", 50),
+}
+NAME = "CORNIGUIDE"
 
 
 def readme_banner(path):
@@ -234,11 +240,16 @@ def readme_banner(path):
     canvas = Canvas(0, 0, 1200, 340, 1)
     canvas.draw.rounded_rectangle([0, 0, canvas.image.width - 1, canvas.image.height - 1],
                                   radius=24 * canvas.scale, fill=DARK)
-    left = 400
-    for data, width in LETTERS:
+    left, top, size, gap = 366, 123, 0.55, 30
+    for letter in NAME:
+        data, width = GLYPHS[letter]
         for points, _ in subpaths(data):
-            canvas.line([(x + left, y + 85) for x, y in points], 11, WHITE)
-        left += width + 40
+            placed = [(left + x * size, top + y * size) for x, y in points]
+            canvas.line(placed, 8, WHITE)
+            # Wide polylines leave nicks at their joints; round each one off.
+            for point in placed:
+                canvas.circle(point, 4, fill=WHITE)
+        left += (width + gap) * size
     # Silk from the needle's ring back to the head.
     canvas.stroke("M852 140 C826 262 700 300 570 274 C450 250 360 312 262 286", 3, SILK)
     card = canvas.image.resize(canvas.size, Image.LANCZOS)

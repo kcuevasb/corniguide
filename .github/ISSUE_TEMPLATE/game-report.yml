@@ -5,14 +5,14 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thank you! Attach `kepa-report.log`, found in the game folder under `BepInEx/plugins/SilksongGuide`.
+        Thank you! Attach `corniguide-report.log`, found in the game folder under `BepInEx/plugins/SilksongGuide`.
         It is replaced every time the game starts, so send it before playing again.
         Issues are public: anyone can read what you attach.
   - type: textarea
     id: report
     attributes:
       label: Report file
-      description: Drag `kepa-report.log` into this box and wait for the upload to finish.
+      description: Drag `corniguide-report.log` into this box and wait for the upload to finish.
     validations:
       required: true
   - type: textarea

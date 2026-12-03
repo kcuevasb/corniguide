@@ -83,7 +83,7 @@ class ArtTests(unittest.TestCase):
         self.assertEqual(card.size, (1200, 340))
         self.assertEqual(card.getpixel((0, 0))[3], 0)            # rounded corner
         self.assertEqual(card.getpixel((600, 20)), (11, 11, 15, 255))
-        self.assertGreater(card.getpixel((400, 140))[1], 200)    # stem of the K
+        self.assertGreater(card.getpixel((366, 153))[1], 200)    # back of the C
         self.assertTrue(any(r > 150 and g < 100 for r, g, b, a in card.getdata()))
 
 

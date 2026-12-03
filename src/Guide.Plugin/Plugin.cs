@@ -13,7 +13,7 @@ using UnityEngine;
 
 namespace Guide.Plugin
 {
-    [BepInPlugin("kepa.silksong.guide", "KEPA", "0.10.0")]
+    [BepInPlugin("kepa.silksong.guide", "Corniguide", "0.10.0")]
     [BepInDependency("org.silksong-modding.modmenu")]
     public class Plugin : BaseUnityPlugin, IModMenuCustomMenu
     {
@@ -49,7 +49,7 @@ namespace Guide.Plugin
         private float nextRefresh;
 
         // ModMenu lists these under Options > Mods.
-        public string ModMenuName() => "KEPA";
+        public string ModMenuName() => "Corniguide";
 
         public AbstractMenuScreen BuildCustomMenu() => settings.Build(enabledEntry, panelStyle, language, Words);
 
@@ -72,7 +72,7 @@ namespace Guide.Plugin
             overlay = new Overlay(art);
             needle = new Needle(art);
             titleMark = new TitleMark(art, Info.Metadata.Version.ToString(), Logger);
-            play = OpenReport(Path.Combine(Path.GetDirectoryName(Info.Location), "kepa-report.log"));
+            play = OpenReport(Path.Combine(Path.GetDirectoryName(Info.Location), "corniguide-report.log"));
             // The map is large: read it off the main thread so the game does not stall.
             var folder = Path.GetDirectoryName(Info.Location);
             loading = Task.Run(() => Load(folder));
@@ -138,9 +138,9 @@ namespace Guide.Plugin
             (graph, objectives, saveEvents, _, _) = loading.Result;
             if (loading.Result.TableError != null)
                 Logger.LogWarning("Cannot read what is already done from the save: " + loading.Result.TableError);
-            Logger.LogInfo("KEPA loaded: " + objectives.Steps.Count + " objectives, in "
+            Logger.LogInfo("Corniguide loaded: " + objectives.Steps.Count + " objectives, in "
                 + loading.Result.Milliseconds + " ms off the main thread");
-            play?.Add("KEPA " + Info.Metadata.Version + " | game language " + GameState.LanguageCode
+            play?.Add("Corniguide " + Info.Metadata.Version + " | game language " + GameState.LanguageCode
                 + " | guide " + Words.Code);
             return true;
         }
@@ -328,7 +328,7 @@ namespace Guide.Plugin
             if (hidden || !enabledEntry.Value || !hudVisible || !GameState.TryGetHeroPosition(out _)) return;
             if (loadError != null)
             {
-                overlay.Draw(panelStyle.Value, "KEPA", Words.LoadError, Words.CheckLog, null);
+                overlay.Draw(panelStyle.Value, "Corniguide", Words.LoadError, Words.CheckLog, null);
                 return;
             }
             if (guidance == null) return;

@@ -85,7 +85,7 @@ Code structure, arrow art, hotkey defaults, data conversion format, tests for pa
 
 Intent: make the mod look like part of the game before the repository is made public.
 
-- **Name:** the mod is called KEPA.
+- **Name:** the mod is called Corniguide (called KEPA up to 0.10.0). The plugin identifier stays `kepa.silksong.guide`.
 - **Arrow:** Hornet's needle: long faceted blade, short neck, small ring, no crossguard. Three evenly spaced red wraps sit only on the metal at the back of the ring; the loose end hangs from the middle one and swings (a point chain) with the needle's turning and Hornet's movement.
 - **Objective emblem:** a red mark above the header by kind: boss, bell shrine, ability, lever, lock.
 - **Panel styles, player's choice:** "Deseo" (default: translucent black, white flourishes), "Discreto" (no background), "Estandarte" (dark red banner).

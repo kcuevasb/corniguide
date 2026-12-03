@@ -19,6 +19,10 @@ def version():
     return re.search(r'\[BepInPlugin\([^)]*"([\d.]+)"\)\]', source).group(1)
 
 
+def zip_name():
+    return f"Corniguide-{version()}.zip"
+
+
 def package(build, target):
     files = [(build / name, FOLDER + name) for name in BINARIES]
     files += [(ROOT / "data" / name, FOLDER + name) for name in DATA]
@@ -38,7 +42,7 @@ def main():
     subprocess.run(["dotnet", "build", str(ROOT / "src" / "Guide.Plugin"), "-c", "Release", "--no-incremental",
                     "-p:DebugType=none", "-p:DebugSymbols=false", "-p:PluginDeployDir="], check=True)
     build = ROOT / "src" / "Guide.Plugin" / "bin" / "Release" / "netstandard2.1"
-    print("package written to", package(build, ROOT / "dist" / f"KEPA-{version()}.zip"))
+    print("package written to", package(build, ROOT / "dist" / zip_name()))
 
 
 if __name__ == "__main__":
