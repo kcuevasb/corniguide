@@ -54,7 +54,7 @@ nothing tells the guide about the shaft. An earlier play report shows the climb 
 - [x] A8 Owner asked for the fix: hand-written turns in `data/passages.json`, aimed at spots the earlier
   report saw the player pass (direct inline). Test seen failing first; 182 core and 50 tool tests,
   plugin builds. Commit 07fb668. Risk assessment: medium, under budget, no review due.
-- [ ] A9 Install, and the owner walks down from the bench to check the needle.
+- [ ] A9 Install (done 2026-12-03, DLLs and passages match the build), and the owner walks down from the bench to check the needle.
 
 Ruling: the turns only cover the bench side already walked (x 0-30, up to y 75); elsewhere in the
 room the needle still aims straight at the exit.

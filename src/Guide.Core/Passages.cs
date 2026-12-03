@@ -13,11 +13,11 @@ namespace Guide.Core
     {
         private sealed class Turn
         {
-            [JsonProperty("scene")] public string Scene;
-            [JsonProperty("exits")] public List<string> Exits;
-            [JsonProperty("x")] public double[] X;
-            [JsonProperty("y")] public double[] Y;
-            [JsonProperty("aim")] public double[] Aim;
+            [JsonProperty("scene")] public string Scene = null;
+            [JsonProperty("exits")] public List<string> Exits = null;
+            [JsonProperty("x")] public double[] X = null;
+            [JsonProperty("y")] public double[] Y = null;
+            [JsonProperty("aim")] public double[] Aim = null;
 
             public bool Complete =>
                 Scene != null && Exits != null && X?.Length == 2 && Y?.Length == 2 && Aim?.Length == 2;
