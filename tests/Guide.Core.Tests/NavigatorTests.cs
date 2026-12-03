@@ -31,7 +31,7 @@ public class NavigatorTests
     }
 
     [Fact]
-    public void FinishedListSaysSo() => Assert.Equal("Acto 1 completado", At("Hall", 0, true).What);
+    public void FinishedListSaysSo() => Assert.Equal("Acto 2 completado", At("Hall", 0, true).What);
 
     [Fact]
     public void PointsAtTheStoryStepInThisRoom()

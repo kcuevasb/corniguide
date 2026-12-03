@@ -43,6 +43,41 @@ public class ObjectivesTests
         Assert.Null(List.Current(Save(("fa", true)), 9));
     }
 
+    private const string Passable = @"{""steps"":[
+      {""id"":""boss"",""what"":""A"",""where"":""W"",""node"":""n1"",""done"":{""field"":""fa"",""equals"":true},
+        ""passedBy"":""later"",""grants"":[""event:arena""]},
+      {""id"":""end"",""what"":""B"",""where"":""W"",""node"":""n2"",""done"":{""field"":""flags"",""atLeast"":1}}
+    ]}";
+
+    private enum Ending { None = 0, SoulSnare = 4 }
+
+    [Fact]
+    public void AStepTheStoryWentPastIsNotAskedAgain()
+    {
+        var list = ObjectiveList.Load(Passable);
+
+        Assert.Equal("boss", list.Current(Save(), 0).Id);
+        Assert.Equal("end", list.Current(Save(("later", true)), 0).Id);
+    }
+
+    [Fact]
+    public void APassedStepOpensNothingItWouldHaveOpened() =>
+        Assert.DoesNotContain("event:arena", ObjectiveList.Load(Passable).Abilities(Save(("later", true))));
+
+    [Fact]
+    public void FlagsAreDoneFromTheLeastValueAsked()
+    {
+        var list = ObjectiveList.Load(Passable);
+
+        Assert.Equal("end", list.Current(Save(("fa", true), ("flags", Ending.None)), 0).Id);
+        Assert.Null(list.Current(Save(("fa", true), ("flags", Ending.SoulSnare)), 0));
+    }
+
+    [Fact]
+    public void AStepWithNoWayToBeDoneIsRefused() =>
+        Assert.Throws<FormatException>(() => ObjectiveList.Load(
+            @"{""steps"":[{""id"":""a"",""what"":""A"",""where"":""W"",""node"":""n"",""done"":{""field"":""f""}}]}"));
+
     [Fact]
     public void ActTwoOpensOnlyOnceTheSaveSaysItStarted()
     {

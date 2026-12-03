@@ -1,7 +1,7 @@
 {
   "steps": [
     {
-      "id": "moss-mother", "kind": "boss",
+      "id": "moss-mother", "kind": "boss", "passedBy": "act2Started",
       "what": "Derrota a Moss Mother",
       "where": "Capilla en ruinas",
       "en": { "what": "Defeat Moss Mother", "where": "Ruined Chapel" },
@@ -28,7 +28,7 @@
       }
     },
     {
-      "id": "bell-beast", "kind": "boss",
+      "id": "bell-beast", "kind": "boss", "passedBy": "act2Started",
       "what": "Derrota a Bell Beast",
       "where": "The Marrow",
       "en": { "what": "Defeat Bell Beast", "where": "The Marrow" },
@@ -43,7 +43,7 @@
       ]
     },
     {
-      "id": "shrine-marrow", "kind": "bell",
+      "id": "shrine-marrow", "kind": "bell", "passedBy": "act2Started",
       "what": "Toca la campana",
       "where": "Santuario de The Marrow",
       "en": { "what": "Ring the bell", "where": "The Marrow bell shrine" },
@@ -70,7 +70,7 @@
       }
     },
     {
-      "id": "lace", "kind": "boss",
+      "id": "lace", "kind": "boss", "passedBy": "act2Started",
       "what": "Derrota a Lace",
       "where": "Deep Docks",
       "en": { "what": "Defeat Lace", "where": "Deep Docks" },
@@ -82,7 +82,7 @@
       }
     },
     {
-      "id": "shrine-docks", "kind": "bell",
+      "id": "shrine-docks", "kind": "bell", "passedBy": "act2Started",
       "what": "Toca la campana",
       "where": "Santuario de Deep Docks",
       "en": { "what": "Ring the bell", "where": "Deep Docks bell shrine" },
@@ -97,7 +97,7 @@
       ]
     },
     {
-      "id": "fourth-chorus", "kind": "boss",
+      "id": "fourth-chorus", "kind": "boss", "passedBy": "act2Started",
       "what": "Derrota a Fourth Chorus",
       "where": "Far Fields",
       "en": { "what": "Defeat Fourth Chorus", "where": "Far Fields" },
@@ -124,7 +124,7 @@
       }
     },
     {
-      "id": "shrine-greymoor", "kind": "bell",
+      "id": "shrine-greymoor", "kind": "bell", "passedBy": "act2Started",
       "what": "Toca la campana",
       "where": "Santuario de Greymoor",
       "en": { "what": "Ring the bell", "where": "Greymoor bell shrine" },
@@ -151,7 +151,7 @@
       }
     },
     {
-      "id": "shrine-shellwood", "kind": "bell",
+      "id": "shrine-shellwood", "kind": "bell", "passedBy": "act2Started",
       "what": "Toca la campana",
       "where": "Santuario de Shellwood",
       "en": { "what": "Ring the bell", "where": "Shellwood bell shrine" },
@@ -166,7 +166,7 @@
       ]
     },
     {
-      "id": "widow", "kind": "boss",
+      "id": "widow", "kind": "boss", "passedBy": "act2Started",
       "what": "Derrota a Widow",
       "where": "Bellhart",
       "en": { "what": "Defeat Widow", "where": "Bellhart" },
@@ -181,7 +181,7 @@
       ]
     },
     {
-      "id": "shrine-bellhart", "kind": "bell",
+      "id": "shrine-bellhart", "kind": "bell", "passedBy": "act2Started",
       "what": "Toca la campana",
       "where": "Santuario de Bellhart",
       "en": { "what": "Ring the bell", "where": "Bellhart bell shrine" },
@@ -196,7 +196,7 @@
       ]
     },
     {
-      "id": "last-judge", "kind": "boss",
+      "id": "last-judge", "kind": "boss", "passedBy": "act2Started",
       "what": "Derrota a Last Judge",
       "where": "Blasted Steps",
       "en": { "what": "Defeat Last Judge", "where": "Blasted Steps" },
@@ -209,6 +209,114 @@
       "grants": [
         "event:mapper/2149c0f6-3492-4a11-96c3-0fcbe57abc38"
       ]
+    },
+    {
+      "id": "songclave", "kind": "bell",
+      "what": "Llega a Songclave",
+      "where": "Choral Chambers",
+      "en": { "what": "Reach Songclave", "where": "Choral Chambers" },
+      "zh": { "what": "前往 Songclave", "where": "Choral Chambers" },
+      "node": "choral-chambers/songclave#base",
+      "done": {
+        "field": "visitedEnclave",
+        "equals": true
+      }
+    },
+    {
+      "id": "cogwork-dancers", "kind": "boss",
+      "what": "Derrota a Cogwork Dancers",
+      "where": "Cogwork Core",
+      "en": { "what": "Defeat Cogwork Dancers", "where": "Cogwork Core" },
+      "zh": { "what": "击败 Cogwork Dancers", "where": "Cogwork Core" },
+      "node": "cogwork-core/cog-dancers#bossarena",
+      "done": {
+        "field": "defeatedCogworkDancers",
+        "equals": true
+      }
+    },
+    {
+      "id": "clawline", "kind": "ability",
+      "what": "Consigue Clawline",
+      "where": "Underworks",
+      "en": { "what": "Get Clawline", "where": "Underworks" },
+      "zh": { "what": "获得 Clawline", "where": "Underworks" },
+      "node": "underworks/underworks-clawline-room#main-side-door",
+      "done": {
+        "field": "hasHarpoonDash",
+        "equals": true
+      }
+    },
+    {
+      "id": "faydown-cloak", "kind": "ability",
+      "what": "Consigue Faydown Cloak",
+      "where": "Mount Fay, la cima",
+      "en": { "what": "Get Faydown Cloak", "where": "Mount Fay summit" },
+      "zh": { "what": "获得 Faydown Cloak", "where": "Mount Fay 山顶" },
+      "node": "mount-fay/fayforn#fayforn",
+      "done": {
+        "field": "hasDoubleJump",
+        "equals": true
+      }
+    },
+    {
+      "id": "vaultkeeper-melody", "kind": "ability",
+      "what": "Consigue la melodía de Vaultkeeper",
+      "where": "Whispering Vaults",
+      "en": { "what": "Get the Vaultkeeper's Melody", "where": "Whispering Vaults" },
+      "zh": { "what": "获得 Vaultkeeper 的旋律", "where": "Whispering Vaults" },
+      "node": "whispering-vaults/whispering-vaults-bench#cardinius",
+      "done": {
+        "field": "HasMelodyLibrarian",
+        "equals": true
+      }
+    },
+    {
+      "id": "architect-melody", "kind": "ability",
+      "what": "Consigue la melodía de Architect",
+      "where": "Cogwork Core, arriba",
+      "en": { "what": "Get the Architect's Melody", "where": "Cogwork Core, upper part" },
+      "zh": { "what": "获得 Architect 的旋律", "where": "Cogwork Core 上层" },
+      "node": "cogwork-core/cogwork-core-architect-s-melody#melody-puzzle",
+      "done": {
+        "field": "HasMelodyArchitect",
+        "equals": true
+      }
+    },
+    {
+      "id": "conductor-melody", "kind": "ability",
+      "what": "Consigue la melodía de Conductor",
+      "where": "High Halls",
+      "en": { "what": "Get the Conductor's Melody", "where": "High Halls" },
+      "zh": { "what": "获得 Conductor 的旋律", "where": "High Halls" },
+      "node": "high-halls/high-halls-conductor#room",
+      "done": {
+        "field": "HasMelodyConductor",
+        "equals": true
+      }
+    },
+    {
+      "id": "threefold-melody", "kind": "lever",
+      "what": "Toca las tres melodías ante las estatuas",
+      "where": "Cogwork Core",
+      "en": { "what": "Play the three melodies at the statues", "where": "Cogwork Core" },
+      "zh": { "what": "在雕像前奏响三段旋律", "where": "Cogwork Core" },
+      "node": "cogwork-core/cog-dancers#bossarena",
+      "done": {
+        "field": "UnlockedMelodyLift",
+        "equals": true
+      }
+    },
+    {
+      "id": "grand-mother-silk", "kind": "boss",
+      "what": "Derrota a Grand Mother Silk",
+      "where": "The Cradle",
+      "en": { "what": "Defeat Grand Mother Silk", "where": "The Cradle" },
+      "zh": { "what": "击败 Grand Mother Silk", "where": "The Cradle" },
+      "node": "the-cradle/act2-gms-arena#arena",
+      "done": {
+        "field": "CompletedEndings",
+        "atLeast": 1
+      }
     }
   ]
 }

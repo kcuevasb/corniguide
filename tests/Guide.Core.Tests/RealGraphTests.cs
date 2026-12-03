@@ -59,7 +59,7 @@ public class RealGraphTests
         Func<string, object> save = field => done.Contains(field);
         var from = Start;
         var unreachable = new List<string>();
-        foreach (var step in steps.Steps)
+        foreach (var step in steps.Steps.Take(ActOneSteps))
         {
             if (Pathfinder.Find(graph, from, step.Node, steps.Abilities(save)) == null) unreachable.Add(step.Id);
             done.Add(step.Done.Field);
@@ -69,21 +69,27 @@ public class RealGraphTests
         Assert.Equal("last-judge", string.Join(", ", unreachable));
     }
 
-    // The Act 2 route before it becomes objectives: the save field of each step and the
-    // map node where the game's own scene reads it. The Clawline step stops at the room's
-    // door: the map enters the statue itself only with Clawline or Faydown Cloak.
-    private static readonly (string Field, string Node)[] ActTwo =
+    private static ObjectiveList Objectives() =>
+        ObjectiveList.Load(File.ReadAllText(Path.Combine(DataFolder(), "objectives.json")));
+
+    private const int ActOneSteps = 15;
+
+    [Fact]
+    public void ASaveAlreadyInActTwoIsNotSentBackToActOneFights()
     {
-        ("visitedEnclave", "choral-chambers/songclave#base"),
-        ("defeatedCogworkDancers", "cogwork-core/cog-dancers#bossarena"),
-        ("hasHarpoonDash", "underworks/underworks-clawline-room#main-side-door"),
-        ("hasDoubleJump", "mount-fay/fayforn#fayforn"),
-        ("HasMelodyLibrarian", "whispering-vaults/whispering-vaults-bench#cardinius"),
-        ("HasMelodyArchitect", "cogwork-core/cogwork-core-architect-s-melody#melody-puzzle"),
-        ("HasMelodyConductor", "high-halls/high-halls-conductor#room"),
-        ("UnlockedMelodyLift", "cogwork-core/cog-dancers#bossarena"),
-        ("CompletedEndings", "the-cradle/act2-gms-arena#arena")
-    };
+        var steps = Objectives();
+        var abilities = steps.Steps.Take(ActOneSteps).Where(step => step.Kind == "ability")
+            .Select(step => step.Done.Field);
+        var done = new HashSet<string>(abilities) { "act2Started" };
+
+        Assert.Equal("songclave", steps.Current(field => done.Contains(field), 0).Id);
+    }
+
+    [Fact]
+    public void ActTwoListsItsNineStepsAfterTheLastJudge() => Assert.Equal(
+        "songclave cogwork-dancers clawline faydown-cloak vaultkeeper-melody architect-melody "
+            + "conductor-melody threefold-melody grand-mother-silk",
+        string.Join(" ", Objectives().Steps.Skip(ActOneSteps).Select(step => step.Id)));
 
     // Walks like a player who obeys the guide: does each thing it asks for on the way, and
     // keeps it done. False when it runs out of known route.
@@ -102,31 +108,33 @@ public class RealGraphTests
     }
 
     [Fact]
-    public void TheGuideWalksEveryActTwoPointInOrderFromTheLastJudge()
+    public void TheGuideWalksEveryActTwoStepInOrderFromTheLastJudge()
     {
         var graph = Load();
-        var steps = ObjectiveList.Load(File.ReadAllText(Path.Combine(DataFolder(), "objectives.json")));
-        var done = new HashSet<string>(steps.Steps.Select(step => step.Done.Field)) { "act2Started" };
-        Func<string, object> save = field => done.Contains(field);
+        var steps = Objectives();
+        var actOne = steps.Steps.Take(ActOneSteps).ToList();
+        var done = new HashSet<string>(actOne.Select(step => step.Done.Field)) { "act2Started" };
+        Func<string, object> save = field => field == "CompletedEndings"
+            ? (object)(done.Contains(field) ? 1 : 0) : done.Contains(field);
         var have = new HashSet<string>();
-        var from = steps.Steps.Last().Node;
+        var from = actOne.Last().Node;
         var lost = new List<string>();
-        foreach (var (field, node) in ActTwo)
+        foreach (var step in steps.Steps.Skip(ActOneSteps))
         {
-            Assert.True(graph.Node(node) != null, "not on the map: " + node);
+            Assert.True(graph.Node(step.Node) != null, "not on the map: " + step.Node);
             have.UnionWith(steps.Abilities(save));
-            if (!Follow(graph, ref from, node, have))
+            if (!Follow(graph, ref from, step.Node, have))
             {
-                lost.Add(field);
-                from = node;
+                lost.Add(step.Id);
+                from = step.Node;
             }
-            done.Add(field);
+            done.Add(step.Done.Field);
         }
         // Known gaps. The map enters the Clawline room, door included, only with Faydown
         // Cloak, yet climbs to the cloak only with Clawline. And it leaves the cloak's spot
         // for the Vaults only through the Slab Entrance Switch on the far side, which a
         // real player's save may already hold (it is in save_events.json).
-        Assert.Equal("hasHarpoonDash, HasMelodyLibrarian", string.Join(", ", lost));
+        Assert.Equal("clawline, vaultkeeper-melody", string.Join(", ", lost));
     }
 
     // Exits logged by the plugin inside the real game for the first room.

@@ -29,7 +29,7 @@ namespace Guide.Core
         public static readonly Texts Spanish = new Texts
         {
             Code = "es",
-            Complete = "Acto 1 completado", NoRoute = "Sin ruta conocida", Before = "Antes: {0}{1}",
+            Complete = "Acto 2 completado", NoRoute = "Sin ruta conocida", Before = "Antes: {0}{1}",
             Here = " aquí", InArea = " en {0}", Then = "Para: {0}",
             Boss = "jefe", Lever = "palanca", Lock = "cerradura", Blockade = "bloqueo", Fight = "combate",
             Something = "algo pendiente",
@@ -45,7 +45,7 @@ namespace Guide.Core
         public static readonly Texts English = new Texts
         {
             Code = "en",
-            Complete = "Act 1 complete", NoRoute = "No known route", Before = "First: {0}{1}",
+            Complete = "Act 2 complete", NoRoute = "No known route", Before = "First: {0}{1}",
             Here = " here", InArea = " in {0}", Then = "Then: {0}",
             Boss = "boss", Lever = "lever", Lock = "lock", Blockade = "blockade", Fight = "fight",
             Something = "something pending",
@@ -61,7 +61,7 @@ namespace Guide.Core
         public static readonly Texts Chinese = new Texts
         {
             Code = "zh",
-            Complete = "第一幕已完成", NoRoute = "没有已知路线", Before = "先完成：{0}{1}",
+            Complete = "第二幕已完成", NoRoute = "没有已知路线", Before = "先完成：{0}{1}",
             Here = "（此处）", InArea = "（{0}）", Then = "之后：{0}",
             Boss = "首领战", Lever = "拉杆", Lock = "锁", Blockade = "障碍", Fight = "战斗",
             Something = "待办事项",

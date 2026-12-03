@@ -54,11 +54,13 @@ is added. Step 3's node is the room's door, `underworks/underworks-clawline-room
 - [x] A1 Find each save field (found in game files; unconfirmed in a real save)
 - [x] A2 Map node per step: chosen and walked in a test; the Clawline gap stays open
 - [x] A3 state:act-2 / mapper:act-2 open once act2Started; each melody opens what asks for it
-- [ ] A4 count: requirements read from the save where Act 2 needs them (silkheart)
-- [ ] A5 Objectives with texts in es, en, zh and game names; "not zero" done condition
-- [ ] A6 README, version, build; publishing is the owner's decision
+- [x] A4 Not needed: the walked route asks for no count: requirement
+- [x] A5 Nine objectives in es, en, zh; done "atLeast"; Act 1 fights and bells "passedBy" act2Started.
+      Game names added for Cogwork Dancers and Grand Mother Silk (journal keys); Clawline, Faydown Cloak,
+      Songclave and the melodies stay in English (no key confirmed)
+- [ ] A6 Version, build in game, publish (owner's decision). README already covers Act 2
 
-Next step: A5. The Clawline step will say it knows no route until a report closes the gap.
+Next step: A6. The Clawline step will say it knows no route until a report closes the gap.
 
 ## Verification and review
 
@@ -67,3 +69,4 @@ Next step: A5. The Clawline step will say it knows no route until a report close
   lens_context_budget_exceeded (lineage review-35cc8280eb7a4e41), so this range is not reviewed.
 - Map gap work (free pogos, walking test): 121/121 core, 39/39 Python, plugin compiles; not run in game.
   Not reviewed: the pending range contains the one refused above, so it cannot fit the reviewer either.
+- A5: 129/129 core, 39/39 Python, plugin compiles; not installed or run in game; not reviewed.

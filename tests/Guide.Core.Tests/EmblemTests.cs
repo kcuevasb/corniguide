@@ -49,10 +49,13 @@ public class EmblemTests
         while (!File.Exists(Path.Combine(folder, "data", "objectives.json")))
             folder = Path.GetDirectoryName(folder);
         var steps = ObjectiveList.Load(File.ReadAllText(Path.Combine(folder, "data", "objectives.json"))).Steps;
-        var bosses = new[] { "moss-mother", "bell-beast", "lace", "fourth-chorus", "widow", "last-judge" };
+        var bosses = new[] { "moss-mother", "bell-beast", "lace", "fourth-chorus", "widow", "last-judge",
+            "cogwork-dancers", "grand-mother-silk" };
         foreach (var step in steps)
         {
-            var expected = step.Id.StartsWith("shrine-") ? "bell" : bosses.Contains(step.Id) ? "boss" : "ability";
+            var expected = step.Id.StartsWith("shrine-") || step.Id == "songclave" ? "bell"
+                : step.Id == "threefold-melody" ? "lever"
+                : bosses.Contains(step.Id) ? "boss" : "ability";
             Assert.Equal((step.Id, expected), (step.Id, step.Kind));
         }
     }

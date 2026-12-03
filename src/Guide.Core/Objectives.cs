@@ -11,6 +11,9 @@ namespace Guide.Core
 
         [JsonProperty("equals")]
         public object Value;
+
+        /// <summary>For counts and flags: done from this number up.</summary>
+        public double? AtLeast;
     }
 
     public sealed class Translation
@@ -41,10 +44,19 @@ namespace Guide.Core
         /// <summary>What the task is: boss, bell or ability. Picks the emblem.</summary>
         public string Kind;
 
-        public bool IsDone(Func<string, object> read)
+        /// <summary>Save field that says the story went on without this step.</summary>
+        public string PassedBy;
+
+        /// <summary>Nothing left to ask: done, or the story already went past it.</summary>
+        public bool IsDone(Func<string, object> read) =>
+            IsMet(read) || PassedBy != null && true.Equals(read(PassedBy));
+
+        /// <summary>The player did this step.</summary>
+        public bool IsMet(Func<string, object> read)
         {
             var value = read(Done.Field);
             if (value == null) return false;
+            if (Done.AtLeast.HasValue) return Convert.ToDouble(value) >= Done.AtLeast.Value;
             // JSON numbers arrive as long and the game stores int.
             return value is bool || value is string
                 ? value.Equals(Done.Value)
@@ -89,7 +101,7 @@ namespace Guide.Core
             catch (JsonException error) { throw new FormatException(error.Message, error); }
             if (data?.Steps == null || data.Steps.Count == 0) throw new FormatException("No steps.");
             var broken = data.Steps.FirstOrDefault(step =>
-                step == null || step.What == null || step.Node == null || step.Done?.Field == null || step.Done.Value == null);
+                step == null || step.What == null || step.Node == null || step.Done?.Field == null || step.Done.Value == null && step.Done.AtLeast == null);
             if (broken != null || data.Steps.Contains(null))
                 throw new FormatException("Incomplete step: " + broken?.Id);
             return new ObjectiveList(data.Steps);
@@ -107,7 +119,7 @@ namespace Guide.Core
         public ISet<string> Abilities(Func<string, object> read)
         {
             var have = new HashSet<string>(AbilityFields.Where(pair => true.Equals(read(pair.Value))).Select(pair => pair.Key));
-            foreach (var step in Steps.Where(step => step.Grants != null && step.IsDone(read)))
+            foreach (var step in Steps.Where(step => step.Grants != null && step.IsMet(read)))
                 have.UnionWith(step.Grants);
             return have;
         }

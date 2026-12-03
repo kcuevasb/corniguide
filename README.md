@@ -7,7 +7,7 @@
   Hornet's needle points the way. A panel tells you what comes next.
 </p>
 
-<p align="center"><i>PC (Steam) · BepInEx 5 · Act 1 · Español · English · 中文</i></p>
+<p align="center"><i>PC (Steam) · BepInEx 5 · Acts 1 and 2 · Español · English · 中文</i></p>
 
 <p align="center">
   <b>59 % of the map's levers, walls and fights</b> are read from your save.<br>
@@ -103,11 +103,17 @@ In game: **Options > Mods > KEPA**. You can turn the guide off, pick its languag
 
 ## What it covers
 
-Act 1: fifteen objectives, from Moss Mother to the Last Judge. Acts 2 and 3 and a 100 % route are not built yet.
+| Act | Objectives |
+|-----|------------|
+| 1 | Fifteen, from Moss Mother to the Last Judge |
+| 2 | Nine, from Songclave to the final boss. Built from the game's files and a progression guide, not yet played with the mod |
+
+A save already in Act 2 is not sent back to Act 1 fights or bells. Act 3 and a 100 % route are not built yet.
 
 **Known gaps**
 
 - No known route across one Blasted Steps ledge before the Last Judge.
+- No known route to the Clawline room, nor always from the Faydown Cloak to the Whispering Vaults.
 - The save fields for the bell shrines are not yet verified in game. If a step stays after you finish it, press `F8`.
 - Levers, walls, locks and fights already done are read from your save, but not all of them can be told apart: about six in ten are. Press `F9` when the guide asks for one you already did.
 - Areas are rough rectangles, so the needle can be off in tight spots.
