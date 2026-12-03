@@ -36,7 +36,7 @@ class ArtTests(unittest.TestCase):
             return image.convert("RGBA")
 
     def test_every_image_has_its_size(self):
-        sizes = {"cursor": (516, 516), "flourish": (800, 96), "banner": (636, 1020), "logo": (312, 672)}
+        sizes = {"cursor": (516, 516), "flourish": (800, 96), "banner": (636, 1020), "logo": (248, 268)}
         sizes.update({f"emblem_{kind}": (128, 128) for kind in EMBLEMS})
         sizes.update({name: (1152, 144) for name in NEEDLES})
         for name, size in sizes.items():
@@ -62,25 +62,25 @@ class ArtTests(unittest.TestCase):
     def test_each_level_looks_different(self):
         self.assertEqual(len({self.load(name).tobytes() for name in NEEDLES}), 5)
 
-    def test_logo_is_shakra_facing_front_with_a_pale_edge(self):
+    def test_logo_is_a_white_mask_with_slit_eyes_and_curled_antennae(self):
         logo = self.load("logo")
 
-        def at(x, y):
-            # Drawing units: canvas from (44, -15), three pixels each.
-            return logo.getpixel((round((x - 44) * 3), round((y + 15) * 3)))
+        def alpha(x, y):
+            # Logo units: two pixels each.
+            return logo.getpixel((round(x * 2), round(y * 2)))[3]
 
-        self.assertGreater(min(at(96, 45)), 240)               # the white mask
-        self.assertLess(max(at(86.5, 61)[:3]), 40)             # an eye
-        for x in (71, 121):                                    # one antenna on each side
-            self.assertLess(max(at(x, 42)[:3]), 40, x)
-        self.assertGreater(at(96, 152)[0], at(96, 152)[2] + 60)  # the golden belly
-        self.assertGreater(at(66.5, 42)[0], 180)                 # the pale edge outside it
-        self.assertEqual(at(50, 20)[3], 0)                     # clear around her
+        self.assertGreater(alpha(62, 26), 200)   # the horn
+        self.assertGreater(alpha(62, 67), 200)   # forehead
+        self.assertLess(alpha(48.8, 98.6), 30)   # an eye cuts through
+        self.assertLess(alpha(75.2, 98.6), 30)   # and the other
+        for x in (24, 100):                      # one antenna on each side
+            self.assertGreater(alpha(x, 61), 200, x)
+        self.assertEqual(alpha(29, 61), 0)       # open between antenna and mask
+        self.assertEqual(alpha(62, 124), 0)      # nothing below the chin
 
-    def test_nothing_of_the_logo_wraps_to_the_other_edge(self):
-        alpha = self.load("logo").getchannel("A")
-        for band in (alpha.crop((0, 0, 312, 3)), alpha.crop((0, 669, 312, 672))):
-            self.assertEqual(band.getextrema()[1], 0)
+    def test_logo_is_white_only(self):
+        colours = {pixel[:3] for pixel in self.load("logo").getdata() if pixel[3] > 200}
+        self.assertTrue(all(min(colour) > 240 for colour in colours))
 
     def test_emblems_are_red_on_transparent(self):
         for kind in EMBLEMS:

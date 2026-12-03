@@ -10,7 +10,6 @@ import tempfile
 from PIL import Image, ImageDraw
 
 import arrows
-from mark import mark
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 SUPERSAMPLE = 4
@@ -191,6 +190,46 @@ def banner(path):
     canvas.save(path)
 
 
+def logo(path):
+    """Title mark: a fan-drawn head with curled antennae, in homage to Shakra.
+
+    White, solid and compact, to weigh as much as the studio mark it sits beside.
+    """
+    canvas = Canvas(0, 0, 124, 134, 2)
+    white, clear = "#ffffff", (0, 0, 0, 0)
+
+    def shape(data):
+        """A path drawn around a middle line at x 440, turned into logo units."""
+        return [((x - 440) / 6.8 + 62, (y + 135) / 6.8 + 3) for x, y in subpaths(data)[0][0]]
+
+    def both(points):
+        return points, [(124 - x, y) for x, y in points]
+
+    # Antennae: out of the horn, down each side, ending in a small curl.
+    antenna = shape("M362 160 C320 90 270 45 232 55 C190 68 176 140 180 230 C184 330 198 420 226 500"
+                    " C248 562 284 590 284 636 C284 688 244 712 204 702 C164 692 144 656 158 626"
+                    " C170 598 208 596 224 618 C234 636 224 654 206 654")
+    for points in both(antenna):
+        total = len(points)
+        # Thinner towards its end, so the curl stays open.
+        widths = [5.4 - 2.4 * max(0, i / total - 0.55) / 0.45 for i in range(total)]
+        for i in range(total - 1):
+            canvas.line(points[i:i + 2], widths[i], white)
+        # Wide lines leave nicks at their joints; round each one off.
+        for point, width in zip(points, widths):
+            canvas.circle(point, width / 2, fill=white)
+        canvas.circle(points[-1], 2.1, fill=white)
+
+    # The mask: a long horn, a sharp corner at each side and a pointed chin.
+    canvas.fill(shape("M440 -128 C446 40 500 224 650 230 C646 330 628 420 586 490 C546 550 494 590 440 610"
+                      " C386 590 334 550 294 490 C252 420 234 330 230 230 C380 224 434 40 440 -128 Z"), white)
+    # Eyes: drawing with a clear colour cuts them through the mask.
+    eye = "M302 404 C328 452 362 496 402 536 C372 550 342 532 324 496 C308 464 300 434 302 404 Z"
+    for points in both(shape(eye)):
+        canvas.fill(points, clear)
+    canvas.save(path)
+
+
 # The name as line art, so no font is needed: each letter's path and width.
 GLYPHS = {
     "C": ("M60 20 C50 4 38 0 30 0 C10 0 0 22 0 55 C0 88 10 110 30 110 C38 110 50 106 60 90", 60),
@@ -212,7 +251,7 @@ NAME = "SHAKRAGUIDE"
 
 
 def readme_banner(path):
-    """Header of the README: Shakra, the name, the needle and its silk."""
+    """Header of the README: the head, the name, the needle and its silk."""
     canvas = Canvas(0, 0, 1200, 340, 1)
     canvas.draw.rounded_rectangle([0, 0, canvas.image.width - 1, canvas.image.height - 1],
                                   radius=24 * canvas.scale, fill=DARK)
@@ -237,7 +276,7 @@ def readme_banner(path):
             with Image.open(piece) as image:
                 card.alpha_composite(image.convert("RGBA").resize(size, Image.LANCZOS), at)
 
-        paste(mark, (116, 250), (150, 45))
+        paste(logo, (204, 220), (82, 62))
         paste(flourish, (440, 53), (363, 207))
         paste(needle, (384, 64), (790, 108))
     card.save(path)
@@ -248,7 +287,7 @@ def build(folder):
     arrows.build(folder)
     flourish(folder / "flourish.png")
     banner(folder / "banner.png")
-    mark(folder / "logo.png")
+    logo(folder / "logo.png")
     for kind in EMBLEMS:
         emblem(kind, folder / f"emblem_{kind}.png")
 
