@@ -61,3 +61,10 @@ room the needle still aims straight at the exit.
 
 Ruling: the top arrow is only hidden on the Arrow and Panel style rows; on the other rows it still
 draws over the menu title.
+
+## After the second look (owner, 2026-12-03)
+
+- [x] A10 Menu: arrow sample twice as large, panel sample a little higher (3dd75dc); plugin compiles. Not installed yet.
+- [ ] A11 New Shakraguide mark: Shakra instead of Cornifer, from the picture the owner sent. Waiting on the
+  owner: use that picture (it would be published with the mod, so its origin matters) or an own drawing
+  of it. The Hollow Knight mark stays.
