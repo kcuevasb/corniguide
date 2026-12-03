@@ -42,9 +42,18 @@ namespace Guide.Core
             var have = objectives.Abilities(read);
             have.UnionWith(markedDone);
             guidance.Node = graph.NodeAt(scene, x, y, lastNode, have);
-            var route = routes != null
-                ? routes.Find(graph, guidance.Node, step.Node, have)
-                : Pathfinder.Find(graph, guidance.Node, step.Node, have);
+            Route From(string node) => routes != null
+                ? routes.Find(graph, node, step.Node, have)
+                : Pathfinder.Find(graph, node, step.Node, have);
+            var route = From(guidance.Node);
+            // A jump can put the position in an area the map has no way on from: while the one
+            // just left is still close, keep guiding from there.
+            if (route == null && guidance.Node != lastNode && graph.Near(lastNode, scene, x, y))
+            {
+                route = From(lastNode);
+                if (route != null) guidance.Node = lastNode;
+            }
+
             if (route == null)
             {
                 guidance.Where = texts.NoRoute;

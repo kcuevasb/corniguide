@@ -6,7 +6,7 @@ import unittest
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
-from build_graph import convert, resolve  # noqa: E402
+from build_graph import convert, open_seen, resolve  # noqa: E402
 
 TOKENS = {
     "exact": {"capability:free": "always", "item:cling-grip": "clingGrip"},
@@ -145,6 +145,19 @@ class PogoTests(unittest.TestCase):
         for token in ("mapper:enemy-pogo:easy", "mapper:enemy-type-pogo:Peaks Drifter:hard",
                       "mapper:scuttlebrace:none"):
             self.assertEqual("never", resolve(token, TOKENS), token)
+
+
+class SeenWayTests(unittest.TestCase):
+    def test_a_way_seen_in_play_becomes_free(self):
+        graph = {"edges": [{"from": "a", "to": "b", "exitScene": None, "any": [["clingGrip"]]}]}
+
+        open_seen(graph, [{"from": "a", "to": "b"}])
+
+        self.assertEqual([[]], graph["edges"][0]["any"])
+
+    def test_a_seen_way_the_map_no_longer_has_is_an_error(self):
+        with self.assertRaises(ValueError):
+            open_seen({"edges": []}, [{"from": "a", "to": "b"}])
 
 
 class GeneratedGraphTests(unittest.TestCase):

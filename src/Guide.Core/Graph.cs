@@ -117,6 +117,13 @@ namespace Guide.Core
             return closed && last.X.HasValue && last.Y.HasValue && last.DistanceTo(x, y) <= WallSlack ? lastNode : found;
         }
 
+        /// <summary>Whether an area of the scene is still close enough to count as just left.</summary>
+        public bool Near(string nodeId, string scene, double x, double y)
+        {
+            var node = Node(nodeId);
+            return node?.Scene == scene && node.X.HasValue && node.Y.HasValue && node.DistanceTo(x, y) <= Remembered;
+        }
+
         private string NodeUnder(string scene, double x, double y, string lastNode)
         {
             var candidates = byScene[scene].ToList();

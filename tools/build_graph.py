@@ -94,6 +94,16 @@ def convert(room_graph, map_logic, tokens):
     return {"nodes": list(nodes.values()), "edges": edges, "events": events}
 
 
+def open_seen(graph, ways):
+    """Free the ways the source asks something for but the owner was seen to pass without it."""
+    for way in ways:
+        found = [e for e in graph["edges"] if e["from"] == way["from"] and e["to"] == way["to"]]
+        if not found:
+            raise ValueError(f"seen way not in the map: {way['from']} -> {way['to']}")
+        for edge in found:
+            edge["any"] = [[]]
+
+
 def unmapped(room_graph, tokens):
     counts = collections.Counter(
         token
@@ -113,6 +123,7 @@ def main(room_graph_path, map_logic_path):
     room_graph = load(room_graph_path)
     tokens = load(ROOT / "data" / "tokens.json")
     graph = convert(room_graph, load(map_logic_path), tokens)
+    open_seen(graph, load(ROOT / "data" / "seen_ways.json"))
     output = ROOT / "data" / "graph.json"
     output.write_text(json.dumps(graph, separators=(",", ":")), encoding="utf-8")
     skipped = unmapped(room_graph, tokens)

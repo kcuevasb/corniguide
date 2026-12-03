@@ -87,3 +87,14 @@ draws over the menu title.
 then the exit (35, 8), and the owner reached it: "parece que la aguja va mejor". Next room
 (Bone_East_01), objective "lever here" up and to the left: the owner reached height 36, went back and
 forth around the area edge there and left; the report ends before the lever. Not explained yet.
+
+## Third play (owner, 2026-12-03)
+
+- [ ] A14 Two guide faults seen in the play report, owner asked to fix both (direct inline). In
+  `Ant_04_left` a jump put the position on a ledge the map only leaves with a dash, so the needle
+  vanished: the guide now keeps routing from the area just left while it is close. From the lower
+  spire the guide sent the player west because the map asks an ability to climb `Bone_East_04`; the
+  owner climbed it with none, recorded in `data/seen_ways.json`. Tests seen failing first. Owner
+  checks both in play after installing.
+
+**Asked next:** tell apart the easiest way from the fastest one. Not designed yet.
