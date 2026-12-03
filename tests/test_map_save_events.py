@@ -18,6 +18,14 @@ def item(name, x=10, y=10, **extra):
             "semi": False, "x": x, "y": y, **extra}
 
 
+def acts(*clauses, kind):
+    """One event of the kind per clause: [] open from the start, ["act3"] only in Act 3."""
+    built = graph(*[kind] * len(clauses))
+    for event, clause in zip(built["events"], clauses):
+        event["any"] = [clause]
+    return built
+
+
 class MatchTest(unittest.TestCase):
     def test_a_lever_in_the_area_belongs_to_the_switch(self):
         self.assertEqual({"e0": [["Bone_01", "Bone Lever"]]}, match(graph("switch"), [item("Bone Lever")]))
@@ -75,6 +83,37 @@ class MatchTest(unittest.TestCase):
         both["events"][0]["any"] = [[]]
         both["events"][1]["any"] = [["act3"]]
         self.assertEqual({"e0": [["Bone_01", "Battle Scene"]]}, match(both, [item("Battle Scene")]))
+
+    def test_an_act_three_object_is_not_part_of_an_earlier_fight(self):
+        rows = [item("Battle Scene"), item("Battle Scene Black Thread")]
+        self.assertEqual({"e0": [["Bone_01", "Battle Scene"]]}, match(graph("gauntlet"), rows))
+
+    def test_an_act_three_fight_takes_the_object_made_for_act_three(self):
+        both = acts([], ["act3"], kind="gauntlet")
+        for name in ("Battle Scene Act3", "Black Thread Battle Scene"):
+            self.assertEqual({"e0": [["Bone_01", "Battle Scene"]], "e1": [["Bone_01", name]]},
+                             match(both, [item("Battle Scene"), item(name)]), name)
+
+    def test_an_act_three_fight_never_takes_the_plain_battle_of_a_room_with_an_earlier_one(self):
+        # Two earlier fights: neither can be told apart, yet the battle may well be theirs.
+        three = acts([], [], ["act3"], kind="gauntlet")
+        self.assertEqual({}, match(three, [item("Battle Scene")]))
+
+    def test_the_only_fight_of_a_room_may_be_an_act_three_one(self):
+        self.assertEqual({"e0": [["Bone_01", "Battle Scene"]]},
+                         match(acts(["act3"], kind="gauntlet"), [item("Battle Scene")]))
+
+    def test_an_act_three_lever_takes_a_lever_no_earlier_one_could_claim(self):
+        two = acts([], ["act3"], kind="switch")
+        two["nodes"].append({"id": "far", "scene": "Bone_01", "x": 60, "y": 10, "w": 20, "h": 20})
+        two["events"][1]["node"] = "far"
+        rows = [item("Bone Lever"), item("Bone Lever (1)", x=60)]
+        self.assertEqual({"e0": [["Bone_01", "Bone Lever"]], "e1": [["Bone_01", "Bone Lever (1)"]]},
+                         match(two, rows))
+
+    def test_an_act_three_lever_cannot_take_what_an_earlier_one_could_claim(self):
+        # Neither earlier switch gets the lever, and the Act 3 one must not either.
+        self.assertEqual({}, match(acts([], [], ["act3"], kind="switch"), [item("Bone Lever")]))
 
     def test_objects_of_an_added_scene_belong_to_its_room(self):
         rows = [item("Battle Scene", bundle="bone_01_boss")]

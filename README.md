@@ -10,7 +10,7 @@
 <p align="center"><i>PC (Steam) · BepInEx 5 · Acts 1 to 3 · Español · English · 中文</i></p>
 
 <p align="center">
-  <b>57 % of the map's levers, walls and fights</b> are read from your save.<br>
+  <b>60 % of the map's levers, walls and fights</b> are read from your save.<br>
   <a href="#help-complete-the-mod">Help raise it: send your game report.</a>
 </p>
 
@@ -118,7 +118,7 @@ A save already in a later act is not sent back to earlier fights or bells. Act 3
 - At the start of Act 3 there is no known route out of Songclave: the guide does not cover the Bellway. Travel by Bellway and it picks up from there.
 - In Act 3 the guide takes the Everbloom as yours once the Red Memory is complete. This was read from the game's files, not seen in play.
 - The save fields for the bell shrines are not yet verified in game. If a step stays after you finish it, press `F8`.
-- Levers, walls, locks and fights already done are read from your save, but not all of them can be told apart: more than half are. Press `F9` when the guide asks for one you already did.
+- Levers, walls, locks and fights already done are read from your save, but not all of them can be told apart: about six in ten are. Press `F9` when the guide asks for one you already did.
 - Areas are rough rectangles, so the needle can be off in tight spots.
 
 ## Help complete the mod

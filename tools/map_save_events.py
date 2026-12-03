@@ -22,20 +22,27 @@ NAMES = {
                 r"|silk vines|vine platform|collaps|plank|junk_pile|shortcut",
     "lock": r"lock|bell_toll_machine|lever|gate_ring",
 }
-BATTLE = r"^battle( cloaked)? scene"
-NEVER = r"remasker|mask|collectable|black_thread|cluster$|fake|act ?3"
+BATTLE = r"battle( cloaked)? scene"
+# Names of what the game only puts in place in Act 3.
+LATER = r"act ?3|black[ _]thread"
+NEVER = r"remasker|mask|collectable|cluster$|fake"
 
 # How far outside an area an object may sit and still belong to it.
 MARGIN = 4
 
 
-def family(name, kind):
-    pattern = BATTLE if kind in FIGHTS else NAMES.get(kind)
+def family(name, kind, late=False):
     plain = re.sub(r"\s*\(\d+\)$", "", name).lower()
-    if not pattern or not re.search(pattern, plain):
+    later = re.search(LATER, plain)
+    if later and not late:
         return False
+    if kind in FIGHTS:
+        # An Act 3 battle may carry its mark in front: "Black Thread Battle Scene".
+        found = re.search(BATTLE, plain) if later else re.match(BATTLE, plain)
+    else:
+        found = kind in NAMES and re.search(NAMES[kind], plain)
     # "plank_wall_cluster" is a wall; "Moss Vine Cluster" is scenery.
-    return not re.search(NEVER, plain)
+    return bool(found) and not re.search(NEVER, plain)
 
 
 def inside(node, row):
@@ -58,40 +65,60 @@ def match(graph, rows):
         if bundle in scenes:
             rooms[scenes[bundle]].append(row)
 
-    def group(event):
-        kind = event["kind"]
-        return (nodes[event["node"]]["scene"], kind)
-
-    # What only appears in Act 3 must not make an earlier object look doubtful.
+    # What only appears in Act 3 must not make an earlier object look doubtful, so the
+    # earlier events are matched first, as if it did not exist.
     def late(event):
         return bool(event.get("any")) and all("act3" in clause for clause in event["any"])
 
-    events = [event for event in graph["events"] if not late(event)]
-    shared = collections.Counter(group(event) for event in events)
+    def scene_of(event):
+        return nodes[event["node"]]["scene"]
 
-    table = {}
-    for event in events:
+    def keys_of(event, found):
+        return {(row["scene"] or scene_of(event), row["id"] or row["name"]) for row in found}
+
+    def nearby(event, after):
+        """The objects of its room that could stand for this event."""
         node, kind = nodes[event["node"]], event["kind"]
-        found = [row for row in rooms[node["scene"]] if family(row["name"], kind)]
-        alone = shared[group(event)] == 1
-        if kind in FIGHTS:
-            # Which battle is which: sure for a room's only fight, or for its only
-            # gauntlet when nothing bigger than a minor fight shares the room.
-            room = [other["kind"] for other in events
-                    if other["kind"] in FIGHTS and nodes[other["node"]]["scene"] == node["scene"]]
-            alone = len(room) == 1 or (kind == "gauntlet" and room.count("gauntlet") == 1 and "boss" not in room)
-        placed = None not in (node["x"], node["y"], node["w"], node["h"])
-        if kind in FIGHTS:
-            # A battle's own position says little, so only a room's single fight is sure.
-            found = found if alone else []
-        elif placed:
+        found = [row for row in rooms[node["scene"]] if family(row["name"], kind, after)]
+        # A battle's own position says little.
+        if kind not in FIGHTS and None not in (node["x"], node["y"], node["w"], node["h"]):
             found = [row for row in found if inside(node, row)]
-        elif not alone:
-            found = []
-        keys = sorted({(row["scene"] or node["scene"], row["id"] or row["name"]) for row in found})
-        if keys:
-            table[event["id"]] = [list(key) for key in keys]
-    return distinct(table, {event["id"]: event["kind"] for event in events})
+        return found
+
+    earlier = [event for event in graph["events"] if not late(event)]
+    # Whatever an earlier event could take, matched or not, is never an Act 3 event's.
+    claimable = {(event["kind"], key) for event in earlier for key in keys_of(event, nearby(event, False))}
+    fought = {scene_of(event) for event in earlier if event["kind"] in FIGHTS}
+
+    def pass_over(events, after):
+        shared = collections.Counter((scene_of(event), event["kind"]) for event in events)
+        table = {}
+        for event in events:
+            node, kind = nodes[event["node"]], event["kind"]
+            found = nearby(event, after)
+            alone = shared[node["scene"], kind] == 1
+            if kind in FIGHTS:
+                # Which battle is which: sure for a room's only fight, or for its only
+                # gauntlet when nothing bigger than a minor fight shares the room.
+                room = [other["kind"] for other in events
+                        if other["kind"] in FIGHTS and scene_of(other) == node["scene"]]
+                alone = len(room) == 1 or (kind == "gauntlet" and room.count("gauntlet") == 1 and "boss" not in room)
+                if not alone:
+                    found = []
+                # After an earlier fight, only a battle made for Act 3 is surely this one.
+                elif after and node["scene"] in fought:
+                    found = [row for row in found if re.search(LATER, row["name"].lower())]
+            elif not alone and None in (node["x"], node["y"], node["w"], node["h"]):
+                found = []
+            if after:
+                found = [row for row in found
+                         if not any((kind, key) in claimable for key in keys_of(event, [row]))]
+            keys = sorted(keys_of(event, found))
+            if keys:
+                table[event["id"]] = [list(key) for key in keys]
+        return distinct(table, {event["id"]: event["kind"] for event in events})
+
+    return {**pass_over(earlier, False), **pass_over([event for event in graph["events"] if late(event)], True)}
 
 
 def distinct(table, kinds):
