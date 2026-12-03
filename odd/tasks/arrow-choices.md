@@ -51,5 +51,13 @@ aims straight at the `Bone_East_01` exit (35, 8), down and to the right, while t
 shaft on the left. The room is one map area with no coordinates (`deep-docks-bench-shaft#room`), so
 nothing tells the guide about the shaft. An earlier play report shows the climb between x 5 and 20.
 
+- [x] A8 Owner asked for the fix: hand-written turns in `data/passages.json`, aimed at spots the earlier
+  report saw the player pass (direct inline). Test seen failing first; 182 core and 50 tool tests,
+  plugin builds. Commit 07fb668. Risk assessment: medium, under budget, no review due.
+- [ ] A9 Install, and the owner walks down from the bench to check the needle.
+
+Ruling: the turns only cover the bench side already walked (x 0-30, up to y 75); elsewhere in the
+room the needle still aims straight at the exit.
+
 Ruling: the top arrow is only hidden on the Arrow and Panel style rows; on the other rows it still
 draws over the menu title.
