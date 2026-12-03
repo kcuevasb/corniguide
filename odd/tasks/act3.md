@@ -47,3 +47,8 @@ Everbloom to enter the Abyss, and a Nintendo Life boss list names it for Lost La
 
 - No route out of Songclave in Act 3: the Bellway boss and fast travel are not modeled.
 - Nothing here was seen in play.
+
+## Review
+
+Owner chose to review 851d678..707b114; the native review refused it (lens_context_budget_exceeded, lineage
+review-69a3bdfe0afb9e34). The rebuilt data/graph.json is a single large line. This change is not reviewed.
