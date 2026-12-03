@@ -65,6 +65,7 @@ draws over the menu title.
 ## After the second look (owner, 2026-12-03)
 
 - [x] A10 Menu: arrow sample twice as large, panel sample a little higher (3dd75dc); plugin compiles. Not installed yet.
-- [ ] A11 New Shakraguide mark: Shakra instead of Cornifer, from the picture the owner sent. Waiting on the
-  owner: use that picture (it would be published with the mod, so its origin matters) or an own drawing
-  of it. The Hollow Knight mark stays.
+- [x] A11 New Shakraguide mark: an own drawing of Shakra facing front with the antennae (tools/mark.py),
+  after the owner chose an own drawing and sent a front view as reference (a watermarked picture, not
+  used or committed). Title screen mark and README banner. New tests seen failing first; 51 tool tests.
+  The Hollow Knight mark stays. Not installed yet.
