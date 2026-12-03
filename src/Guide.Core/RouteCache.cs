@@ -1,27 +1,38 @@
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Guide.Core
 {
     /// <summary>
-    /// Keeps the last route. A route depends only on the map, the two areas and what the
-    /// player can do, so there is no need to search again while those stay the same.
+    /// Keeps the last route for each set of avoided events. A route depends only on the map,
+    /// the two areas, what the player can do and what is avoided, so there is no need to
+    /// search again while those stay the same.
     /// </summary>
     public sealed class RouteCache
     {
-        private Graph graph;
-        private string from, to;
-        private HashSet<string> have;
-        private Route route;
-
-        public Route Find(Graph onGraph, string fromNode, string toNode, ISet<string> can)
+        private sealed class Entry
         {
-            if (onGraph == graph && fromNode == from && toNode == to && have.SetEquals(can)) return route;
-            graph = onGraph;
-            from = fromNode;
-            to = toNode;
+            public Graph Graph;
+            public string From, To;
+            public HashSet<string> Have;
+            public Route Route;
+        }
+
+        // One for each set of avoided events: a refresh asks both with and without a fight.
+        private readonly Dictionary<string, Entry> entries = new Dictionary<string, Entry>();
+
+        public Route Find(Graph onGraph, string fromNode, string toNode, ISet<string> can, ISet<string> avoid = null)
+        {
+            var key = avoid == null ? "" : string.Join("\n", avoid.OrderBy(id => id, System.StringComparer.Ordinal));
+            if (entries.TryGetValue(key, out var kept) && onGraph == kept.Graph && fromNode == kept.From
+                && toNode == kept.To && kept.Have.SetEquals(can))
+                return kept.Route;
+            var route = Pathfinder.Find(onGraph, fromNode, toNode, can, avoid);
             // A copy: the caller may go on changing its own set.
-            have = new HashSet<string>(can);
-            route = Pathfinder.Find(onGraph, fromNode, toNode, can);
+            entries[key] = new Entry
+            {
+                Graph = onGraph, From = fromNode, To = toNode, Have = new HashSet<string>(can), Route = route
+            };
             return route;
         }
     }

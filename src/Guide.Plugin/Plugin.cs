@@ -22,7 +22,7 @@ namespace Guide.Plugin
         private Needle needle, sample;
         private TitleMark titleMark;
         private readonly HashSet<string> markedDone = new HashSet<string>();
-        private ConfigEntry<KeyCode> hideKey, previousKey, nextKey, doneKey, styleKey;
+        private ConfigEntry<KeyCode> hideKey, previousKey, nextKey, doneKey, styleKey, wayKey;
         private ConfigEntry<bool> enabledEntry;
         private ConfigEntry<PanelStyle> panelStyle;
         private ConfigEntry<GuideLanguage> language;
@@ -49,6 +49,11 @@ namespace Guide.Plugin
         private readonly StepCursor cursor = new StepCursor();
         private readonly RouteCache routes = new RouteCache();
         private float nextRefresh;
+        private FightRecord deaths;
+        private string deathsPath;
+        private bool dead;
+        // Fights the player chose to go round; forgotten at the title screen.
+        private readonly HashSet<string> avoided = new HashSet<string>();
 
         // ModMenu lists these under Options > Mods.
         public string ModMenuName() => "Shakraguide";
@@ -67,6 +72,10 @@ namespace Guide.Plugin
             nextKey = Config.Bind("Keys", "NextStep", KeyCode.F8, "Skip one objective");
             doneKey = Config.Bind("Keys", "MarkDone", KeyCode.F9, "I already did the pending boss or lever");
             styleKey = Config.Bind("Keys", "NextStyle", KeyCode.F10, "Change the panel style");
+            wayKey = Config.Bind("Keys", "OtherWay", KeyCode.F11,
+                "Go another way round a fight that keeps beating you, or go back to it");
+            deathsPath = Path.Combine(Paths.ConfigPath, "kepa.silksong.guide.deaths.json");
+            deaths = LoadDeaths(deathsPath);
             enabledEntry = Config.Bind("General", "Enabled", true, "Show the guide");
             panelStyle = Config.Bind("Look", "PanelStyle", PanelStyle.Deseo, "Look of the objective panel");
             language = Config.Bind("Look", "Language", GuideLanguage.Auto, "Auto follows the game's language");
@@ -126,6 +135,37 @@ namespace Guide.Plugin
             {
                 Logger.LogWarning("Cannot read the room passages: " + failure.Message);
                 return Passages.Empty;
+            }
+        }
+
+        /// <summary>Without the record the count of deaths just starts again.</summary>
+        private FightRecord LoadDeaths(string path)
+        {
+            try { return File.Exists(path) ? FightRecord.Load(File.ReadAllText(path)) : FightRecord.Empty(); }
+            catch (System.Exception failure) when (failure is IOException
+                || failure is System.UnauthorizedAccessException || failure is System.FormatException)
+            {
+                Logger.LogWarning("Cannot read the count of deaths: " + failure.Message);
+                return FightRecord.Empty();
+            }
+        }
+
+        private static int Slot => GameState.Read("profileID") is int slot ? slot : 0;
+
+        /// <summary>Counts a death in the room of the fight the guide is waiting for.</summary>
+        private void WatchDeaths()
+        {
+            var now = GameState.HeroDead;
+            var died = now && !dead;
+            dead = now;
+            if (!died || guidance == null || !Navigator.FightHere(graph, guidance.PendingEventId, scene)) return;
+            var count = deaths.Add(Slot, guidance.PendingEventId);
+            play?.Add("died at: " + Describe(guidance.PendingEventId) + ", " + count + " so far");
+            nextRefresh = 0;
+            try { File.WriteAllText(deathsPath, deaths.ToJson()); }
+            catch (System.Exception failure) when (failure is IOException || failure is System.UnauthorizedAccessException)
+            {
+                Logger.LogWarning("Cannot keep the count of deaths: " + failure.Message);
             }
         }
 
@@ -196,6 +236,8 @@ namespace Guide.Plugin
                 // Back at the title another save may be loaded.
                 if (current.StartsWith("Menu")) Forget();
             }
+            // Before looking for Hornet: she may be hidden once dead.
+            WatchDeaths();
             if (!Navigator.Guides(graph, current)) return;
             if (!GameState.TryGetHeroPosition(out var hero)) return;
 
@@ -278,6 +320,22 @@ namespace Guide.Plugin
                 markedDone.Add(guidance.PendingEventId);
                 nextRefresh = 0;
             }
+
+            if (Input.GetKeyDown(wayKey.Value))
+            {
+                if (guidance.OfferEventId != null)
+                {
+                    play?.Add("player took another way round: " + Describe(guidance.OfferEventId));
+                    avoided.Add(guidance.OfferEventId);
+                    nextRefresh = 0;
+                }
+                else if (guidance.Avoiding)
+                {
+                    play?.Add("player went back to the fight");
+                    avoided.Clear();
+                    nextRefresh = 0;
+                }
+            }
         }
 
         /// <summary>What is already done: read from the game, plus what the player told the guide.</summary>
@@ -301,6 +359,8 @@ namespace Guide.Plugin
         {
             cursor.Reset();
             markedDone.Clear();
+            avoided.Clear();
+            dead = false;
             have = null;
             done.Clear();
             savedCount = -1;
@@ -313,7 +373,8 @@ namespace Guide.Plugin
             var watch = timedRoute ? null : Stopwatch.StartNew();
             guidance = Navigator.Compute(graph, objectives, GameState.Read,
                 cursor.Offset(objectives, GameState.Read),
-                scene, hero.x, hero.y, node, done, Words, routes);
+                scene, hero.x, hero.y, node, done, Words, routes,
+                fight => deaths.TooHard(Slot, fight), avoided);
             // Names as the player reads them in the game.
             guidance.What = Named(guidance.What);
             guidance.Where = Named(guidance.Where);
@@ -378,6 +439,8 @@ namespace Guide.Plugin
             // The game keeps no record of these steps that the mod can read, so the player says.
             var place = guidance.PendingEventId == null ? guidance.Where
                 : guidance.Where + " (" + doneKey.Value + ": " + Words.Done + ")";
+            if (guidance.OfferEventId != null) place += " (" + wayKey.Value + ": " + Words.OtherWay + ")";
+            else if (guidance.Avoiding) place += " (" + wayKey.Value + ": " + Words.BackToFight + ")";
             overlay.Draw(panelStyle.Value, Words.NextObjective, guidance.What, place, guidance.Emblem);
         }
     }

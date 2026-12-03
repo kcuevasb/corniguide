@@ -20,7 +20,7 @@ namespace Guide.Core
         public string Boss, Lever, Lock, Blockade, Fight, Something;
 
         // Panel.
-        public string NextObjective, Done, LoadError, CheckLog;
+        public string NextObjective, Done, LoadError, CheckLog, OtherWay, BackToFight;
 
         // Settings screen.
         public string Guide, Off, On, GuideHelp, Route, StoryOnly, RouteHelp, Style, StyleHelp;
@@ -36,6 +36,7 @@ namespace Guide.Core
             Something = "algo pendiente",
             NextObjective = "Siguiente objetivo", Done = "hecho", LoadError = "Error al cargar",
             CheckLog = "Mira el registro de BepInEx",
+            OtherWay = "otro camino sin ese combate", BackToFight = "volver al combate",
             Guide = "Guía", Off = "Desactivada", On = "Activada", GuideHelp = "Muestra la aguja y el objetivo",
             Route = "Ruta", StoryOnly = "Solo pasarlo", RouteHelp = "El 100 % llega pronto",
             Style = "Estilo del panel", StyleHelp = "Aspecto del cartel del objetivo",
@@ -54,6 +55,7 @@ namespace Guide.Core
             Something = "something pending",
             NextObjective = "Next objective", Done = "done", LoadError = "Failed to load",
             CheckLog = "See the BepInEx log",
+            OtherWay = "another way without that fight", BackToFight = "back to the fight",
             Guide = "Guide", Off = "Off", On = "On", GuideHelp = "Shows the needle and the objective",
             Route = "Route", StoryOnly = "Story only", RouteHelp = "100 % is coming",
             Style = "Panel style", StyleHelp = "Look of the objective panel",
@@ -72,6 +74,7 @@ namespace Guide.Core
             Something = "待办事项",
             NextObjective = "下一个目标", Done = "已完成", LoadError = "加载失败",
             CheckLog = "请查看 BepInEx 日志",
+            OtherWay = "绕开这场战斗", BackToFight = "回到这场战斗",
             Guide = "指引", Off = "关闭", On = "开启", GuideHelp = "显示织针和目标",
             Route = "路线", StoryOnly = "仅通关", RouteHelp = "全收集路线即将推出",
             Style = "面板样式", StyleHelp = "目标面板的外观",

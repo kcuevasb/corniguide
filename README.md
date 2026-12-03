@@ -87,8 +87,11 @@ When the guide and the game share a language, boss, ability and area names are t
 | `F8` | Skip the current objective |
 | `F9` | Mark the pending boss or lever as done |
 | `F10` | Next panel style |
+| `F11` | Go another way round a fight, or go back to it |
 
-`F7`, `F8` and `F9` work while the panel is on screen. What you tell the guide with them is forgotten when you return to the title screen.
+`F7`, `F8`, `F9` and `F11` work while the panel is on screen. What you tell the guide with them is forgotten when you return to the title screen.
+
+**A fight that keeps beating you:** after 5 deaths in the room of the boss or arena the guide is waiting for, and only when the map knows a way that does not need it, the panel offers `F11`. Nothing changes until you press it. The mod keeps the count of deaths for each save slot in `BepInEx/config/kepa.silksong.guide.deaths.json`; your save is never written.
 
 Change the keys in `BepInEx/config/kepa.silksong.guide.cfg`.
 
@@ -134,7 +137,7 @@ Play as usual, then send the report Shakraguide writes about your session. It sh
 
 The report is replaced each time the game starts, so send it before playing again.
 
-**What it holds:** the mod and game language, the rooms and positions you passed through, what the panel asked, what was read as done and the keys `F7`, `F8` and `F9`. No folder paths, user names or other mods. Nothing is sent unless you attach it yourself, and issues are public.
+**What it holds:** the mod and game language, the rooms and positions you passed through, what the panel asked, what was read as done, your deaths at a pending fight and the keys `F7`, `F8`, `F9` and `F11`. No folder paths, user names or other mods. Nothing is sent unless you attach it yourself, and issues are public.
 
 ## Uninstall
 

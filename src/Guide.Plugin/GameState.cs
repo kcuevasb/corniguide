@@ -43,6 +43,9 @@ namespace Guide.Plugin
             }
         }
 
+        /// <summary>True from the moment Hornet is killed until the game brings her back.</summary>
+        public static bool HeroDead => hero != null && hero.cState.dead;
+
         /// <summary>False in menus, loads and any moment without Hornet.</summary>
         public static bool TryGetHeroPosition(out Vector2 position)
         {

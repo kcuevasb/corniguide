@@ -18,6 +18,12 @@ namespace Guide.Core
         /// <summary>True when the next step leaves the room, so the exit door is the target.</summary>
         public bool UseDoor;
 
+        /// <summary>A fight on the way that is proving too hard and has a way round it.</summary>
+        public string OfferEventId;
+
+        /// <summary>True while the route goes round a fight the player chose to leave.</summary>
+        public bool Avoiding;
+
         /// <summary>boss, bell, ability, lever or lock; null when there is nothing to do.</summary>
         public string Emblem;
 
@@ -29,7 +35,7 @@ namespace Guide.Core
     {
         public static Guidance Compute(Graph graph, ObjectiveList objectives, Func<string, object> read, int offset,
             string scene, double x, double y, string lastNode, ISet<string> markedDone, Texts texts = null,
-            RouteCache routes = null)
+            RouteCache routes = null, Func<string, bool> tough = null, ISet<string> avoid = null)
         {
             texts = texts ?? Texts.Spanish;
             var step = objectives.Current(read, offset);
@@ -42,16 +48,32 @@ namespace Guide.Core
             var have = objectives.Abilities(read);
             have.UnionWith(markedDone);
             guidance.Node = graph.NodeAt(scene, x, y, lastNode, have);
-            Route From(string node) => routes != null
-                ? routes.Find(graph, node, step.Node, have)
-                : Pathfinder.Find(graph, node, step.Node, have);
-            var route = From(guidance.Node);
-            // A jump can put the position in an area the map has no way on from: while the one
-            // just left is still close, keep guiding from there.
-            if (route == null && guidance.Node != lastNode && graph.Near(lastNode, scene, x, y))
+            Route From(string node, ISet<string> without) => routes != null
+                ? routes.Find(graph, node, step.Node, have, without)
+                : Pathfinder.Find(graph, node, step.Node, have, without);
+            Route Search(ISet<string> without)
             {
-                route = From(lastNode);
-                if (route != null) guidance.Node = lastNode;
+                var found = From(guidance.Node, without);
+                // A jump can put the position in an area the map has no way on from: while the
+                // one just left is still close, keep guiding from there.
+                if (found == null && guidance.Node != lastNode && graph.Near(lastNode, scene, x, y))
+                {
+                    found = From(lastNode, without);
+                    if (found != null) guidance.Node = lastNode;
+                }
+
+                return found;
+            }
+
+            var left = new HashSet<string>(avoid ?? Enumerable.Empty<string>());
+            left.ExceptWith(have);
+            var route = left.Count > 0 ? Search(left) : null;
+            guidance.Avoiding = route != null;
+            // With no way round any more, guide through the fight again.
+            if (route == null)
+            {
+                left.Clear();
+                route = Search(left);
             }
 
             if (route == null)
@@ -69,6 +91,9 @@ namespace Guide.Core
                     here ? texts.Here : InArea(pending.Node, texts));
                 guidance.Emblem = PendingEmblem(pending.Kind);
                 guidance.Where = string.Format(texts.Then, step.WhatIn(texts));
+                if (tough != null && IsFight(pending.Kind) && tough(pending.Id)
+                    && From(guidance.Node, new HashSet<string>(left) { pending.Id }) != null)
+                    guidance.OfferEventId = pending.Id;
             }
 
             guidance.ExitScene = route.NextExitScene;
@@ -158,6 +183,13 @@ namespace Guide.Core
             previousNode == null ? null
                 : graph.EdgesFrom(previousNode).Select(edge => edge.To)
                     .FirstOrDefault(to => graph.Node(to).Scene == scene);
+
+        /// <summary>The kinds of event the player can die at again and again.</summary>
+        public static bool IsFight(string kind) => kind == "boss" || kind == "miniboss" || kind == "gauntlet";
+
+        /// <summary>True when the pending event is a fight that happens in this room.</summary>
+        public static bool FightHere(Graph graph, string pendingEventId, string scene) =>
+            graph.Events.Any(e => e.Id == pendingEventId && IsFight(e.Kind) && graph.Node(e.Node)?.Scene == scene);
 
         private static string PendingEmblem(string kind)
         {
