@@ -69,7 +69,8 @@ draws over the menu title.
   slit eyes and thin curled antennae, nothing below the chin, in the style of the former Cornifer head
   (a coloured full figure was rejected). Title screen mark and README banner; 51 tool tests. The Hollow
   Knight mark stays.
-- [ ] A12 Install the mark and the larger menu samples, and the owner checks them in play.
+- [ ] A12 Install the mark and the larger menu samples (done 2026-12-03, DLLs, art and data match the
+  build), and the owner checks them in play.
 
 **Second review** (a5e2f81..e2537ab, one reliability lens): approved and acknowledged. Non-blocking:
 
