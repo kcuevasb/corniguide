@@ -50,7 +50,7 @@ public class EmblemTests
             folder = Path.GetDirectoryName(folder);
         var steps = ObjectiveList.Load(File.ReadAllText(Path.Combine(folder, "data", "objectives.json"))).Steps;
         var bosses = new[] { "moss-mother", "bell-beast", "lace", "fourth-chorus", "widow", "last-judge",
-            "cogwork-dancers", "grand-mother-silk" };
+            "cogwork-dancers", "grand-mother-silk", "heart-woods", "heart-might", "heart-wild", "lost-lace" };
         foreach (var step in steps)
         {
             var expected = step.Id.StartsWith("shrine-") || step.Id == "songclave" ? "bell"

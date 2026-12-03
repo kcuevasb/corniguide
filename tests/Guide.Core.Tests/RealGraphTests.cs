@@ -73,6 +73,7 @@ public class RealGraphTests
         ObjectiveList.Load(File.ReadAllText(Path.Combine(DataFolder(), "objectives.json")));
 
     private const int ActOneSteps = 15;
+    private const int ActTwoSteps = 9;
 
     [Fact]
     public void ASaveAlreadyInActTwoIsNotSentBackToActOneFights()
@@ -89,7 +90,90 @@ public class RealGraphTests
     public void ActTwoListsItsNineStepsAfterTheLastJudge() => Assert.Equal(
         "songclave cogwork-dancers clawline faydown-cloak vaultkeeper-melody architect-melody "
             + "conductor-melody threefold-melody grand-mother-silk",
-        string.Join(" ", Objectives().Steps.Skip(ActOneSteps).Select(step => step.Id)));
+        string.Join(" ", Objectives().Steps.Skip(ActOneSteps).Take(ActTwoSteps).Select(step => step.Id)));
+
+    [Fact]
+    public void ActThreeListsItsSevenStepsLast() => Assert.Equal(
+        "silk-soar elegy heart-woods heart-might heart-wild red-memory lost-lace",
+        string.Join(" ", Objectives().Steps.Skip(ActOneSteps + ActTwoSteps).Select(step => step.Id)));
+
+    // Everything of Acts 1 and 2, and an ending that is not the last one.
+    private static Dictionary<string, object> FinishedActTwo()
+    {
+        var save = Objectives().Steps.Take(ActOneSteps + ActTwoSteps)
+            .ToDictionary(step => step.Done.Field, step => (object)true);
+        save["act2Started"] = true;
+        save["CompletedEndings"] = 4;
+        return save;
+    }
+
+    private static Func<string, object> Reading(Dictionary<string, object> save) =>
+        field => save.TryGetValue(field, out var value) ? value : null;
+
+    [Fact]
+    public void ActThreeIsNotAskedBeforeItStarts() =>
+        Assert.Null(Objectives().Current(Reading(FinishedActTwo()), 0));
+
+    [Fact]
+    public void AnActThreeSaveStartsAtSilkSoarWhateverActTwoLeftUnread()
+    {
+        var save = new Dictionary<string, object> { ["act2Started"] = true, ["blackThreadWorld"] = true };
+        foreach (var step in Objectives().Steps.Take(ActOneSteps).Where(step => step.Kind == "ability"))
+            save[step.Done.Field] = true;
+
+        Assert.Equal("silk-soar", Objectives().Current(Reading(save), 0).Id);
+    }
+
+    [Fact]
+    public void TheConjoinedHeartCountsForOneOfTheThree()
+    {
+        var save = FinishedActTwo();
+        foreach (var field in new[] { "blackThreadWorld", "hasSuperJump", "hasNeedolinMemoryPowerup",
+            "CollectedHeartClover", "CollectedHeartFlower", "CollectedHeartCoral" })
+            save[field] = true;
+
+        Assert.Equal("red-memory", Objectives().Current(Reading(save), 0).Id);
+        save["CompletedRedMemory"] = true;
+        Assert.Equal("lost-lace", Objectives().Current(Reading(save), 0).Id);
+        save["CompletedEndings"] = 4 | 8;
+        Assert.Null(Objectives().Current(Reading(save), 0));
+    }
+
+    [Fact]
+    public void TheGuideWalksEveryActThreeStepFromTheBoneBottomBellway()
+    {
+        var graph = Load();
+        var steps = Objectives();
+        var save = FinishedActTwo();
+        // Widow's Needolin: read from the save, though no step is done by that field.
+        save["hasNeedolin"] = true;
+        // Silk Hearts of the Bell Beast and of Lace in The Cradle.
+        save["silkRegenMax"] = 2;
+        // An Act 3 player already opened what Acts 1 and 2 led them through.
+        var have = new HashSet<string>(steps.Abilities(Reading(save)));
+        var from = steps.Steps[0].Node;
+        foreach (var step in steps.Steps.Take(ActOneSteps + ActTwoSteps))
+        {
+            Follow(graph, ref from, step.Node, have);
+            from = step.Node;
+        }
+        save["blackThreadWorld"] = true;
+        // Act 3 wakes in Songclave and leaves it by Bellway, which the map does not model.
+        from = "bone-bottom/bone-bottom-bellway#room";
+        var lost = new List<string>();
+        foreach (var step in steps.Steps.Skip(ActOneSteps + ActTwoSteps))
+        {
+            Assert.True(graph.Node(step.Node) != null, "not on the map: " + step.Node);
+            have.UnionWith(steps.Abilities(Reading(save)));
+            if (!Follow(graph, ref from, step.Node, have))
+            {
+                lost.Add(step.Id);
+                from = step.Node;
+            }
+            save[step.Done.Field] = true;
+        }
+        Assert.Equal("", string.Join(", ", lost));
+    }
 
     // Walks like a player who obeys the guide: does each thing it asks for on the way, and
     // keeps it done. False when it runs out of known route.
@@ -119,7 +203,7 @@ public class RealGraphTests
         var have = new HashSet<string>();
         var from = actOne.Last().Node;
         var lost = new List<string>();
-        foreach (var step in steps.Steps.Skip(ActOneSteps))
+        foreach (var step in steps.Steps.Skip(ActOneSteps).Take(ActTwoSteps))
         {
             Assert.True(graph.Node(step.Node) != null, "not on the map: " + step.Node);
             have.UnionWith(steps.Abilities(save));

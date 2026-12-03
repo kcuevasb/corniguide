@@ -16,6 +16,13 @@ namespace Guide.Core
         public double? AtLeast;
     }
 
+    /// <summary>Settled once the save has this many of these, whichever they are.</summary>
+    public sealed class Tally
+    {
+        public List<string> Of;
+        public int AtLeast;
+    }
+
     public sealed class Translation
     {
         public string What;
@@ -47,9 +54,17 @@ namespace Guide.Core
         /// <summary>Save field that says the story went on without this step.</summary>
         public string PassedBy;
 
-        /// <summary>Nothing left to ask: done, or the story already went past it.</summary>
+        /// <summary>Save field that must be set before this step, or any after it, is asked.</summary>
+        public string OnlyWhen;
+
+        public Tally Enough;
+
+        public bool IsOpen(Func<string, object> read) => OnlyWhen == null || true.Equals(read(OnlyWhen));
+
+        /// <summary>Nothing left to ask: done, enough others done, or the story went past it.</summary>
         public bool IsDone(Func<string, object> read) =>
-            IsMet(read) || PassedBy != null && true.Equals(read(PassedBy));
+            IsMet(read) || PassedBy != null && true.Equals(read(PassedBy))
+            || Enough?.Of != null && Enough.Of.Count(field => true.Equals(read(field))) >= Enough.AtLeast;
 
         /// <summary>The player did this step.</summary>
         public bool IsMet(Func<string, object> read)
@@ -78,9 +93,21 @@ namespace Guide.Core
             ["needolin"] = "hasNeedolin",
             ["silkSpear"] = "hasNeedleThrow",
             ["act2"] = "act2Started",
+            ["act3"] = "blackThreadWorld",
             ["melodyArchitect"] = "HasMelodyArchitect",
             ["melodyConductor"] = "HasMelodyConductor",
-            ["melodyVaultkeeper"] = "HasMelodyLibrarian"
+            ["melodyVaultkeeper"] = "HasMelodyLibrarian",
+            ["elegy"] = "hasNeedolinMemoryPowerup",
+            ["heartFlower"] = "CollectedHeartFlower",
+            ["heartHunter"] = "CollectedHeartHunter",
+            ["heartCoral"] = "CollectedHeartCoral",
+            ["heartClover"] = "CollectedHeartClover",
+            // Inferred from the game's files, not yet seen in play: the Everbloom
+            // comes with the Red Memory.
+            ["everbloom"] = "CompletedRedMemory",
+            ["event:mapper/reviewed:everbloom-ritual"] = "CompletedRedMemory",
+            // Ballow's key to the Diving Bell, as the map's own event for it.
+            ["event:mapper/e8d8f7a6-b18b-4e25-9b2a-db6f51820926"] = "BallowGivenKey"
         };
 
         private sealed class Data
@@ -113,7 +140,7 @@ namespace Guide.Core
             var index = 0;
             while (index < Steps.Count && Steps[index].IsDone(read)) index++;
             index = Math.Max(0, index + offset);
-            return index < Steps.Count ? Steps[index] : null;
+            return index < Steps.Count && Steps[index].IsOpen(read) ? Steps[index] : null;
         }
 
         public ISet<string> Abilities(Func<string, object> read)
@@ -121,6 +148,9 @@ namespace Guide.Core
             var have = new HashSet<string>(AbilityFields.Where(pair => true.Equals(read(pair.Value))).Select(pair => pair.Key));
             foreach (var step in Steps.Where(step => step.Grants != null && step.IsMet(read)))
                 have.UnionWith(step.Grants);
+            var silkHearts = read("silkRegenMax") is object count ? Convert.ToDouble(count) : 0;
+            for (var heart = 1; heart <= silkHearts; heart++)
+                have.Add("count:progressive-silkheart:" + heart);
             return have;
         }
     }

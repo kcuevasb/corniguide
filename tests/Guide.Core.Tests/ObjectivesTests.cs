@@ -78,11 +78,66 @@ public class ObjectivesTests
         Assert.Throws<FormatException>(() => ObjectiveList.Load(
             @"{""steps"":[{""id"":""a"",""what"":""A"",""where"":""W"",""node"":""n"",""done"":{""field"":""f""}}]}"));
 
+    private const string Late = @"{""steps"":[
+      {""id"":""a"",""what"":""A"",""where"":""W"",""node"":""n"",""done"":{""field"":""fa"",""equals"":true}},
+      {""id"":""h1"",""what"":""H"",""where"":""W"",""node"":""n"",""onlyWhen"":""later"",
+        ""done"":{""field"":""x"",""equals"":true},""enough"":{""of"":[""x"",""y"",""z""],""atLeast"":2}},
+      {""id"":""end"",""what"":""E"",""where"":""W"",""node"":""n"",""onlyWhen"":""later"",""done"":{""field"":""fe"",""equals"":true}}
+    ]}";
+
+    [Fact]
+    public void ALockedStepEndsTheListUntilTheSaveOpensIt()
+    {
+        var list = ObjectiveList.Load(Late);
+
+        Assert.Null(list.Current(Save(("fa", true)), 0));
+        Assert.Null(list.Current(Save(("fa", true)), 1));
+        Assert.Equal("h1", list.Current(Save(("fa", true), ("later", true)), 0).Id);
+    }
+
+    [Fact]
+    public void EnoughOfTheOthersSettlesAStep()
+    {
+        var list = ObjectiveList.Load(Late);
+
+        Assert.Equal("h1", list.Current(Save(("fa", true), ("later", true), ("y", true)), 0).Id);
+        Assert.Equal("end", list.Current(Save(("fa", true), ("later", true), ("y", true), ("z", true)), 0).Id);
+    }
+
+    [Fact]
+    public void ActThreeIsReadFromTheSave() =>
+        Assert.Contains("act3", List.Abilities(Save(("blackThreadWorld", true))));
+
     [Fact]
     public void ActTwoOpensOnlyOnceTheSaveSaysItStarted()
     {
         Assert.DoesNotContain("act2", List.Abilities(Save()));
         Assert.Contains("act2", List.Abilities(Save(("act2Started", true))));
+    }
+
+    [Theory]
+    [InlineData("hasNeedolinMemoryPowerup", "elegy")]
+    [InlineData("CollectedHeartFlower", "heartFlower")]
+    [InlineData("CollectedHeartHunter", "heartHunter")]
+    [InlineData("CollectedHeartCoral", "heartCoral")]
+    [InlineData("CollectedHeartClover", "heartClover")]
+    [InlineData("CompletedRedMemory", "everbloom")]
+    [InlineData("CompletedRedMemory", "event:mapper/reviewed:everbloom-ritual")]
+    [InlineData("BallowGivenKey", "event:mapper/e8d8f7a6-b18b-4e25-9b2a-db6f51820926")]
+    public void WhatActThreeGivesIsReadFromTheSave(string field, string ability)
+    {
+        Assert.DoesNotContain(ability, List.Abilities(Save()));
+        Assert.Contains(ability, List.Abilities(Save((field, true))));
+    }
+
+    [Fact]
+    public void SilkHeartsAreCountedFromTheSave()
+    {
+        Assert.DoesNotContain("count:progressive-silkheart:1", List.Abilities(Save()));
+        var two = List.Abilities(field => field == "silkRegenMax" ? (object)2 : null);
+        Assert.Contains("count:progressive-silkheart:1", two);
+        Assert.Contains("count:progressive-silkheart:2", two);
+        Assert.DoesNotContain("count:progressive-silkheart:3", two);
     }
 
     [Theory]

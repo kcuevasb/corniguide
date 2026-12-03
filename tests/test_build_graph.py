@@ -108,13 +108,31 @@ class TokenTests(unittest.TestCase):
         tokens = json.loads((ROOT / "data" / "tokens.json").read_text(encoding="utf-8"))
         for token in ("mapper:act-2", "state:act-2"):
             self.assertEqual("act2", resolve(token, tokens), token)
-        self.assertEqual("never", resolve("state:act-3", tokens))
+        self.assertEqual("act3", resolve("state:act-3", tokens))
 
     def test_each_melody_opens_what_asks_for_it(self):
         tokens = json.loads((ROOT / "data" / "tokens.json").read_text(encoding="utf-8"))
         for name, ability in (("Architect", "melodyArchitect"), ("Conductor", "melodyConductor"),
                               ("Vaultkeeper", "melodyVaultkeeper")):
             self.assertEqual(ability, resolve(f"received:{name}'s Melody", tokens))
+
+
+class ActThreeTokenTests(unittest.TestCase):
+    def test_what_act_three_gives_opens_what_asks_for_it(self):
+        tokens = json.loads((ROOT / "data" / "tokens.json").read_text(encoding="utf-8"))
+        expected = {
+            "received:Diving Bell Key": "event:mapper/e8d8f7a6-b18b-4e25-9b2a-db6f51820926",
+            "received:Elegy of the Deep": "elegy",
+            "mapper:elegy-of-the-deep:none": "elegy",
+            "received:Pollen Heart": "heartFlower",
+            "received:Hunter's Heart": "heartHunter",
+            "received:Encrusted Heart": "heartCoral",
+            "received:Conjoined Heart": "heartClover",
+            "received:Everbloom": "everbloom",
+            "event:mapper/owned/everbloom": "everbloom",
+        }
+        for token, ability in expected.items():
+            self.assertEqual(ability, resolve(token, tokens), token)
 
 
 class PogoTests(unittest.TestCase):

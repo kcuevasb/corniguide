@@ -13,6 +13,7 @@ namespace Guide.Core
         private static readonly string[] Keys = @"
             Moss Mother|Journal|NAME_MOSSBONE_MOTHER
             Bell Beast|Journal|NAME_BONE_BEAST
+            Lost Lace|Journal|NAME_LOST_LACE
             Lace|Journal|NAME_LACE
             Fourth Chorus|Journal|NAME_SONG_GOLEM
             Widow|Journal|NAME_SPINNER_BOSS

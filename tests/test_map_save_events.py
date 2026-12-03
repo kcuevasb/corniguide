@@ -70,6 +70,12 @@ class MatchTest(unittest.TestCase):
         two["events"][1]["node"] = "far"
         self.assertEqual({}, match(two, [item("Bone Lever"), item("Bone Lever (1)", x=34)]))
 
+    def test_an_act_three_fight_does_not_hide_the_earlier_one(self):
+        both = graph("gauntlet", "gauntlet")
+        both["events"][0]["any"] = [[]]
+        both["events"][1]["any"] = [["act3"]]
+        self.assertEqual({"e0": [["Bone_01", "Battle Scene"]]}, match(both, [item("Battle Scene")]))
+
     def test_objects_of_an_added_scene_belong_to_its_room(self):
         rows = [item("Battle Scene", bundle="bone_01_boss")]
         self.assertEqual({"e0": [["Bone_01", "Battle Scene"]]}, match(graph("boss"), rows))

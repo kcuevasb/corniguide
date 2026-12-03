@@ -62,17 +62,22 @@ def match(graph, rows):
         kind = event["kind"]
         return (nodes[event["node"]]["scene"], kind)
 
-    shared = collections.Counter(group(event) for event in graph["events"])
+    # What only appears in Act 3 must not make an earlier object look doubtful.
+    def late(event):
+        return bool(event.get("any")) and all("act3" in clause for clause in event["any"])
+
+    events = [event for event in graph["events"] if not late(event)]
+    shared = collections.Counter(group(event) for event in events)
 
     table = {}
-    for event in graph["events"]:
+    for event in events:
         node, kind = nodes[event["node"]], event["kind"]
         found = [row for row in rooms[node["scene"]] if family(row["name"], kind)]
         alone = shared[group(event)] == 1
         if kind in FIGHTS:
             # Which battle is which: sure for a room's only fight, or for its only
             # gauntlet when nothing bigger than a minor fight shares the room.
-            room = [other["kind"] for other in graph["events"]
+            room = [other["kind"] for other in events
                     if other["kind"] in FIGHTS and nodes[other["node"]]["scene"] == node["scene"]]
             alone = len(room) == 1 or (kind == "gauntlet" and room.count("gauntlet") == 1 and "boss" not in room)
         placed = None not in (node["x"], node["y"], node["w"], node["h"])
@@ -86,7 +91,7 @@ def match(graph, rows):
         keys = sorted({(row["scene"] or node["scene"], row["id"] or row["name"]) for row in found})
         if keys:
             table[event["id"]] = [list(key) for key in keys]
-    return distinct(table, {event["id"]: event["kind"] for event in graph["events"]})
+    return distinct(table, {event["id"]: event["kind"] for event in events})
 
 
 def distinct(table, kinds):

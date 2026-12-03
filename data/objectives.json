@@ -211,7 +211,7 @@
       ]
     },
     {
-      "id": "songclave", "kind": "bell",
+      "id": "songclave", "kind": "bell", "passedBy": "blackThreadWorld",
       "what": "Llega a Songclave",
       "where": "Choral Chambers",
       "en": { "what": "Reach Songclave", "where": "Choral Chambers" },
@@ -223,7 +223,7 @@
       }
     },
     {
-      "id": "cogwork-dancers", "kind": "boss",
+      "id": "cogwork-dancers", "kind": "boss", "passedBy": "blackThreadWorld",
       "what": "Derrota a Cogwork Dancers",
       "where": "Cogwork Core",
       "en": { "what": "Defeat Cogwork Dancers", "where": "Cogwork Core" },
@@ -235,7 +235,7 @@
       }
     },
     {
-      "id": "clawline", "kind": "ability",
+      "id": "clawline", "kind": "ability", "passedBy": "blackThreadWorld",
       "what": "Consigue Clawline",
       "where": "Underworks",
       "en": { "what": "Get Clawline", "where": "Underworks" },
@@ -247,7 +247,7 @@
       }
     },
     {
-      "id": "faydown-cloak", "kind": "ability",
+      "id": "faydown-cloak", "kind": "ability", "passedBy": "blackThreadWorld",
       "what": "Consigue Faydown Cloak",
       "where": "Mount Fay, la cima",
       "en": { "what": "Get Faydown Cloak", "where": "Mount Fay summit" },
@@ -259,7 +259,7 @@
       }
     },
     {
-      "id": "vaultkeeper-melody", "kind": "ability",
+      "id": "vaultkeeper-melody", "kind": "ability", "passedBy": "blackThreadWorld",
       "what": "Consigue la melodía de Vaultkeeper",
       "where": "Whispering Vaults",
       "en": { "what": "Get the Vaultkeeper's Melody", "where": "Whispering Vaults" },
@@ -271,7 +271,7 @@
       }
     },
     {
-      "id": "architect-melody", "kind": "ability",
+      "id": "architect-melody", "kind": "ability", "passedBy": "blackThreadWorld",
       "what": "Consigue la melodía de Architect",
       "where": "Cogwork Core, arriba",
       "en": { "what": "Get the Architect's Melody", "where": "Cogwork Core, upper part" },
@@ -283,7 +283,7 @@
       }
     },
     {
-      "id": "conductor-melody", "kind": "ability",
+      "id": "conductor-melody", "kind": "ability", "passedBy": "blackThreadWorld",
       "what": "Consigue la melodía de Conductor",
       "where": "High Halls",
       "en": { "what": "Get the Conductor's Melody", "where": "High Halls" },
@@ -295,7 +295,7 @@
       }
     },
     {
-      "id": "threefold-melody", "kind": "lever",
+      "id": "threefold-melody", "kind": "lever", "passedBy": "blackThreadWorld",
       "what": "Toca las tres melodías ante las estatuas",
       "where": "Cogwork Core",
       "en": { "what": "Play the three melodies at the statues", "where": "Cogwork Core" },
@@ -307,7 +307,7 @@
       }
     },
     {
-      "id": "grand-mother-silk", "kind": "boss",
+      "id": "grand-mother-silk", "kind": "boss", "passedBy": "blackThreadWorld",
       "what": "Derrota a Grand Mother Silk",
       "where": "The Cradle",
       "en": { "what": "Defeat Grand Mother Silk", "where": "The Cradle" },
@@ -316,6 +316,93 @@
       "done": {
         "field": "CompletedEndings",
         "atLeast": 1
+      }
+    },
+    {
+      "id": "silk-soar", "kind": "ability", "onlyWhen": "blackThreadWorld",
+      "what": "Consigue Silk Soar",
+      "where": "The Abyss",
+      "en": { "what": "Get Silk Soar", "where": "The Abyss" },
+      "zh": { "what": "获得 Silk Soar", "where": "The Abyss" },
+      "node": "the-abyss/weavenest-absolom#the-void",
+      "done": {
+        "field": "hasSuperJump",
+        "equals": true
+      }
+    },
+    {
+      "id": "elegy", "kind": "ability", "onlyWhen": "blackThreadWorld",
+      "what": "Aprende la nueva canción",
+      "where": "Moss Grotto, la capilla",
+      "en": { "what": "Learn the new song", "where": "Moss Grotto chapel" },
+      "zh": { "what": "学习新的旋律", "where": "Moss Grotto 礼拜堂" },
+      "node": "moss-grotto/ruined-chapel-interior#ritual-chamber",
+      "done": {
+        "field": "hasNeedolinMemoryPowerup",
+        "equals": true
+      }
+    },
+    {
+      "id": "heart-woods", "kind": "boss", "onlyWhen": "blackThreadWorld",
+      "what": "Consigue Heart of the Woods",
+      "where": "Shellwood",
+      "en": { "what": "Get the Heart of the Woods", "where": "Shellwood" },
+      "zh": { "what": "获得 Heart of the Woods", "where": "Shellwood" },
+      "node": "grand-gate/nyleth-fight#room",
+      "done": {
+        "field": "CollectedHeartFlower",
+        "equals": true
+      },
+      "enough": { "of": ["CollectedHeartFlower", "CollectedHeartCoral", "CollectedHeartHunter", "CollectedHeartClover"], "atLeast": 3 }
+    },
+    {
+      "id": "heart-might", "kind": "boss", "onlyWhen": "blackThreadWorld",
+      "what": "Consigue Heart of Might",
+      "where": "Sands of Karak",
+      "en": { "what": "Get the Heart of Might", "where": "Sands of Karak" },
+      "zh": { "what": "获得 Heart of Might", "where": "Sands of Karak" },
+      "node": "sands-of-karak/coral-tower#main",
+      "done": {
+        "field": "CollectedHeartCoral",
+        "equals": true
+      },
+      "enough": { "of": ["CollectedHeartFlower", "CollectedHeartCoral", "CollectedHeartHunter", "CollectedHeartClover"], "atLeast": 3 }
+    },
+    {
+      "id": "heart-wild", "kind": "boss", "onlyWhen": "blackThreadWorld",
+      "what": "Consigue Heart of the Wild",
+      "where": "Far Fields",
+      "en": { "what": "Get the Heart of the Wild", "where": "Far Fields" },
+      "zh": { "what": "获得 Heart of the Wild", "where": "Far Fields" },
+      "node": "far-fields/memory-karmelita#arena",
+      "done": {
+        "field": "CollectedHeartHunter",
+        "equals": true
+      },
+      "enough": { "of": ["CollectedHeartFlower", "CollectedHeartCoral", "CollectedHeartHunter", "CollectedHeartClover"], "atLeast": 3 }
+    },
+    {
+      "id": "red-memory", "kind": "ability", "onlyWhen": "blackThreadWorld",
+      "what": "Completa la Red Memory",
+      "where": "Moss Grotto, la capilla",
+      "en": { "what": "Complete the Red Memory", "where": "Moss Grotto, the chapel" },
+      "zh": { "what": "完成 Red Memory", "where": "Moss Grotto，礼拜堂" },
+      "node": "moss-grotto/ruined-chapel-interior#ritual-chamber",
+      "done": {
+        "field": "CompletedRedMemory",
+        "equals": true
+      }
+    },
+    {
+      "id": "lost-lace", "kind": "boss", "onlyWhen": "blackThreadWorld",
+      "what": "Derrota a Lost Lace",
+      "where": "The Abyss",
+      "en": { "what": "Defeat Lost Lace", "where": "The Abyss" },
+      "zh": { "what": "击败 Lost Lace", "where": "The Abyss" },
+      "node": "the-abyss/abyss-cocoon#room",
+      "done": {
+        "field": "CompletedEndings",
+        "atLeast": 8
       }
     }
   ]
