@@ -43,7 +43,13 @@ includes the uncommitted needle fix. A leftover `art/needle.png` stays in each m
 - [x] A6 Shakraguide menu: on the Arrow row, show the chosen arrow under the rows instead of over the
   title; move the panel sample a little lower (direct inline). Heading test seen failing first;
   169 core tests, plugin builds.
-- [ ] A7 Install with Silksong closed; the owner checks both samples on screen.
+- [ ] A7 Install with Silksong closed (installed 2026-12-03, DLLs match the build); the owner still
+  checks both samples on screen.
+
+**Found while playing (not part of this feature):** in `Dock_01`, at the bench (19, 65), the needle
+aims straight at the `Bone_East_01` exit (35, 8), down and to the right, while the way down is the
+shaft on the left. The room is one map area with no coordinates (`deep-docks-bench-shaft#room`), so
+nothing tells the guide about the shaft. An earlier play report shows the climb between x 5 and 20.
 
 Ruling: the top arrow is only hidden on the Arrow and Panel style rows; on the other rows it still
 draws over the menu title.
