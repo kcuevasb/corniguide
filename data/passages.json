@@ -1,0 +1,4 @@
+[
+  { "scene": "Dock_01", "exits": ["Bone_East_01", "Dock_08"], "x": [0, 30], "y": [56, 75], "aim": [7, 52] },
+  { "scene": "Dock_01", "exits": ["Bone_East_01", "Dock_08"], "x": [0, 30], "y": [24, 56], "aim": [20, 18] }
+]

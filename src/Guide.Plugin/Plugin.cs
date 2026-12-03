@@ -33,6 +33,7 @@ namespace Guide.Plugin
         private ObjectiveList objectives;
         private Task<(Graph Graph, ObjectiveList Objectives, SaveEvents Events, string TableError, long Milliseconds)> loading;
         private SaveEvents saveEvents;
+        private Passages passages;
         private readonly WorldState world = new WorldState();
         private readonly HashSet<string> done = new HashSet<string>();
         private int savedCount = -1;
@@ -78,6 +79,7 @@ namespace Guide.Plugin
             sample = new Needle(art, 0.72f);
             titleMark = new TitleMark(art, Info.Metadata.Version.ToString(), Logger);
             play = OpenReport(Path.Combine(Path.GetDirectoryName(Info.Location), "shakraguide-report.log"));
+            passages = LoadPassages(Path.Combine(Path.GetDirectoryName(Info.Location), "passages.json"));
             // The map is large: read it off the main thread so the game does not stall.
             var folder = Path.GetDirectoryName(Info.Location);
             loading = Task.Run(() => Load(folder));
@@ -113,6 +115,17 @@ namespace Guide.Plugin
             {
                 error = failure.Message;
                 return SaveEvents.Load("{}");
+            }
+        }
+
+        /// <summary>Without the hand-written turns the needle just aims at the exit.</summary>
+        private Passages LoadPassages(string path)
+        {
+            try { return Passages.Load(File.ReadAllText(path)); }
+            catch (System.Exception failure) when (failure is IOException || failure is System.FormatException)
+            {
+                Logger.LogWarning("Cannot read the room passages: " + failure.Message);
+                return Passages.Empty;
             }
         }
 
@@ -312,7 +325,11 @@ namespace Guide.Plugin
             var hint = guidance.TargetX.HasValue
                 ? new Vector2((float)guidance.TargetX.Value, (float)guidance.TargetY.Value)
                 : (Vector2?)null;
-            if (guidance.UseDoor)
+            // Some rooms need a turn before the exit is in sight.
+            var turn = guidance.UseDoor ? passages.Aim(scene, guidance.ExitScene, hero.x, hero.y) : null;
+            if (turn.HasValue)
+                target = new Vector2((float)turn.Value.X, (float)turn.Value.Y);
+            else if (guidance.UseDoor)
                 target = ExitLocator.TryFind(guidance.ExitScene, hint, out var exit) ? exit : (Vector2?)null;
             else
                 target = hint;
