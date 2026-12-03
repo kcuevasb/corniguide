@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/banner.png" alt="Shakraguide: a bespectacled head and Hornet's needle trailing red silk" width="100%">
+  <img src="docs/banner.png" alt="Shakraguide: Shakra and Hornet's needle trailing red silk" width="100%">
 </p>
 
 <p align="center">
@@ -184,7 +184,7 @@ py tools/package.py
 ## Credits
 
 - Map data derived from [silksong-archipelago-randomizer](https://github.com/Batatvideogames/silksong-archipelago-randomizer) (MIT, Moriko). See [data/NOTICE.md](data/NOTICE.md).
-- The bespectacled head is a fan-drawn homage to Cornifer.
+- The figure with the rings is a fan drawing of Shakra.
 - All art here is the mod's own; no game images or fonts are included.
 
 Shakraguide is a fan project. It is not affiliated with or endorsed by Team Cherry.

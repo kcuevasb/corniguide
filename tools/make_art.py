@@ -10,6 +10,7 @@ import tempfile
 from PIL import Image, ImageDraw
 
 import arrows
+from mark import mark
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 SUPERSAMPLE = 4
@@ -190,38 +191,6 @@ def banner(path):
     canvas.save(path)
 
 
-def logo(path):
-    """Title mark: a fan-drawn head with round glasses, in homage to Cornifer.
-
-    Solid and compact, to weigh as much as the studio mark it sits beside.
-    """
-    canvas = Canvas(0, 0, 124, 160, 2)
-    white, clear = "#ffffff", (0, 0, 0, 0)
-
-    def shapes(data):
-        return [points for points, _ in subpaths(data)]
-
-    # Antennae: two arches, the right one hanging much lower.
-    for points in shapes("M40 60 C42 22 36 8 23 8 C9 8 6 26 9 42 C11 55 18 64 28 70"
-                         " M68 58 C70 30 76 20 87 22 C99 24 97 50 99 66 C101 84 114 88 112 106"
-                         " C111 116 104 120 96 118"):
-        canvas.line(points, 11, white)
-        # Wide polylines leave nicks at their joints; round each one off.
-        for point in points:
-            canvas.circle(point, 5.5, fill=white)
-
-    canvas.fill(shapes("M16 80 C16 58 33 46 55 46 C78 46 94 59 94 79 C94 99 78 108 55 108"
-                       " C32 108 16 100 16 80 Z")[0], white)
-    canvas.fill(shapes("M40 98 C40 124 50 145 74 154 C64 138 59 120 66 100 Z")[0], white)
-
-    # Glasses: drawing with a clear colour cuts the thick rims through the head.
-    for x in (39, 70):
-        canvas.circle((x, 81), 12.5, fill=clear)
-        canvas.circle((x, 81), 6.5, fill=white)
-    canvas.line(shapes("M49 80 C52 74 58 74 61 80")[0], 4, clear)
-    canvas.save(path)
-
-
 # The name as line art, so no font is needed: each letter's path and width.
 GLYPHS = {
     "C": ("M60 20 C50 4 38 0 30 0 C10 0 0 22 0 55 C0 88 10 110 30 110 C38 110 50 106 60 90", 60),
@@ -243,7 +212,7 @@ NAME = "SHAKRAGUIDE"
 
 
 def readme_banner(path):
-    """Header of the README: the head, the name, the needle and its silk."""
+    """Header of the README: Shakra, the name, the needle and its silk."""
     canvas = Canvas(0, 0, 1200, 340, 1)
     canvas.draw.rounded_rectangle([0, 0, canvas.image.width - 1, canvas.image.height - 1],
                                   radius=24 * canvas.scale, fill=DARK)
@@ -268,7 +237,7 @@ def readme_banner(path):
             with Image.open(piece) as image:
                 card.alpha_composite(image.convert("RGBA").resize(size, Image.LANCZOS), at)
 
-        paste(logo, (186, 240), (120, 50))
+        paste(mark, (116, 250), (150, 45))
         paste(flourish, (440, 53), (363, 207))
         paste(needle, (384, 64), (790, 108))
     card.save(path)
@@ -279,7 +248,7 @@ def build(folder):
     arrows.build(folder)
     flourish(folder / "flourish.png")
     banner(folder / "banner.png")
-    logo(folder / "logo.png")
+    mark(folder / "logo.png")
     for kind in EMBLEMS:
         emblem(kind, folder / f"emblem_{kind}.png")
 
