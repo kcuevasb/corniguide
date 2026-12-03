@@ -19,7 +19,7 @@ namespace Guide.Plugin
     {
         private readonly SettingsMenu settings = new SettingsMenu();
         private Overlay overlay;
-        private Needle needle;
+        private Needle needle, sample;
         private TitleMark titleMark;
         private readonly HashSet<string> markedDone = new HashSet<string>();
         private ConfigEntry<KeyCode> hideKey, previousKey, nextKey, doneKey, styleKey;
@@ -74,6 +74,8 @@ namespace Guide.Plugin
             var art = new Art(Path.Combine(Path.GetDirectoryName(Info.Location), "art"), Logger);
             overlay = new Overlay(art);
             needle = new Needle(art);
+            // Under the menu rows, where the panel sample goes too.
+            sample = new Needle(art, 0.72f);
             titleMark = new TitleMark(art, Info.Metadata.Version.ToString(), Logger);
             play = OpenReport(Path.Combine(Path.GetDirectoryName(Info.Location), "shakraguide-report.log"));
             // The map is large: read it off the main thread so the game does not stall.
@@ -166,6 +168,8 @@ namespace Guide.Plugin
             if (Input.GetKeyDown(styleKey.Value))
                 panelStyle.Value = (PanelStyle)(((int)panelStyle.Value + 1) % 3);
 
+            if (settings.ChoosingArrow) AnimateSample();
+
             if (!Loaded()) return;
             var current = GameState.SceneName;
             if (current != scene)
@@ -224,6 +228,18 @@ namespace Guide.Plugin
             var direction = guidance != null && target.HasValue ? target.Value - hero : (Vector2?)null;
             // The drawing follows the needle as the save has it.
             needle.Animate(direction, heroVelocity, dt, arrowStyle.Value, Arrow.Level(GameState.Read("nailUpgrades")));
+        }
+
+        /// <summary>The arrow as chosen, lying still under the menu rows.</summary>
+        private void AnimateSample()
+        {
+            var dt = Time.unscaledDeltaTime;
+            if (dt <= 0) return;
+            var style = arrowStyle.Value;
+            var radians = Arrow.SampleHeading(style) * Mathf.Deg2Rad;
+            // A screen heading runs clockwise; the direction the arrow takes has y pointing up.
+            var direction = new Vector2(Mathf.Cos(radians), -Mathf.Sin(radians));
+            sample.Animate(direction, Vector2.zero, dt, style, Arrow.Level(GameState.Read("nailUpgrades")));
         }
 
         private void StepKeys()
@@ -318,6 +334,11 @@ namespace Guide.Plugin
         private void OnGUI()
         {
             if (Event.current.type != EventType.Repaint) return;
+            if (settings.ChoosingArrow)
+            {
+                sample.Draw();
+                return;
+            }
             if (settings.ChoosingStyle)
             {
                 // A sample of the chosen panel, beside the menu.

@@ -11,11 +11,16 @@ namespace Guide.Plugin
     /// <summary>The Shakraguide screen, listed under Options > Mods.</summary>
     internal sealed class SettingsMenu
     {
-        private SelectableElement look;
+        private SelectableElement look, pointer;
 
         /// <summary>True while the player is on the panel style row, to show its preview.</summary>
-        public bool ChoosingStyle =>
-            look != null && look.Container != null && look.Container.activeInHierarchy && look.IsSelected;
+        public bool ChoosingStyle => IsOn(look);
+
+        /// <summary>True while the player is on the arrow row, to show its preview.</summary>
+        public bool ChoosingArrow => IsOn(pointer);
+
+        private static bool IsOn(SelectableElement row) =>
+            row != null && row.Container != null && row.Container.activeInHierarchy && row.IsSelected;
 
         public AbstractMenuScreen Build(ConfigEntry<bool> enabled, ConfigEntry<PanelStyle> style,
             ConfigEntry<GuideLanguage> language, ConfigEntry<ArrowStyle> arrow, Texts texts)
@@ -60,6 +65,7 @@ namespace Guide.Plugin
                 }),
                 texts.PointerHelp);
             arrows.SynchronizeWith(arrow);
+            pointer = arrows;
 
             screen.Add(guide);
             screen.Add(languages);

@@ -26,11 +26,19 @@ namespace Guide.Plugin
         private ArrowStyle style;
         private int level;
 
-        public Needle(Art art) => this.art = art;
+        private readonly float height;
+
+        /// <param name="art">Where the drawings come from.</param>
+        /// <param name="height">How far down the screen it sits, as a share of the screen height.</param>
+        public Needle(Art art, float height = 0.09f)
+        {
+            this.art = art;
+            this.height = height;
+        }
 
         private static float Unit => Screen.height * ScreenLength / VisibleLength;
 
-        private static Vector2 Centre => new Vector2(Screen.width * 0.5f, Screen.height * 0.09f);
+        private Vector2 Centre => new Vector2(Screen.width * 0.5f, Screen.height * height);
 
         /// <summary>Call once per frame. A null direction hides the needle.</summary>
         public void Animate(Vector2? direction, Vector2 heroVelocity, float dt, ArrowStyle chosen, int needleLevel)

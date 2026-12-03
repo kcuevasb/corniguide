@@ -28,4 +28,11 @@ public class ArrowTests
     // The cursor is drawn with its tip up and to the left, 231 degrees clockwise from the right.
     [Fact]
     public void TheCursorIsTurnedUntilItsTipPointsTheWay() => Assert.Equal(-231, Arrow.Turn(ArrowStyle.Cursor, 0));
+
+    // In the menu there is nowhere to point, so each one is shown as it is drawn.
+    [Theory]
+    [InlineData(ArrowStyle.Weapon)]
+    [InlineData(ArrowStyle.Cursor)]
+    public void TheSampleInTheMenuIsNotTurned(ArrowStyle style) =>
+        Assert.Equal(0, Arrow.Turn(style, Arrow.SampleHeading(style)));
 }

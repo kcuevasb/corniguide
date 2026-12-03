@@ -17,7 +17,7 @@ namespace Guide.Core
 
         /// <summary>
         /// Where the tip of the cursor drawing points, in degrees clockwise from the right,
-        /// as tools/make_art.py draws it.
+        /// as tools/arrows.py draws it.
         /// </summary>
         private const float CursorTip = 231;
 
@@ -31,6 +31,9 @@ namespace Guide.Core
         /// <summary>How far to turn the drawing so it points along a screen heading.</summary>
         public static float Turn(ArrowStyle style, float heading) =>
             style == ArrowStyle.Cursor ? heading - CursorTip : heading;
+
+        /// <summary>The heading at which a drawing shows as it is, for the sample in the menu.</summary>
+        public static float SampleHeading(ArrowStyle style) => style == ArrowStyle.Cursor ? CursorTip : 0;
 
         public static ArrowStyle Other(ArrowStyle style) =>
             style == ArrowStyle.Weapon ? ArrowStyle.Cursor : ArrowStyle.Weapon;
