@@ -25,6 +25,7 @@ namespace Guide.Core
         // Settings screen.
         public string Guide, Off, On, GuideHelp, Route, StoryOnly, RouteHelp, Style, StyleHelp;
         public string Wish, Subtle, Banner, LanguageName, Automatic, LanguageHelp;
+        public string Pointer, PointerHelp, Needle, Cursor;
 
         public static readonly Texts Spanish = new Texts
         {
@@ -39,7 +40,9 @@ namespace Guide.Core
             Route = "Ruta", StoryOnly = "Solo pasarlo", RouteHelp = "El 100 % llega pronto",
             Style = "Estilo del panel", StyleHelp = "Aspecto del cartel del objetivo",
             Wish = "Deseo", Subtle = "Discreto", Banner = "Estandarte",
-            LanguageName = "Idioma", Automatic = "El del juego", LanguageHelp = "Idioma de la aguja y el objetivo"
+            LanguageName = "Idioma", Automatic = "El del juego", LanguageHelp = "Idioma de la aguja y el objetivo",
+            Pointer = "Flecha", PointerHelp = "La aguja cambia al mejorar la tuya",
+            Needle = "Aguja", Cursor = "Cursor"
         };
 
         public static readonly Texts English = new Texts
@@ -55,7 +58,9 @@ namespace Guide.Core
             Route = "Route", StoryOnly = "Story only", RouteHelp = "100 % is coming",
             Style = "Panel style", StyleHelp = "Look of the objective panel",
             Wish = "Wish", Subtle = "Subtle", Banner = "Banner",
-            LanguageName = "Language", Automatic = "Game language", LanguageHelp = "Language of the needle and objective"
+            LanguageName = "Language", Automatic = "Game language", LanguageHelp = "Language of the needle and objective",
+            Pointer = "Arrow", PointerHelp = "The needle changes as yours improves",
+            Needle = "Needle", Cursor = "Cursor"
         };
 
         public static readonly Texts Chinese = new Texts
@@ -71,7 +76,9 @@ namespace Guide.Core
             Route = "路线", StoryOnly = "仅通关", RouteHelp = "全收集路线即将推出",
             Style = "面板样式", StyleHelp = "目标面板的外观",
             Wish = "祈愿", Subtle = "简洁", Banner = "旗帜",
-            LanguageName = "语言", Automatic = "跟随游戏", LanguageHelp = "指引使用的语言"
+            LanguageName = "语言", Automatic = "跟随游戏", LanguageHelp = "指引使用的语言",
+            Pointer = "指针样式", PointerHelp = "织针会随你的织针升级而改变",
+            Needle = "织针", Cursor = "鼠标指针"
         };
 
         /// <summary>The chosen language; Auto follows the game's code and falls back to English.</summary>

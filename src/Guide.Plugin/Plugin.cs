@@ -26,6 +26,7 @@ namespace Guide.Plugin
         private ConfigEntry<bool> enabledEntry;
         private ConfigEntry<PanelStyle> panelStyle;
         private ConfigEntry<GuideLanguage> language;
+        private ConfigEntry<ArrowStyle> arrowStyle;
         private Vector2? lastHero;
         private Vector2 heroVelocity;
         private Graph graph;
@@ -51,7 +52,7 @@ namespace Guide.Plugin
         // ModMenu lists these under Options > Mods.
         public string ModMenuName() => "Shakraguide";
 
-        public AbstractMenuScreen BuildCustomMenu() => settings.Build(enabledEntry, panelStyle, language, Words);
+        public AbstractMenuScreen BuildCustomMenu() => settings.Build(enabledEntry, panelStyle, language, arrowStyle, Words);
 
         private Texts Words => Texts.For(language.Value, GameState.LanguageCode);
 
@@ -68,6 +69,8 @@ namespace Guide.Plugin
             enabledEntry = Config.Bind("General", "Enabled", true, "Show the guide");
             panelStyle = Config.Bind("Look", "PanelStyle", PanelStyle.Deseo, "Look of the objective panel");
             language = Config.Bind("Look", "Language", GuideLanguage.Auto, "Auto follows the game's language");
+            arrowStyle = Config.Bind("Look", "Arrow", ArrowStyle.Weapon,
+                "What points the way: Weapon (the needle, as improved as yours) or Cursor");
             var art = new Art(Path.Combine(Path.GetDirectoryName(Info.Location), "art"), Logger);
             overlay = new Overlay(art);
             needle = new Needle(art);
@@ -219,7 +222,8 @@ namespace Guide.Plugin
             heroVelocity = Vector2.Lerp(heroVelocity, moved, Mathf.Min(1, dt * 10));
             lastHero = hero;
             var direction = guidance != null && target.HasValue ? target.Value - hero : (Vector2?)null;
-            needle.Animate(direction, heroVelocity, dt);
+            // The drawing follows the needle as the save has it.
+            needle.Animate(direction, heroVelocity, dt, arrowStyle.Value, Arrow.Level(GameState.Read("nailUpgrades")));
         }
 
         private void StepKeys()

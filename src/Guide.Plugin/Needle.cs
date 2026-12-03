@@ -4,14 +4,15 @@ using UnityEngine;
 namespace Guide.Plugin
 {
     /// <summary>
-    /// Hornet's needle at the top centre, pointing the way, with silk hanging from its ring.
-    /// Measures are in needle units, the same ones tools/make_art.py draws with.
+    /// The arrow at the top centre, pointing the way: Hornet's needle, with silk hanging from its
+    /// ring, or the mouse cursor. Measures are in needle units, the same ones tools/arrows.py draws with.
     /// </summary>
     internal sealed class Needle
     {
-        private const float CanvasWidth = 192, CanvasHeight = 32, VisibleLength = 167;
-        private const float ScreenLength = 0.12f;
-        private const float Anchor = -72;
+        private const float CanvasWidth = 192, CanvasHeight = 24, VisibleLength = 176;
+        // A little longer than before: the needle is thin.
+        private const float ScreenLength = 0.14f, CursorScreenSide = 0.07f;
+        private const float Anchor = -87;
         private const float WindPerSpeed = 60, StrongestWind = 1500;
 
         private static readonly Color Silk = new Color32(0xd1, 0x36, 0x42, 0xff);
@@ -22,6 +23,8 @@ namespace Guide.Plugin
         private Texture2D thread, arrow;
         private float angle;
         private bool visible;
+        private ArrowStyle style;
+        private int level;
 
         public Needle(Art art) => this.art = art;
 
@@ -30,8 +33,10 @@ namespace Guide.Plugin
         private static Vector2 Centre => new Vector2(Screen.width * 0.5f, Screen.height * 0.09f);
 
         /// <summary>Call once per frame. A null direction hides the needle.</summary>
-        public void Animate(Vector2? direction, Vector2 heroVelocity, float dt)
+        public void Animate(Vector2? direction, Vector2 heroVelocity, float dt, ArrowStyle chosen, int needleLevel)
         {
+            style = chosen;
+            level = needleLevel;
             visible = direction.HasValue;
             if (!visible) return;
             // World y points up and screen y points down; the art points right.
@@ -48,19 +53,25 @@ namespace Guide.Plugin
             if (!visible) return;
             var unit = Unit;
             var centre = Centre;
-            var texture = art.Get("needle");
-            var size = new Vector2(CanvasWidth, CanvasHeight) * unit;
+            var texture = art.Get(Arrow.Art(style, level));
+            var turn = Arrow.Turn(style, angle);
+            var size = style == ArrowStyle.Cursor
+                ? Vector2.one * Screen.height * CursorScreenSide
+                : new Vector2(CanvasWidth, CanvasHeight) * unit;
             if (texture == null)
             {
                 texture = arrow != null ? arrow : arrow = PlainArrow();
                 size = Vector2.one * Screen.height * 0.055f;
+                turn = angle;
             }
 
             var matrix = GUI.matrix;
-            GUIUtility.RotateAroundPivot(angle, centre);
+            GUIUtility.RotateAroundPivot(turn, centre);
             GUI.DrawTexture(new Rect(centre.x - size.x / 2, centre.y - size.y / 2, size.x, size.y), texture);
             GUI.matrix = matrix;
 
+            // The silk belongs to the needle.
+            if (style == ArrowStyle.Cursor) return;
             DrawThread(unit, 3.4f, Edge);
             DrawThread(unit, 1.9f, Silk);
         }

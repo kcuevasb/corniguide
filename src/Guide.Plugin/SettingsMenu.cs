@@ -18,7 +18,7 @@ namespace Guide.Plugin
             look != null && look.Container != null && look.Container.activeInHierarchy && look.IsSelected;
 
         public AbstractMenuScreen Build(ConfigEntry<bool> enabled, ConfigEntry<PanelStyle> style,
-            ConfigEntry<GuideLanguage> language, Texts texts)
+            ConfigEntry<GuideLanguage> language, ConfigEntry<ArrowStyle> arrow, Texts texts)
         {
             var screen = new SimpleMenuScreen("Shakraguide");
 
@@ -52,10 +52,20 @@ namespace Guide.Plugin
                 texts.LanguageHelp);
             languages.SynchronizeWith(language);
 
+            var arrows = new ChoiceElement<ArrowStyle>(texts.Pointer,
+                ChoiceModels.ForNamedValues(new[]
+                {
+                    (ArrowStyle.Weapon, texts.Needle),
+                    (ArrowStyle.Cursor, texts.Cursor)
+                }),
+                texts.PointerHelp);
+            arrows.SynchronizeWith(arrow);
+
             screen.Add(guide);
             screen.Add(languages);
             screen.Add(route);
             screen.Add(styles);
+            screen.Add(arrows);
             return screen;
         }
     }

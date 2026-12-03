@@ -19,6 +19,7 @@
 ## What you see
 
 - **The needle**, at the top of the screen, points along the way you can actually walk, door by door.
+- **Your arrow.** Hornet's needle, which changes as you improve yours, or the game's mouse cursor: *Options > Mods > Shakraguide*.
 - **The objective panel**, at the top of the right third, says what to do and where.
 - **Nothing else when the game hides your health**: dialogues and cutscenes stay clean.
 
