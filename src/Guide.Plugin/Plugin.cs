@@ -13,7 +13,7 @@ using UnityEngine;
 
 namespace Guide.Plugin
 {
-    [BepInPlugin("kepa.silksong.guide", "Corniguide", "0.10.0")]
+    [BepInPlugin("kepa.silksong.guide", "Corniguide", "0.11.0")]
     [BepInDependency("org.silksong-modding.modmenu")]
     public class Plugin : BaseUnityPlugin, IModMenuCustomMenu
     {
