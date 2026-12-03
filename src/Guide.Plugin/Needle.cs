@@ -26,17 +26,19 @@ namespace Guide.Plugin
         private ArrowStyle style;
         private int level;
 
-        private readonly float height;
+        private readonly float height, scale;
 
         /// <param name="art">Where the drawings come from.</param>
         /// <param name="height">How far down the screen it sits, as a share of the screen height.</param>
-        public Needle(Art art, float height = 0.09f)
+        /// <param name="scale">How many times its size in play it is drawn.</param>
+        public Needle(Art art, float height = 0.09f, float scale = 1)
         {
             this.art = art;
             this.height = height;
+            this.scale = scale;
         }
 
-        private static float Unit => Screen.height * ScreenLength / VisibleLength;
+        private float Unit => Screen.height * ScreenLength * scale / VisibleLength;
 
         private Vector2 Centre => new Vector2(Screen.width * 0.5f, Screen.height * height);
 
@@ -64,7 +66,7 @@ namespace Guide.Plugin
             var texture = art.Get(Arrow.Art(style, level));
             var turn = Arrow.Turn(style, angle);
             var size = style == ArrowStyle.Cursor
-                ? Vector2.one * Screen.height * CursorScreenSide
+                ? Vector2.one * Screen.height * CursorScreenSide * scale
                 : new Vector2(CanvasWidth, CanvasHeight) * unit;
             if (texture == null)
             {

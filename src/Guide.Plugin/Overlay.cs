@@ -35,7 +35,7 @@ namespace Guide.Plugin
         {
             var banner = style == PanelStyle.Estandarte;
             // The banner is the tallest, so it starts a little higher.
-            var pivot = new Vector2(Screen.width / 2f, Screen.height * (banner ? 0.64f : 0.66f));
+            var pivot = new Vector2(Screen.width / 2f, Screen.height * (banner ? 0.62f : 0.63f));
             var matrix = GUI.matrix;
             // It is also shrunk to fit the gap.
             if (banner)

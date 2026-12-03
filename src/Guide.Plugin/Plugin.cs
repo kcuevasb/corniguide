@@ -76,7 +76,7 @@ namespace Guide.Plugin
             overlay = new Overlay(art);
             needle = new Needle(art);
             // Under the menu rows, where the panel sample goes too.
-            sample = new Needle(art, 0.72f);
+            sample = new Needle(art, 0.72f, 2);
             titleMark = new TitleMark(art, Info.Metadata.Version.ToString(), Logger);
             play = OpenReport(Path.Combine(Path.GetDirectoryName(Info.Location), "shakraguide-report.log"));
             passages = LoadPassages(Path.Combine(Path.GetDirectoryName(Info.Location), "passages.json"));
