@@ -18,16 +18,18 @@ namespace Guide.Core
             public Route Route;
         }
 
-        // One for each set of avoided events: a refresh asks both with and without a fight.
+        // One for each set of avoided events and target: a refresh may ask about many.
         private readonly Dictionary<string, Entry> entries = new Dictionary<string, Entry>();
 
         public Route Find(Graph onGraph, string fromNode, string toNode, ISet<string> can, ISet<string> avoid = null)
         {
-            var key = avoid == null ? "" : string.Join("\n", avoid.OrderBy(id => id, System.StringComparer.Ordinal));
+            var key = (avoid == null ? "" : string.Join("\n", avoid.OrderBy(id => id, System.StringComparer.Ordinal)))
+                + "\t" + fromNode + "\t" + toNode;
             if (entries.TryGetValue(key, out var kept) && onGraph == kept.Graph && fromNode == kept.From
                 && toNode == kept.To && kept.Have.SetEquals(can))
                 return kept.Route;
             var route = Pathfinder.Find(onGraph, fromNode, toNode, can, avoid);
+            if (entries.Count >= 64) entries.Clear();
             // A copy: the caller may go on changing its own set.
             entries[key] = new Entry
             {

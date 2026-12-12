@@ -27,11 +27,15 @@ namespace Guide.Plugin
         private ConfigEntry<PanelStyle> panelStyle;
         private ConfigEntry<GuideLanguage> language;
         private ConfigEntry<ArrowStyle> arrowStyle;
+        private ConfigEntry<RouteMode> routeMode;
+        private RouteMode shownMode;
+        private Collectables collectables;
         private Vector2? lastHero;
         private Vector2 heroVelocity;
         private Graph graph;
         private ObjectiveList objectives;
-        private Task<(Graph Graph, ObjectiveList Objectives, SaveEvents Events, string TableError, long Milliseconds)> loading;
+        private Task<(Graph Graph, ObjectiveList Objectives, SaveEvents Events, string TableError, long Milliseconds,
+            Collectables Collectables, string CollectablesError)> loading;
         private SaveEvents saveEvents;
         private Passages passages;
         private readonly WorldState world = new WorldState();
@@ -58,7 +62,7 @@ namespace Guide.Plugin
         // ModMenu lists these under Options > Mods.
         public string ModMenuName() => "Shakraguide";
 
-        public AbstractMenuScreen BuildCustomMenu() => settings.Build(enabledEntry, panelStyle, language, arrowStyle, Words);
+        public AbstractMenuScreen BuildCustomMenu() => settings.Build(enabledEntry, panelStyle, language, arrowStyle, routeMode, Words);
 
         private Texts Words => Texts.For(language.Value, GameState.LanguageCode);
 
@@ -77,6 +81,8 @@ namespace Guide.Plugin
             deathsPath = Path.Combine(Paths.ConfigPath, "kepa.silksong.guide.deaths.json");
             deaths = LoadDeaths(deathsPath);
             enabledEntry = Config.Bind("General", "Enabled", true, "Show the guide");
+            routeMode = Config.Bind("General", "Route", RouteMode.Story,
+                "What the guide takes you to: Story, or Masks for the mask shards you still lack");
             panelStyle = Config.Bind("Look", "PanelStyle", PanelStyle.Deseo, "Look of the objective panel");
             language = Config.Bind("Look", "Language", GuideLanguage.Auto, "Auto follows the game's language");
             arrowStyle = Config.Bind("Look", "Arrow", ArrowStyle.Weapon,
@@ -169,15 +175,28 @@ namespace Guide.Plugin
             }
         }
 
-        private static (Graph, ObjectiveList, SaveEvents, string, long) Load(string folder)
+        /// <summary>Without the list the collecting modes are off and the story still works.</summary>
+        private static Collectables LoadCollectables(string path, out string error)
+        {
+            error = null;
+            try { return Collectables.Load(File.ReadAllText(path)); }
+            catch (System.Exception failure) when (failure is IOException || failure is System.FormatException)
+            {
+                error = failure.Message;
+                return null;
+            }
+        }
+
+        private static (Graph, ObjectiveList, SaveEvents, string, long, Collectables, string) Load(string folder)
         {
             var watch = Stopwatch.StartNew();
             var map = Graph.Load(File.ReadAllText(Path.Combine(folder, "graph.json")));
             var list = ObjectiveList.Load(File.ReadAllText(Path.Combine(folder, "objectives.json")));
             var events = LoadSaveEvents(Path.Combine(folder, "save_events.json"), out var tableError);
+            var items = LoadCollectables(Path.Combine(folder, "collectibles.json"), out var itemsError);
             // One throwaway route, so the first real one does not pay for compiling the code.
             Navigator.Compute(map, list, field => null, 0, "Tut_01", 0, 0, null, new HashSet<string>());
-            return (map, list, events, tableError, watch.ElapsedMilliseconds);
+            return (map, list, events, tableError, watch.ElapsedMilliseconds, items, itemsError);
         }
 
         /// <summary>True once the data is in; false while it loads or if it cannot.</summary>
@@ -193,7 +212,10 @@ namespace Guide.Plugin
                 return false;
             }
 
-            (graph, objectives, saveEvents, _, _) = loading.Result;
+            (graph, objectives, saveEvents, _, _, collectables, _) = loading.Result;
+            if (loading.Result.CollectablesError != null)
+                Logger.LogWarning("Cannot read the collectibles, so only the story route works: "
+                    + loading.Result.CollectablesError);
             if (loading.Result.TableError != null)
                 Logger.LogWarning("Cannot read what is already done from the save: " + loading.Result.TableError);
             Logger.LogInfo("Shakraguide loaded: " + objectives.Steps.Count + " objectives, in "
@@ -260,6 +282,13 @@ namespace Guide.Plugin
                     node = area;
                     nextRefresh = 0;
                 }
+            }
+
+            if (routeMode.Value != shownMode)
+            {
+                shownMode = routeMode.Value;
+                play?.Add("route mode: " + shownMode);
+                nextRefresh = 0;
             }
 
             // Exits move into place a moment after the scene does, so keep looking.
@@ -374,7 +403,9 @@ namespace Guide.Plugin
             guidance = Navigator.Compute(graph, objectives, GameState.Read,
                 cursor.Offset(objectives, GameState.Read),
                 scene, hero.x, hero.y, node, done, Words, routes,
-                fight => deaths.TooHard(Slot, fight), avoided);
+                fight => deaths.TooHard(Slot, fight), avoided,
+                routeMode.Value == RouteMode.Masks && collectables != null
+                    ? new Collect(collectables, world.IsSet) : null);
             // Names as the player reads them in the game.
             guidance.What = Named(guidance.What);
             guidance.Where = Named(guidance.Where);

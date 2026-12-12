@@ -22,6 +22,9 @@ namespace Guide.Core
         // Panel.
         public string NextObjective, Done, LoadError, CheckLog, OtherWay, BackToFight;
 
+        // Collecting.
+        public string MaskShard, NoMasksLeft, MasksOutOfReach, OnlyMasks;
+
         // Settings screen.
         public string Guide, Off, On, GuideHelp, Route, StoryOnly, RouteHelp, Style, StyleHelp;
         public string Wish, Subtle, Banner, LanguageName, Automatic, LanguageHelp;
@@ -37,6 +40,8 @@ namespace Guide.Core
             NextObjective = "Siguiente objetivo", Done = "hecho", LoadError = "Error al cargar",
             CheckLog = "Mira el registro de BepInEx",
             OtherWay = "otro camino sin ese combate", BackToFight = "volver al combate",
+            MaskShard = "Fragmento de máscara", NoMasksLeft = "No quedan fragmentos de máscara",
+            MasksOutOfReach = "Ningún fragmento está a tu alcance por ahora", OnlyMasks = "Solo máscaras",
             Guide = "Guía", Off = "Desactivada", On = "Activada", GuideHelp = "Muestra la aguja y el objetivo",
             Route = "Ruta", StoryOnly = "Solo pasarlo", RouteHelp = "El 100 % llega pronto",
             Style = "Estilo del panel", StyleHelp = "Aspecto del cartel del objetivo",
@@ -56,6 +61,8 @@ namespace Guide.Core
             NextObjective = "Next objective", Done = "done", LoadError = "Failed to load",
             CheckLog = "See the BepInEx log",
             OtherWay = "another way without that fight", BackToFight = "back to the fight",
+            MaskShard = "Mask shard", NoMasksLeft = "No mask shards left",
+            MasksOutOfReach = "No mask shard within reach for now", OnlyMasks = "Only masks",
             Guide = "Guide", Off = "Off", On = "On", GuideHelp = "Shows the needle and the objective",
             Route = "Route", StoryOnly = "Story only", RouteHelp = "100 % is coming",
             Style = "Panel style", StyleHelp = "Look of the objective panel",
@@ -75,6 +82,8 @@ namespace Guide.Core
             NextObjective = "下一个目标", Done = "已完成", LoadError = "加载失败",
             CheckLog = "请查看 BepInEx 日志",
             OtherWay = "绕开这场战斗", BackToFight = "回到这场战斗",
+            MaskShard = "面具碎片", NoMasksLeft = "没有剩余的面具碎片",
+            MasksOutOfReach = "目前无法到达任何面具碎片", OnlyMasks = "仅面具碎片",
             Guide = "指引", Off = "关闭", On = "开启", GuideHelp = "显示织针和目标",
             Route = "路线", StoryOnly = "仅通关", RouteHelp = "全收集路线即将推出",
             Style = "面板样式", StyleHelp = "目标面板的外观",

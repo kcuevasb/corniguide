@@ -33,10 +33,16 @@ them up one by one. The menu should offer "story", "only masks", and later the o
 
 ## Tasks
 
-- [ ] C1 Data: tool and `data/collectibles.json` for the 14 world shards. Test first.
-- [ ] C2 Core: load the list, pick the nearest pending shard, guide to it. Test first.
-- [ ] C3 Plugin: route setting, menu row, texts in es/en/zh.
-- [ ] C4 README, packaging, all tests, build, commit; install on the owner's word.
+- [x] C1 Data: tool and `data/collectibles.json` for the 14 world shards. Test first. (4c598f4)
+- [x] C2 Core: load the list, pick the nearest pending shard, guide to it. Test first.
+- [x] C3 Plugin: route setting, menu row, texts in es/en/zh.
+- [x] C4 README, packaging, all tests, build, commit. Install on the owner's word: pending.
+
+## Evidence
+
+- Tests seen failing before the code; 218 C# and 61 Python pass; the plugin compiles with 0 warnings.
+- Not installed, not seen in play.
+- Route: inline.
 
 ## Not included
 

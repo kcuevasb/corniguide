@@ -8,6 +8,13 @@ using Silksong.ModMenu.Screens;
 
 namespace Guide.Plugin
 {
+    /// <summary>What the guide takes the player to.</summary>
+    internal enum RouteMode
+    {
+        Story,
+        Masks
+    }
+
     /// <summary>The Shakraguide screen, listed under Options > Mods.</summary>
     internal sealed class SettingsMenu
     {
@@ -23,7 +30,8 @@ namespace Guide.Plugin
             row != null && row.Container != null && row.Container.activeInHierarchy && row.IsSelected;
 
         public AbstractMenuScreen Build(ConfigEntry<bool> enabled, ConfigEntry<PanelStyle> style,
-            ConfigEntry<GuideLanguage> language, ConfigEntry<ArrowStyle> arrow, Texts texts)
+            ConfigEntry<GuideLanguage> language, ConfigEntry<ArrowStyle> arrow, ConfigEntry<RouteMode> routeMode,
+            Texts texts)
         {
             var screen = new SimpleMenuScreen("Shakraguide");
 
@@ -31,9 +39,14 @@ namespace Guide.Plugin
                 texts.GuideHelp);
             guide.SynchronizeWith(enabled);
 
-            // Only one route exists so far.
-            var route = new ChoiceElement<string>(texts.Route, new List<string> { texts.StoryOnly },
+            var route = new ChoiceElement<RouteMode>(texts.Route,
+                ChoiceModels.ForNamedValues(new[]
+                {
+                    (RouteMode.Story, texts.StoryOnly),
+                    (RouteMode.Masks, texts.OnlyMasks)
+                }),
                 texts.RouteHelp);
+            route.SynchronizeWith(routeMode);
 
             var styles = new ChoiceElement<PanelStyle>(texts.Style,
                 ChoiceModels.ForNamedValues(new[]

@@ -35,45 +35,56 @@ namespace Guide.Core
     {
         public static Guidance Compute(Graph graph, ObjectiveList objectives, Func<string, object> read, int offset,
             string scene, double x, double y, string lastNode, ISet<string> markedDone, Texts texts = null,
-            RouteCache routes = null, Func<string, bool> tough = null, ISet<string> avoid = null)
+            RouteCache routes = null, Func<string, bool> tough = null, ISet<string> avoid = null,
+            Collect collect = null)
         {
             texts = texts ?? Texts.Spanish;
-            var step = objectives.Current(read, offset);
-            if (step == null) return new Guidance { What = texts.Complete, Where = "" };
+            // Collecting replaces the story: the goal is picked below, once the position is known.
+            var step = collect == null ? objectives.Current(read, offset) : null;
+            if (collect == null && step == null) return new Guidance { What = texts.Complete, Where = "" };
 
             var guidance = new Guidance
             {
-                What = step.WhatIn(texts), Where = step.WhereIn(texts), Emblem = step.Kind
+                What = step?.WhatIn(texts), Where = step?.WhereIn(texts), Emblem = step?.Kind
             };
             var have = objectives.Abilities(read);
             have.UnionWith(markedDone);
             guidance.Node = graph.NodeAt(scene, x, y, lastNode, have);
-            Route From(string node, ISet<string> without) => routes != null
-                ? routes.Find(graph, node, step.Node, have, without)
-                : Pathfinder.Find(graph, node, step.Node, have, without);
-            Route Search(ISet<string> without)
+            Route From(string node, string to, ISet<string> without) => routes != null
+                ? routes.Find(graph, node, to, have, without)
+                : Pathfinder.Find(graph, node, to, have, without);
+            Route Search(string to, ISet<string> without)
             {
-                var found = From(guidance.Node, without);
+                var found = From(guidance.Node, to, without);
                 // A jump can put the position in an area the map has no way on from: while the
                 // one just left is still close, keep guiding from there.
                 if (found == null && guidance.Node != lastNode && graph.Near(lastNode, scene, x, y))
                 {
-                    found = From(lastNode, without);
+                    found = From(lastNode, to, without);
                     if (found != null) guidance.Node = lastNode;
                 }
 
                 return found;
             }
 
+            if (collect != null)
+            {
+                step = Nearest(collect, Search, texts, guidance);
+                if (step == null) return guidance;
+                guidance.What = step.What;
+                guidance.Where = step.Where;
+                guidance.Emblem = step.Kind;
+            }
+
             var left = new HashSet<string>(avoid ?? Enumerable.Empty<string>());
             left.ExceptWith(have);
-            var route = left.Count > 0 ? Search(left) : null;
+            var route = left.Count > 0 ? Search(step.Node, left) : null;
             guidance.Avoiding = route != null;
             // With no way round any more, guide through the fight again.
             if (route == null)
             {
                 left.Clear();
-                route = Search(left);
+                route = Search(step.Node, left);
             }
 
             if (route == null)
@@ -92,7 +103,7 @@ namespace Guide.Core
                 guidance.Emblem = PendingEmblem(pending.Kind);
                 guidance.Where = string.Format(texts.Then, step.WhatIn(texts));
                 if (tough != null && IsFight(pending.Kind) && tough(pending.Id)
-                    && From(guidance.Node, new HashSet<string>(left) { pending.Id }) != null)
+                    && From(guidance.Node, step.Node, new HashSet<string>(left) { pending.Id }) != null)
                     guidance.OfferEventId = pending.Id;
             }
 
@@ -183,6 +194,42 @@ namespace Guide.Core
             previousNode == null ? null
                 : graph.EdgesFrom(previousNode).Select(edge => edge.To)
                     .FirstOrDefault(to => graph.Node(to).Scene == scene);
+
+        /// <summary>
+        /// The mask shard the fewest steps away; null, with the answer in the guidance, when
+        /// none is left or none can be reached with what the player can do.
+        /// </summary>
+        private static Step Nearest(Collect collect, Func<string, ISet<string>, Route> search, Texts texts,
+            Guidance guidance)
+        {
+            Shard best = null;
+            var bestCost = int.MaxValue;
+            var pending = false;
+            foreach (var shard in collect.PendingMasks())
+            {
+                pending = true;
+                var route = search(shard.Node, new HashSet<string>());
+                if (route == null) continue;
+                // One that needs a story event done first comes after any that is open now.
+                var cost = route.Path.Count + (route.PendingEventId != null ? 1000 : 0);
+                if (cost >= bestCost) continue;
+                best = shard;
+                bestCost = cost;
+            }
+
+            if (best == null)
+            {
+                guidance.What = pending ? texts.MasksOutOfReach : texts.NoMasksLeft;
+                guidance.Where = "";
+                return null;
+            }
+
+            return new Step
+            {
+                Id = best.Id, What = texts.MaskShard, Where = InArea(best.Node, texts).Trim(),
+                Node = best.Node, Kind = "ability"
+            };
+        }
 
         /// <summary>The kinds of event the player can die at again and again.</summary>
         public static bool IsFight(string kind) => kind == "boss" || kind == "miniboss" || kind == "gauntlet";

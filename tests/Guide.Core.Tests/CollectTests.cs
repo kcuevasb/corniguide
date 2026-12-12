@@ -1,0 +1,128 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using Guide.Core;
+using Xunit;
+
+// "Only masks": the needle goes to the nearest mask shard the player has not taken.
+public class CollectTests
+{
+    // start -> near (1 step) -> far (2 steps); gated needs a dash from start.
+    private static readonly Graph Map = Graph.Load(@"{
+      ""nodes"":[
+        {""id"":""r/start"",""scene"":""A""},{""id"":""r/near"",""scene"":""B""},
+        {""id"":""r/far"",""scene"":""C""},{""id"":""r/gated"",""scene"":""D""}],
+      ""edges"":[
+        {""from"":""r/start"",""to"":""r/near"",""exitScene"":""B"",""any"":[[]]},
+        {""from"":""r/near"",""to"":""r/far"",""exitScene"":""C"",""any"":[[]]},
+        {""from"":""r/start"",""to"":""r/gated"",""exitScene"":""D"",""any"":[[""dash""]]}],
+      ""events"":[]}");
+
+    private static readonly ObjectiveList Story = ObjectiveList.Load(
+        @"{""steps"":[{""id"":""s"",""kind"":""boss"",""node"":""r/far"",""what"":""Beat it"",""where"":""There"",""done"":{""field"":""x"",""equals"":true}}]}");
+
+    private static Collectables Shards(params string[] nodes) => Collectables.Load(
+        @"{""masks"":[" + string.Join(",", nodes.Select((node, i) =>
+            @"{""id"":""mask:" + node + @""",""scene"":""X"",""node"":""r/" + node + @""",""saved"":[[""S" + node + @""",""Heart Piece""]]}")) + "]}");
+
+    private static Guidance Guide(Collectables shards, Func<string, string, bool> taken = null,
+        Func<string, object> read = null, string from = "r/start", Texts texts = null) =>
+        Navigator.Compute(Map, Story, read ?? (field => false), 0, "A", 0, 0, from, new HashSet<string>(), texts,
+            collect: new Collect(shards, taken ?? ((scene, id) => false)));
+
+    [Fact]
+    public void TheNearestShardIsTheOneWithFewestSteps()
+    {
+        var guidance = Guide(Shards("far", "near"));
+
+        Assert.Equal("B", guidance.ExitScene);
+        Assert.Equal(Texts.Spanish.MaskShard, guidance.What);
+    }
+
+    [Fact]
+    public void ATakenShardIsSkipped()
+    {
+        var guidance = Guide(Shards("near", "far"), (scene, id) => scene == "Snear");
+
+        Assert.Equal("B", guidance.ExitScene); // still on the way to far
+        Assert.Equal(Texts.Spanish.MaskShard, guidance.What);
+    }
+
+    [Fact]
+    public void WhenEveryShardIsTakenTheGuideSaysSo()
+    {
+        var guidance = Guide(Shards("near", "far"), (scene, id) => true);
+
+        Assert.Equal(Texts.Spanish.NoMasksLeft, guidance.What);
+        Assert.False(guidance.HasTarget);
+    }
+
+    [Fact]
+    public void AShardBehindAMissingAbilityIsSkippedForOneYouCanReach()
+    {
+        var guidance = Guide(Shards("gated", "far"));
+
+        Assert.Equal("B", guidance.ExitScene);
+    }
+
+    [Fact]
+    public void WithOnlyUnreachableShardsLeftTheGuideSaysSo()
+    {
+        var guidance = Guide(Shards("gated"));
+
+        Assert.Equal(Texts.Spanish.MasksOutOfReach, guidance.What);
+        Assert.False(guidance.HasTarget);
+    }
+
+    [Fact]
+    public void AnAbilityOpensTheShardUp()
+    {
+        var guidance = Guide(Shards("gated"), read: field => field == "hasDash" ? (object)true : false);
+
+        Assert.Equal("D", guidance.ExitScene);
+    }
+
+    [Fact]
+    public void ItReadsInEveryLanguage()
+    {
+        foreach (var texts in new[] { Texts.Spanish, Texts.English, Texts.Chinese })
+        {
+            Assert.Equal(texts.NoMasksLeft, Guide(Shards("near"), (s, i) => true, texts: texts).What);
+            Assert.Equal(texts.MasksOutOfReach, Guide(Shards("gated"), texts: texts).What);
+            Assert.Equal(texts.MaskShard, Guide(Shards("near"), texts: texts).What);
+            Assert.False(string.IsNullOrWhiteSpace(texts.OnlyMasks), texts.Code);
+        }
+    }
+
+    [Fact]
+    public void SeveralTargetsShareTheRouteCache()
+    {
+        var routes = new RouteCache();
+        var first = Navigator.Compute(Map, Story, f => false, 0, "A", 0, 0, "r/start", new HashSet<string>(), null,
+            routes, collect: new Collect(Shards("far", "near"), (s, i) => false));
+        var second = Navigator.Compute(Map, Story, f => false, 0, "A", 0, 0, "r/start", new HashSet<string>(), null,
+            routes, collect: new Collect(Shards("far", "near"), (s, i) => false));
+
+        Assert.Equal(first.ExitScene, second.ExitScene);
+    }
+
+    [Theory]
+    [InlineData("nonsense")]
+    [InlineData(@"{""masks"":null}")]
+    [InlineData(@"{""masks"":[{""id"":""m"",""scene"":""X"",""node"":""n"",""saved"":[]}]}")]
+    [InlineData(@"{""masks"":[{""id"":""m"",""scene"":""X"",""saved"":[[""A"",""B""]]}]}")]
+    public void ABrokenListIsRefused(string json) => Assert.Throws<FormatException>(() => Collectables.Load(json));
+
+    [Fact]
+    public void TheRealListHasEveryShardOnTheRealMap()
+    {
+        var folder = new DirectoryInfo(AppContext.BaseDirectory);
+        while (!File.Exists(Path.Combine(folder.FullName, "data", "collectibles.json"))) folder = folder.Parent;
+        var graph = Graph.Load(File.ReadAllText(Path.Combine(folder.FullName, "data", "graph.json")));
+        var shards = Collectables.Load(File.ReadAllText(Path.Combine(folder.FullName, "data", "collectibles.json")));
+
+        Assert.Equal(14, shards.Masks.Count);
+        foreach (var shard in shards.Masks) Assert.NotNull(graph.Node(shard.Node));
+    }
+}

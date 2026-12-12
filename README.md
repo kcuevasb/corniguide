@@ -97,7 +97,16 @@ Change the keys in `BepInEx/config/kepa.silksong.guide.cfg`.
 
 ## Settings
 
-In game: **Options > Mods > Shakraguide**. You can turn the guide off, pick its language and pick the panel style.
+In game: **Options > Mods > Shakraguide**. You can turn the guide off, pick its language, pick what it takes you to and pick the panel style.
+
+**Route**
+
+| Route | The needle goes to |
+|-------|--------------------|
+| Story only (default) | The next story objective |
+| Only masks | The nearest mask shard your save does not have, among those you can reach with what you can do now |
+
+In "Only masks" the guide knows the 14 shards the game keeps in the world, each saved on its own. The ones from shops, quests and races are not pointed at yet. The other kinds (spool fragments, crests, tools) and a 100 % route are not built yet.
 
 | Style | Look |
 |-------|------|
@@ -167,6 +176,8 @@ py tools/make_art.py
 ```
 
 The last one redraws `art/` and the banner (needs Pillow).
+
+`data/collectibles.json` lists the mask shards: `py tools/build_collectibles.py saved_objects.json` rebuilds it from the same dump.
 
 `data/save_events.json` says which saved objects stand for each lever, wall or fight. To rebuild it after a game update, install [UnityPy](https://pypi.org/project/UnityPy/) 1.25.4 in a virtual environment, dump the objects from your own game, and match them:
 
