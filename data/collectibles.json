@@ -182,5 +182,602 @@
    "x": 251.41,
    "y": 24.9
   }
+ ],
+ "spools": [
+  {
+   "id": "spool:Arborium_09",
+   "node": "memorium/memorium-mossy#fragment",
+   "saved": [
+    [
+     "Arborium_09",
+     "Silk Spool"
+    ]
+   ],
+   "scene": "Arborium_09",
+   "x": 19.04,
+   "y": 33.07
+  },
+  {
+   "id": "spool:Bone_11b",
+   "node": "bone-bottom/mosshome-basement#lower-level",
+   "saved": [
+    [
+     "Bone_11b",
+     "Silk Spool"
+    ]
+   ],
+   "scene": "Bone_11b",
+   "x": 31.37,
+   "y": 7.24
+  },
+  {
+   "id": "spool:Bone_East_13",
+   "node": "deep-docks/deep-docks-spool-east#spool-fragment-area",
+   "saved": [
+    [
+     "Bone_East_13",
+     "Silk Spool"
+    ]
+   ],
+   "scene": "Bone_East_13",
+   "x": 41.74,
+   "y": 26.62
+  },
+  {
+   "id": "spool:Cog_07",
+   "node": "cogwork-core/cogwork-core-east-silk-spool-gauntlet#silk-spool-jump-right",
+   "saved": [
+    [
+     "Cog_07",
+     "Silk Spool"
+    ]
+   ],
+   "scene": "Cog_07",
+   "x": 83.57,
+   "y": 16.28
+  },
+  {
+   "id": "spool:Dock_03c",
+   "node": "deep-docks/deep-docks-chains-lower-east#spool-fragment",
+   "saved": [
+    [
+     "Dock_03c",
+     "Silk Spool"
+    ]
+   ],
+   "scene": "Dock_03c",
+   "x": 131.06,
+   "y": 55.95
+  },
+  {
+   "id": "spool:Greymoor_02",
+   "node": "greymoor/greymoor-east-bellshrine-room#top-left",
+   "saved": [
+    [
+     "Greymoor_02",
+     "Silk Spool"
+    ]
+   ],
+   "scene": "Greymoor_02",
+   "x": 30.44,
+   "y": 138.69
+  },
+  {
+   "id": "spool:Hang_03_top",
+   "node": "high-halls/high-halls-shaft-top#spool",
+   "saved": [
+    [
+     "Hang_03_top",
+     "Silk Spool"
+    ]
+   ],
+   "scene": "Hang_03_top",
+   "x": 14.79,
+   "y": 160.62
+  },
+  {
+   "id": "spool:Library_11b",
+   "node": "underworks/underworks-silk-spool#silk-spool",
+   "saved": [
+    [
+     "Library_11b",
+     "Silk Spool"
+    ]
+   ],
+   "scene": "Library_11b",
+   "x": 23.08,
+   "y": 7.95
+  },
+  {
+   "id": "spool:Peak_01",
+   "node": "mount-fay/mount-fay-entrance#slab-spool-room",
+   "saved": [
+    [
+     "Peak_01",
+     "Silk Spool"
+    ]
+   ],
+   "scene": "Peak_01",
+   "x": 84.44,
+   "y": 192.71
+  },
+  {
+   "id": "spool:Song_19_entrance",
+   "node": "grand-gate/grand-gate-courtroom#upper-section",
+   "saved": [
+    [
+     "Song_19_entrance",
+     "Silk Spool"
+    ]
+   ],
+   "scene": "Song_19_entrance",
+   "x": 21.12,
+   "y": 94.9
+  },
+  {
+   "id": "spool:Under_10",
+   "node": "underworks/underworks-eastern-gauntlet#arena",
+   "saved": [
+    [
+     "Under_10",
+     "Silk Spool"
+    ]
+   ],
+   "scene": "Under_10",
+   "x": 22.22,
+   "y": 9.43
+  },
+  {
+   "id": "spool:Ward_01",
+   "node": "whiteward/whiteward-entrance#pit",
+   "saved": [
+    [
+     "Ward_01",
+     "Silk Spool"
+    ]
+   ],
+   "scene": "Ward_01",
+   "x": 28.7,
+   "y": 7.39
+  },
+  {
+   "id": "spool:Weave_11",
+   "node": "weavenest-atla/weavenest-atla-spool#spool-spot",
+   "saved": [
+    [
+     "Weave_11",
+     "Silk Spool"
+    ]
+   ],
+   "scene": "Weave_11",
+   "x": 13.3,
+   "y": 15.09
+  }
+ ],
+ "tools": [
+  {
+   "any": false,
+   "id": "tool:Ant_21:Curve Claws",
+   "item": "Curve Claws",
+   "node": "hunter-s-march/hunters-march-treasure-vault#left-of-door",
+   "saved": [
+    [
+     "Ant_21",
+     "Collectable Item Pickup"
+    ]
+   ],
+   "scene": "Ant_21",
+   "x": 44.78,
+   "y": 76.93
+  },
+  {
+   "any": false,
+   "id": "tool:Ant_Merchant:Fractured Mask",
+   "item": "Fractured Mask",
+   "node": "hunter-s-march/ant-merchant#skarr-shop",
+   "saved": [
+    [
+     "Ant_Merchant",
+     "Collectable Item Pickup"
+    ]
+   ],
+   "scene": "Ant_Merchant",
+   "x": 20.9,
+   "y": 15.19
+  },
+  {
+   "any": false,
+   "id": "tool:Aqueduct_06:Maggot Charm",
+   "item": "Maggot Charm",
+   "node": "putrified-ducts/putrified-ducts-path-to-vog#camp",
+   "saved": [
+    [
+     "Aqueduct_06",
+     "Collectable Item Pickup"
+    ]
+   ],
+   "scene": "Aqueduct_06",
+   "x": 126.24,
+   "y": 8.43
+  },
+  {
+   "any": false,
+   "id": "tool:Arborium_07:Lightning Rod",
+   "item": "Lightning Rod",
+   "node": "memorium/memorium-voltnest#left",
+   "saved": [
+    [
+     "Arborium_07",
+     "Collectable Item Pickup Battle"
+    ]
+   ],
+   "scene": "Arborium_07",
+   "x": 154.27,
+   "y": 10.54
+  },
+  {
+   "any": false,
+   "id": "tool:Belltown_08:Wisp Lantern",
+   "item": "Wisp Lantern",
+   "node": "wisp-thicket/father-of-the-flame-gamer-cave#room",
+   "saved": [
+    [
+     "Belltown_08",
+     "Lantern Item"
+    ]
+   ],
+   "scene": "Belltown_08",
+   "x": 54.55,
+   "y": 11.31
+  },
+  {
+   "any": false,
+   "id": "tool:Belltown_Room_shellwood:Harpoon",
+   "item": "Harpoon",
+   "node": "shellwood/long-pin#room",
+   "saved": [
+    [
+     "Belltown_Room_shellwood",
+     "Collectable Item Pickup"
+    ]
+   ],
+   "scene": "Belltown_Room_shellwood",
+   "x": 37.02,
+   "y": 7.07
+  },
+  {
+   "any": false,
+   "id": "tool:Bellway_Peak_02:Revenge Crystal",
+   "item": "Revenge Crystal",
+   "node": "mount-fay/memory-crystal#end",
+   "saved": [
+    [
+     "Bellway_Peak_02",
+     "Collectable Item Pickup"
+    ]
+   ],
+   "scene": "Bellway_Peak_02",
+   "x": 94.1,
+   "y": 9.5
+  },
+  {
+   "any": false,
+   "id": "tool:Bone_12:Straight Pin",
+   "item": "Straight Pin",
+   "node": "the-marrow/the-marrow-jail#above-grindle-cell",
+   "saved": [
+    [
+     "Bone_12",
+     "Collectable Item Pickup Pin"
+    ]
+   ],
+   "scene": "Bone_12",
+   "x": 41.13,
+   "y": 27.81
+  },
+  {
+   "any": false,
+   "id": "tool:Bone_17:Bone Necklace",
+   "item": "Bone Necklace",
+   "node": "the-marrow/the-marrow-shaft-side-room#room",
+   "saved": [
+    [
+     "Bone_17",
+     "Collectable Item Pickup"
+    ]
+   ],
+   "scene": "Bone_17",
+   "x": 12.7,
+   "y": 6.48
+  },
+  {
+   "any": false,
+   "id": "tool:Bone_East_07:Weighted Anklet",
+   "item": "Weighted Anklet",
+   "node": "far-fields/far-fields-wind-shaft#mort-corpse-platform",
+   "saved": [
+    [
+     "Bone_East_07",
+     "Collectable Item Pickup"
+    ]
+   ],
+   "scene": "Bone_East_07",
+   "x": 13.5,
+   "y": 111.33
+  },
+  {
+   "any": false,
+   "id": "tool:Bone_East_22:Curve Claws Upgraded",
+   "item": "Curve Claws Upgraded",
+   "node": "far-fields/far-fields-target-practice#skarr-target-range",
+   "saved": [
+    [
+     "Bone_East_22",
+     "Collectable Item Pickup"
+    ]
+   ],
+   "scene": "Bone_East_22",
+   "x": 46.03,
+   "y": 4.81
+  },
+  {
+   "any": false,
+   "id": "tool:Coral_29:Zap Imbuement",
+   "item": "Zap Imbuement",
+   "node": "sands-of-karak/voltnest#bottom",
+   "saved": [
+    [
+     "Coral_29",
+     "Collectable Item Pickup"
+    ]
+   ],
+   "scene": "Coral_29",
+   "x": 174.18,
+   "y": 31.62
+  },
+  {
+   "any": false,
+   "id": "tool:Coral_33:Magnetite Dice",
+   "item": "Magnetite Dice",
+   "node": "blasted-steps/lumble-the-lucky#room",
+   "saved": [
+    [
+     "Coral_33",
+     "Collectable Item Pickup"
+    ]
+   ],
+   "scene": "Coral_33",
+   "x": 20.21,
+   "y": 60.29
+  },
+  {
+   "any": true,
+   "id": "tool:Coral_Tower_01:Conch Drill",
+   "item": "Conch Drill",
+   "node": "sands-of-karak/coral-tower#main",
+   "saved": [
+    [
+     "Coral_Tower_01",
+     "Collectable Item Pickup Fling"
+    ],
+    [
+     "Coral_Tower_01",
+     "Collectable Item Pickup Stand"
+    ]
+   ],
+   "scene": "Coral_Tower_01",
+   "x": 80.87,
+   "y": 7.31
+  },
+  {
+   "any": false,
+   "id": "tool:Crawl_01:Dead Mans Purse",
+   "item": "Dead Mans Purse",
+   "node": "wormways/wormways-upper-east#pilgrim-grave",
+   "saved": [
+    [
+     "Crawl_01",
+     "Collectable Item Pickup - Purse"
+    ]
+   ],
+   "scene": "Crawl_01",
+   "x": 54.5,
+   "y": 85.1
+  },
+  {
+   "any": false,
+   "id": "tool:Crawl_01:Shell Satchel",
+   "item": "Shell Satchel",
+   "node": "wormways/wormways-upper-east#pilgrim-grave",
+   "saved": [
+    [
+     "Crawl_01",
+     "Collectable Item Pickup - Satchel"
+    ]
+   ],
+   "scene": "Crawl_01",
+   "x": 54.5,
+   "y": 85.1
+  },
+  {
+   "any": false,
+   "id": "tool:Dock_02b:Flintstone",
+   "item": "Flintstone",
+   "node": "deep-docks/deep-docks-chains-center#flintslate",
+   "saved": [
+    [
+     "Dock_02b",
+     "Collectable Item Pickup"
+    ]
+   ],
+   "scene": "Dock_02b",
+   "x": 26.57,
+   "y": 103.54
+  },
+  {
+   "any": false,
+   "id": "tool:Dock_03b:Bell Bind",
+   "item": "Bell Bind",
+   "node": "far-fields/far-fields-deep-docks-backdoor#platform",
+   "saved": [
+    [
+     "Dock_03b",
+     "Collectable Item Pickup"
+    ]
+   ],
+   "scene": "Dock_03b",
+   "x": 154.09,
+   "y": 107.46
+  },
+  {
+   "any": false,
+   "id": "tool:Dust_Barb:Barbed Wire",
+   "item": "Barbed Wire",
+   "node": "sinner-s-road/sinner-s-road-spike-basement#lower",
+   "saved": [
+    [
+     "Dust_Barb",
+     "Collectable Item Pickup"
+    ]
+   ],
+   "scene": "Dust_Barb",
+   "x": 28.95,
+   "y": 4.32
+  },
+  {
+   "any": false,
+   "id": "tool:Greymoor_15b:Tri Pin",
+   "item": "Tri Pin",
+   "node": "greymoor/greymoor-craw-lake#right-top-craw-nest",
+   "saved": [
+    [
+     "Greymoor_15b",
+     "Collectable Item Pickup (1)"
+    ]
+   ],
+   "scene": "Greymoor_15b",
+   "x": 184.32,
+   "y": 100.36
+  },
+  {
+   "any": false,
+   "id": "tool:Hang_06_bank:Rosary Cannon",
+   "item": "Rosary Cannon",
+   "node": "high-halls/high-halls-rosary-bank#rosary-dropper",
+   "saved": [
+    [
+     "Hang_06_bank",
+     "Rosary Cannon Pickup"
+    ]
+   ],
+   "scene": "Hang_06_bank",
+   "x": 40.89,
+   "y": 16.11
+  },
+  {
+   "any": false,
+   "id": "tool:Hang_17b:Reserve Bind",
+   "item": "Reserve Bind",
+   "node": "high-halls/high-halls-sentinel-graveyard#room",
+   "saved": [
+    [
+     "Hang_17b",
+     "Collectable Item Pickup"
+    ]
+   ],
+   "scene": "Hang_17b",
+   "x": 42.87,
+   "y": 4.5
+  },
+  {
+   "any": false,
+   "id": "tool:Shadow_11:Quick Sling",
+   "item": "Quick Sling",
+   "node": "bilewater/bilewater-spike-ball-ceiling-trap-room#upper",
+   "saved": [
+    [
+     "Shadow_11",
+     "Collectable Item Pickup (1)"
+    ]
+   ],
+   "scene": "Shadow_11",
+   "x": 7.6,
+   "y": 84.2
+  },
+  {
+   "any": false,
+   "id": "tool:Under_14:Screw Attack",
+   "item": "Screw Attack",
+   "node": "underworks/underworks-delvers-drill#room",
+   "saved": [
+    [
+     "Under_14",
+     "Collectable Item Pickup"
+    ]
+   ],
+   "scene": "Under_14",
+   "x": 72.11,
+   "y": 6.71
+  },
+  {
+   "any": false,
+   "id": "tool:Ward_03:Quickbind",
+   "item": "Quickbind",
+   "node": "whiteward/whiteward-descent-connection#middle-left",
+   "saved": [
+    [
+     "Ward_03",
+     "Collectable Item Pickup"
+    ]
+   ],
+   "scene": "Ward_03",
+   "x": 96.49,
+   "y": 32.78
+  },
+  {
+   "any": false,
+   "id": "tool:Weave_03:White Ring",
+   "item": "White Ring",
+   "node": "weavenest-atla/weavenest-atla-grotto#boss-room",
+   "saved": [
+    [
+     "Weave_03",
+     "Collectable Item Pickup"
+    ]
+   ],
+   "scene": "Weave_03",
+   "x": 14.35,
+   "y": 28.62
+  },
+  {
+   "any": false,
+   "id": "tool:Weave_14:Silk Snare",
+   "item": "Silk Snare",
+   "node": "weavenest-atla/weavenest-atla-snare#room",
+   "saved": [
+    [
+     "Weave_14",
+     "Collectable Item Pickup (1)"
+    ]
+   ],
+   "scene": "Weave_14",
+   "x": 66.53,
+   "y": 6.72
+  },
+  {
+   "any": false,
+   "id": "tool:dust_shack:Tack",
+   "item": "Tack",
+   "node": "sinner-s-road/sinner-s-road-shack#room",
+   "saved": [
+    [
+     "dust_shack",
+     "Collectable Item Dustpilo"
+    ]
+   ],
+   "scene": "dust_shack",
+   "x": 15.73,
+   "y": 5.29
+  }
  ]
 }

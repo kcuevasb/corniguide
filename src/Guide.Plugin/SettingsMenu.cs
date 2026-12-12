@@ -12,7 +12,10 @@ namespace Guide.Plugin
     internal enum RouteMode
     {
         Story,
-        Masks
+        Masks,
+        Spools,
+        Tools,
+        All
     }
 
     /// <summary>The Shakraguide screen, listed under Options > Mods.</summary>
@@ -43,7 +46,10 @@ namespace Guide.Plugin
                 ChoiceModels.ForNamedValues(new[]
                 {
                     (RouteMode.Story, texts.StoryOnly),
-                    (RouteMode.Masks, texts.OnlyMasks)
+                    (RouteMode.Masks, texts.OnlyMasks),
+                    (RouteMode.Spools, texts.OnlySpools),
+                    (RouteMode.Tools, texts.OnlyTools),
+                    (RouteMode.All, texts.Everything)
                 }),
                 texts.RouteHelp);
             route.SynchronizeWith(routeMode);

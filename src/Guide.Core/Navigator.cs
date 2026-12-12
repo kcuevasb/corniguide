@@ -222,13 +222,15 @@ namespace Guide.Core
             Shard best = null;
             var bestCost = int.MaxValue;
             var pending = false;
-            foreach (var shard in collect.PendingMasks())
+            foreach (var shard in collect.Pending())
             {
                 pending = true;
                 var route = search(shard.Node, new HashSet<string>());
                 if (route == null) continue;
-                // One that needs a story event done first comes after any that is open now.
-                var cost = route.Path.Count + (route.PendingEventId != null ? 1000 : 0);
+                // Fewest rooms to cross first, as the panel says, then fewest areas; one that
+                // needs a story event done first comes after any that is open now.
+                var cost = route.Path.Count(edge => edge.ExitScene != null) * 1000 + route.Path.Count
+                    + (route.PendingEventId != null ? 1000000 : 0);
                 if (cost >= bestCost) continue;
                 best = shard;
                 bestCost = cost;
@@ -236,7 +238,7 @@ namespace Guide.Core
 
             if (best == null)
             {
-                guidance.What = pending ? texts.MasksOutOfReach : texts.NoMasksLeft;
+                guidance.What = pending ? texts.NothingInReach : texts.NothingLeft;
                 guidance.Where = "";
                 return null;
             }
@@ -246,11 +248,14 @@ namespace Guide.Core
                 Scene = best.Scene, X = best.X, Y = best.Y,
                 Step = new Step
                 {
-                    Id = best.Id, What = texts.MaskShard, Where = InArea(best.Node, texts).Trim(),
+                    Id = best.Id, What = NameOf(best.Kind, texts), Where = InArea(best.Node, texts).Trim(),
                     Node = best.Node, Kind = "ability"
                 }
             };
         }
+
+        private static string NameOf(string kind, Texts texts) =>
+            kind == Collectables.Spools_ ? texts.SpoolFragment : kind == Collectables.Tools_ ? texts.Tool : texts.MaskShard;
 
         private sealed class Picked
         {

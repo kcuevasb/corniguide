@@ -75,7 +75,7 @@ public class CollectTests
     {
         var guidance = Guide(Shards("near", "far"), (scene, id) => true);
 
-        Assert.Equal(Texts.Spanish.NoMasksLeft, guidance.What);
+        Assert.Equal(Texts.Spanish.NothingLeft, guidance.What);
         Assert.False(guidance.HasTarget);
     }
 
@@ -92,7 +92,7 @@ public class CollectTests
     {
         var guidance = Guide(Shards("gated"));
 
-        Assert.Equal(Texts.Spanish.MasksOutOfReach, guidance.What);
+        Assert.Equal(Texts.Spanish.NothingInReach, guidance.What);
         Assert.False(guidance.HasTarget);
     }
 
@@ -109,8 +109,8 @@ public class CollectTests
     {
         foreach (var texts in new[] { Texts.Spanish, Texts.English, Texts.Chinese })
         {
-            Assert.Equal(texts.NoMasksLeft, Guide(Shards("near"), (s, i) => true, texts: texts).What);
-            Assert.Equal(texts.MasksOutOfReach, Guide(Shards("gated"), texts: texts).What);
+            Assert.Equal(texts.NothingLeft, Guide(Shards("near"), (s, i) => true, texts: texts).What);
+            Assert.Equal(texts.NothingInReach, Guide(Shards("gated"), texts: texts).What);
             Assert.StartsWith(texts.MaskShard, Guide(Shards("near"), texts: texts).What);
             Assert.False(string.IsNullOrWhiteSpace(texts.RoomsLeft) || string.IsNullOrWhiteSpace(texts.OneRoomLeft)
                 || string.IsNullOrWhiteSpace(texts.InThisRoom), texts.Code);
@@ -130,6 +130,56 @@ public class CollectTests
         Assert.Equal(first.ExitScene, second.ExitScene);
     }
 
+
+    private static Collectables Mixed() => Collectables.Load(@"{
+      ""masks"":[{""id"":""m"",""scene"":""X"",""node"":""r/far"",""saved"":[[""S"",""Heart Piece""]]}],
+      ""spools"":[{""id"":""s"",""scene"":""X"",""node"":""r/near"",""saved"":[[""S"",""Silk Spool""]]}],
+      ""tools"":[{""id"":""t"",""scene"":""X"",""node"":""r/here"",""item"":""Pin"",""any"":true,
+        ""saved"":[[""S"",""Stand""],[""S"",""Fling""]]}]}");
+
+    private static Guidance Only(string kind, Func<string, string, bool> taken = null) =>
+        Navigator.Compute(Map, Story, field => false, 0, "A", 0, 0, "r/start", new HashSet<string>(), null,
+            collect: new Collect(Mixed(), taken ?? ((scene, id) => false), kind));
+
+    [Theory]
+    [InlineData("masks", "Fragmento de máscara")]
+    [InlineData("spools", "Fragmento de carrete")]
+    [InlineData("tools", "Herramienta")]
+    public void EachKindHasItsOwnName(string kind, string name) => Assert.StartsWith(name, Only(kind).What);
+
+    [Fact]
+    public void WithNoKindChosenTheNearestOfAllIsTaken()
+    {
+        var guidance = Navigator.Compute(Map, Story, field => false, 0, "A", 0, 0, "r/start", new HashSet<string>(),
+            null, collect: new Collect(Mixed(), (scene, id) => false));
+
+        Assert.StartsWith(Texts.Spanish.Tool, guidance.What); // in this very room
+    }
+
+    [Fact]
+    public void AToolWithTwoPickupsIsTakenWhenEitherIs()
+    {
+        Assert.Equal(Texts.Spanish.NothingLeft, Only("tools", (scene, id) => id == "Fling").What);
+        Assert.StartsWith(Texts.Spanish.Tool, Only("tools", (scene, id) => false).What);
+    }
+
+    [Fact]
+    public void ListsWithoutSomeKindsStillLoad()
+    {
+        Assert.Empty(Collectables.Load(@"{""masks"":[]}").Spools);
+        Assert.Empty(Collectables.Load(@"{""masks"":[]}").Tools);
+    }
+
+    [Fact]
+    public void ItCountsWhatIsTakenForEachKind()
+    {
+        var counts = new Collect(Mixed(), (scene, id) => id == "Silk Spool").Counts();
+
+        Assert.Equal((0, 1), counts["masks"]);
+        Assert.Equal((1, 1), counts["spools"]);
+        Assert.Equal((0, 1), counts["tools"]);
+    }
+
     [Theory]
     [InlineData("nonsense")]
     [InlineData(@"{""masks"":null}")]
@@ -146,6 +196,10 @@ public class CollectTests
         var shards = Collectables.Load(File.ReadAllText(Path.Combine(folder.FullName, "data", "collectibles.json")));
 
         Assert.Equal(14, shards.Masks.Count);
-        foreach (var shard in shards.Masks) Assert.NotNull(graph.Node(shard.Node));
+        Assert.NotEmpty(shards.Spools);
+        Assert.NotEmpty(shards.Tools);
+        var all = shards.Masks.Concat(shards.Spools).Concat(shards.Tools).ToList();
+        foreach (var shard in all) Assert.NotNull(graph.Node(shard.Node));
+        Assert.Equal(all.Count, all.Select(shard => shard.Id).Distinct().Count());
     }
 }

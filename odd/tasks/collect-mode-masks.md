@@ -51,6 +51,16 @@ them up one by one. The menu should offer "story", "only masks", and later the o
 - Marking on the game's own map screen: not done; its pins live in the save, which the mod never writes.
 - Tests seen failing first; 220 C# and 61 Python pass; compiles with 0 warnings. Not installed.
 
+## Rest of the collectibles (owner, 2026-12-12: "hazlo con el resto")
+
+- Spool fragments: 13 `Silk Spool` saved objects. Tools: 28 of the 38 pickups that give a tool, found
+  by reading each pickup's item definition (new `tools/dump_pickups.py`).
+- Crests ("blasones"): no object in the world; rewards from quests. Not listed.
+- Two tool rooms (bay_cave_10, bay_fort_11) are not on the map; tools whose pickup name is shared
+  with another object in the room are left out (cannot be told apart in the save).
+- Menu: only masks, only spools, only tools, everything listed.
+- Tests seen failing first; 227 C# and 67 Python pass; compiles with 0 warnings. Not installed.
+
 ## Not included
 
 Spool fragments, crests, tools, "100 %", shard sources without a world object.

@@ -1,9 +1,12 @@
 """List the collectibles the guide can send the player to, from the installed game's rooms.
 
-Usage: py tools/build_collectibles.py SAVED_OBJECTS_JSON   (from tools/dump_saved_objects.py)
+Usage: py tools/build_collectibles.py SAVED_OBJECTS_JSON PICKUPS_JSON
+(from tools/dump_saved_objects.py and tools/dump_pickups.py)
 
-Writes data/collectibles.json. Each mask shard is an object the game saves on its own, so the
-guide can tell which ones are taken. The dump describes the game: do not commit it.
+Writes data/collectibles.json. Mask shards, silk spool fragments and tools lying in the world
+are objects the game saves on its own, so the guide can tell which ones are taken. What has no
+object of its own (shop goods, quest rewards, crests) is not listed. The dumps describe the
+game: do not commit them.
 """
 import json
 import pathlib
@@ -64,14 +67,79 @@ def masks(graph, rows):
     return sorted(found, key=lambda item: item["id"])
 
 
-def main(dump_path):
+def spools(graph, rows, skipped=None):
+    """Silk spool fragments: objects the game saves on their own, named "Silk Spool"."""
+    scenes = {n["scene"].lower(): n["scene"] for n in graph["nodes"]}
+    found = []
+    for row in rows:
+        if row["type"] != "PersistentBoolItem" or not re.match(r"^Silk Spool( \(\d+\))?$", row["name"]):
+            continue
+        scene = room_or_skip(row["bundle"], scenes, skipped)
+        if scene is None:
+            continue
+        nodes = [n for n in graph["nodes"] if n["scene"] == scene]
+        found.append({"id": f"spool:{scene}{row['name'][len('Silk Spool'):]}", "scene": scene,
+                      "node": area_of(nodes, row)["id"], "x": round(row["x"], 2), "y": round(row["y"], 2),
+                      "saved": [[scene, row["name"]]]})
+    return sorted(found, key=lambda item: item["id"])
+
+
+def room_or_skip(bundle, scenes, skipped):
+    try:
+        return room_of(bundle, scenes)
+    except ValueError:
+        if skipped is not None and bundle not in skipped:
+            skipped.append(bundle)
+        return None
+
+
+def tools(graph, pickups, rows, skipped=None):
+    """Tools lying in the world: what each pickup gives, one entry for each tool of a room.
+
+    A pickup is remembered by its name in its room. When that name is shared with anything
+    else, or with a pickup of another tool, the save cannot tell them apart: left out.
+    """
+    scenes = {n["scene"].lower(): n["scene"] for n in graph["nodes"]}
+    named = {}
+    for row in rows:
+        if row["type"] == "PersistentBoolItem":
+            named[row["bundle"], row["name"]] = named.get((row["bundle"], row["name"]), 0) + 1
+    gives = {}
+    for pick in pickups:
+        gives.setdefault((pick["bundle"], pick["name"]), set()).add(pick["item"])
+    wanted = [p for p in pickups if p["kind"].startswith("ToolItem")]
+    groups = {}
+    for pick in wanted:
+        groups.setdefault((pick["bundle"], pick["item"]), []).append(pick)
+
+    found = []
+    for (bundle, item), group in groups.items():
+        keys = sorted({pick["name"] for pick in group})
+        total = {name: sum(1 for p in pickups if p["bundle"] == bundle and p["name"] == name) for name in keys}
+        if any(len(gives[bundle, name]) > 1 or named.get((bundle, name), 0) > total[name] for name in keys):
+            continue
+        scene = room_or_skip(bundle, scenes, skipped)
+        if scene is None:
+            continue
+        nodes = [n for n in graph["nodes"] if n["scene"] == scene]
+        found.append({"id": f"tool:{scene}:{item}", "scene": scene, "item": item,
+                      "node": area_of(nodes, group[0])["id"], "x": round(group[0]["x"], 2),
+                      "y": round(group[0]["y"], 2), "any": len(keys) > 1,
+                      "saved": [[scene, name] for name in keys]})
+    return sorted(found, key=lambda entry: entry["id"])
+
+
+def main(dump_path, pickups_path):
     graph = json.loads((ROOT / "data" / "graph.json").read_text(encoding="utf-8"))
     rows = json.loads(pathlib.Path(dump_path).read_text(encoding="utf-8"))
+    pickups = json.loads(pathlib.Path(pickups_path).read_text(encoding="utf-8"))
+    skipped = []
+    data = {"masks": masks(graph, rows), "spools": spools(graph, rows, skipped),
+            "tools": tools(graph, pickups, rows, skipped)}
     output = ROOT / "data" / "collectibles.json"
-    output.write_text(json.dumps({"masks": masks(graph, rows)}, indent=1, sort_keys=True) + "\n",
-                      encoding="utf-8")
-    print(f"{len(masks(graph, rows))} mask shards")
+    output.write_text(json.dumps(data, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    print(", ".join(f"{len(items)} {kind}" for kind, items in data.items()), "| rooms not on the map:", skipped)
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    main(sys.argv[1], sys.argv[2])

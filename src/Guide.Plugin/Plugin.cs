@@ -82,7 +82,7 @@ namespace Guide.Plugin
             deaths = LoadDeaths(deathsPath);
             enabledEntry = Config.Bind("General", "Enabled", true, "Show the guide");
             routeMode = Config.Bind("General", "Route", RouteMode.Story,
-                "What the guide takes you to: Story, or Masks for the mask shards you still lack");
+                "What the guide takes you to: Story, Masks, Spools or Tools for what you still lack of one kind, or All");
             panelStyle = Config.Bind("Look", "PanelStyle", PanelStyle.Deseo, "Look of the objective panel");
             language = Config.Bind("Look", "Language", GuideLanguage.Auto, "Auto follows the game's language");
             arrowStyle = Config.Bind("Look", "Arrow", ArrowStyle.Weapon,
@@ -153,6 +153,19 @@ namespace Guide.Plugin
             {
                 Logger.LogWarning("Cannot read the count of deaths: " + failure.Message);
                 return FightRecord.Empty();
+            }
+        }
+
+        /// <summary>What to take the player to; null for the story, or when the list could not be read.</summary>
+        private Collect Collecting()
+        {
+            if (routeMode.Value == RouteMode.Story || collectables == null) return null;
+            switch (routeMode.Value)
+            {
+                case RouteMode.Masks: return new Collect(collectables, world.IsSet, Collectables.Masks_);
+                case RouteMode.Spools: return new Collect(collectables, world.IsSet, Collectables.Spools_);
+                case RouteMode.Tools: return new Collect(collectables, world.IsSet, Collectables.Tools_);
+                default: return new Collect(collectables, world.IsSet);
             }
         }
 
@@ -288,6 +301,11 @@ namespace Guide.Plugin
             {
                 shownMode = routeMode.Value;
                 play?.Add("route mode: " + shownMode);
+                // What the save says is taken, so a wrong key can be traced from the report.
+                if (Collecting() != null)
+                    foreach (var count in Collecting().Counts())
+                        play?.Add("collectibles " + count.Key + ": " + count.Value.Taken + " of " + count.Value.Total
+                            + " read as taken");
                 nextRefresh = 0;
             }
 
@@ -404,8 +422,7 @@ namespace Guide.Plugin
                 cursor.Offset(objectives, GameState.Read),
                 scene, hero.x, hero.y, node, done, Words, routes,
                 fight => deaths.TooHard(Slot, fight), avoided,
-                routeMode.Value == RouteMode.Masks && collectables != null
-                    ? new Collect(collectables, world.IsSet) : null);
+                Collecting());
             // Names as the player reads them in the game.
             guidance.What = Named(guidance.What);
             guidance.Where = Named(guidance.Where);

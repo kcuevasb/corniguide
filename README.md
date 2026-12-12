@@ -105,8 +105,13 @@ In game: **Options > Mods > Shakraguide**. You can turn the guide off, pick its 
 |-------|--------------------|
 | Story only (default) | The next story objective |
 | Only masks | The nearest mask shard your save does not have, among those you can reach with what you can do now |
+| Only spools | The same, for silk spool fragments |
+| Only tools | The same, for tools lying in the world |
+| Everything listed | The nearest of all three |
 
-In "Only masks" the panel says how many rooms are left to cross ("Mask shard · 3 rooms"), counting down as you go, and in the room that holds the shard a pulsing white dot sits on it. The count is rooms of the map, not steps. The guide knows the 14 shards the game keeps in the world, each saved on its own. The ones from shops, quests and races are not pointed at yet. The other kinds (spool fragments, crests, tools) and a 100 % route are not built yet.
+In "Only masks" the panel says how many rooms are left to cross ("Mask shard · 3 rooms"), counting down as you go, and in the room that holds the shard a pulsing white dot sits on it. The count is rooms of the map, not steps.
+
+**What is listed:** the 14 mask shards, 13 spool fragments and 28 tools that lie in the world, each saved on its own by the game. **What is not:** goods from shops, rewards from quests and races, crests (no object in the world stands for them) and two rooms the map does not have yet. A tool with two copies in its room counts as taken when either is. Whether the save keeps each one under the name the guide expects has been checked in the game's files, not yet in play: with a route chosen the play report says how many of each kind it read as taken.
 
 | Style | Look |
 |-------|------|
@@ -177,7 +182,7 @@ py tools/make_art.py
 
 The last one redraws `art/` and the banner (needs Pillow).
 
-`data/collectibles.json` lists the mask shards: `py tools/build_collectibles.py saved_objects.json` rebuilds it from the same dump.
+`data/collectibles.json` lists what lies in the world: dump the pickups too with `python tools/dump_pickups.py <same folder> pickups.json`, then `py tools/build_collectibles.py saved_objects.json pickups.json`.
 
 `data/save_events.json` says which saved objects stand for each lever, wall or fight. To rebuild it after a game update, install [UnityPy](https://pypi.org/project/UnityPy/) 1.25.4 in a virtual environment, dump the objects from your own game, and match them:
 
