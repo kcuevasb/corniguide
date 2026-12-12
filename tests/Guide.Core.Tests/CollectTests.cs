@@ -168,8 +168,10 @@ public class CollectTests
     {
         var asked = new List<string>();
         var check = Collectables.Route((scene, id) => { asked.Add(scene + "/" + id); return false; },
-            tool => tool == "Pin");
+            tool => tool == "Pin", flag => flag == "BoughtShard");
 
+        Assert.True(check("@flag", "BoughtShard"));
+        Assert.False(check("@flag", "Other"));
         Assert.True(check("@tool", "Pin"));
         Assert.False(check("@tool", "Claw"));
         Assert.False(check("Dock_08", "Heart Piece"));
@@ -208,7 +210,7 @@ public class CollectTests
         var graph = Graph.Load(File.ReadAllText(Path.Combine(folder.FullName, "data", "graph.json")));
         var shards = Collectables.Load(File.ReadAllText(Path.Combine(folder.FullName, "data", "collectibles.json")));
 
-        Assert.Equal(14, shards.Masks.Count);
+        Assert.Equal(15, shards.Masks.Count);
         Assert.NotEmpty(shards.Spools);
         Assert.NotEmpty(shards.Tools);
         var all = shards.Masks.Concat(shards.Spools).Concat(shards.Tools).ToList();

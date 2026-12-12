@@ -181,6 +181,17 @@
    "scene": "Wisp_07",
    "x": 251.41,
    "y": 24.9
+  },
+  {
+   "id": "mask:shop:Pebb",
+   "node": "bone-bottom/bone-bottom-town#ground-level",
+   "saved": [
+    [
+     "@flag",
+     "PurchasedBonebottomHeartPiece"
+    ]
+   ],
+   "scene": "Bonetown"
   }
  ],
  "spools": [
@@ -261,6 +272,17 @@
    "scene": "Greymoor_02",
    "x": 30.44,
    "y": 138.69
+  },
+  {
+   "id": "spool:Greymoor_17",
+   "node": "greymoor/greymoor-silver-shells-room#main-path",
+   "saved": [
+    [
+     "@flag",
+     "tookGreymoor17Spool"
+    ]
+   ],
+   "scene": "Greymoor_17"
   },
   {
    "id": "spool:Hang_03_top",
@@ -352,6 +374,17 @@
    "scene": "Weave_11",
    "x": 13.3,
    "y": 15.09
+  },
+  {
+   "id": "spool:shop:Grindle",
+   "node": "blasted-steps/blasted-steps-grindle#upper-half",
+   "saved": [
+    [
+     "@flag",
+     "purchasedGrindleSpoolPiece"
+    ]
+   ],
+   "scene": "Coral_42"
   }
  ],
  "tools": [

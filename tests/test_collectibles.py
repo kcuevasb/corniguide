@@ -6,7 +6,7 @@ import unittest
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
-from build_collectibles import masks, spools, tools  # noqa: E402
+from build_collectibles import masks, spools, tools, bought  # noqa: E402
 
 
 def node(name, scene, x=None, y=None, w=None, h=None):
@@ -104,13 +104,29 @@ class ToolTests(unittest.TestCase):
         self.assertEqual(["tool:Dock_08:Sprintmaster"], [item["id"] for item in found])
 
 
+class BoughtTests(unittest.TestCase):
+    def test_what_the_save_remembers_by_a_flag_is_listed_where_the_map_places_it(self):
+        graph = json.loads((ROOT / "data" / "graph.json").read_text(encoding="utf-8"))
+        found = bought(graph)
+
+        masks_ = [item for item in found["masks"] if item["saved"] == [["@flag", "PurchasedBonebottomHeartPiece"]]]
+        self.assertEqual(1, len(masks_))
+        self.assertEqual("bone-bottom/bone-bottom-town#ground-level", masks_[0]["node"])
+        flags = {item["saved"][0][1] for item in found["spools"]}
+        self.assertEqual({"purchasedGrindleSpoolPiece", "tookGreymoor17Spool"}, flags)
+        for item in found["masks"] + found["spools"]:
+            self.assertTrue(any(node["id"] == item["node"] and node["scene"] == item["scene"]
+                                for node in graph["nodes"]), item["id"])
+
+
 class DataTests(unittest.TestCase):
     def test_every_shard_points_at_an_area_of_the_map(self):
         graph = json.loads((ROOT / "data" / "graph.json").read_text(encoding="utf-8"))
         nodes = {n["id"]: n for n in graph["nodes"]}
         items = json.loads((ROOT / "data" / "collectibles.json").read_text(encoding="utf-8"))["masks"]
 
-        self.assertEqual(14, len(items))
+        # The 14 in the world and the one bought from Pebb.
+        self.assertEqual(15, len(items))
         everything = json.loads((ROOT / "data" / "collectibles.json").read_text(encoding="utf-8"))
         for kind in ("masks", "spools", "tools"):
             for item in everything[kind]:
@@ -118,8 +134,10 @@ class DataTests(unittest.TestCase):
         for item in items:
             self.assertEqual(item["scene"], nodes[item["node"]]["scene"], item["id"])
             self.assertTrue(item["saved"], item["id"])
-            self.assertIn("x", item)
-            self.assertIn("y", item)
+            # Something bought has no place of its own in the room, so no dot is drawn for it.
+            if item["saved"][0][0] != "@flag":
+                self.assertIn("x", item)
+                self.assertIn("y", item)
 
 
 if __name__ == "__main__":

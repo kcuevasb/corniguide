@@ -64,6 +64,15 @@ them up one by one. The menu should offer "story", "only masks", and later the o
   Tools are now read from `PlayerData.GetToolData(name).IsUnlocked` (saved as `["@tool", name]`);
   31 tools, none dropped for sharing a pickup name. Masks 14/14 and spools 12/13 matched the save.
 
+## Shops and flags (owner, 2026-12-12: "haz las tiendas primero")
+
+- The save keeps purchases and rewards as yes/no flags on PlayerData (`PurchasedBonebottomHeartPiece`,
+  `purchasedGrindleSpoolPiece`, `tookGreymoor17Spool`, ...), saved as `["@flag", name]`.
+- Listed only where the map gives a reliable place: Pebb (mask), Grindle (spool), Greymoor_17 (spool).
+- NOT listed, room unverified: `PurchasedBelltownShellFragment`, `PurchasedBelltownSpoolSegment`,
+  `MerchantEnclaveShellFragment`, `MerchantEnclaveSpoolPiece`, `BoneBottomShellFrag1`, `pilgrimQuestSpoolCollected`.
+- Game says 20 mask shards and 18 spool fragments; listed 15 and 15 now.
+
 ## Not included
 
 Spool fragments, crests, tools, "100 %", shard sources without a world object.

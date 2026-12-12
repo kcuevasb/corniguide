@@ -166,7 +166,7 @@ namespace Guide.Plugin
         private Collect Collecting()
         {
             if (routeMode.Value == RouteMode.Story || collectables == null) return null;
-            var taken = Collectables.Route(world.IsSet, GameState.ToolOwned);
+            var taken = Collectables.Route(world.IsSet, GameState.ToolOwned, GameState.FlagSet);
             switch (routeMode.Value)
             {
                 case RouteMode.Masks: return new Collect(collectables, taken, Collectables.Masks_);

@@ -117,12 +117,35 @@ def tools(graph, pickups, skipped=None):
     return sorted(found, key=lambda entry: entry["id"])
 
 
+# What the save remembers by a yes/no flag of its own, with the place the map gives for it.
+# Only what has a reliable place is here: a shop or room the map names, or a flag that names its room.
+BOUGHT = {
+    "masks": [("mask:shop:Pebb", "PurchasedBonebottomHeartPiece", "bone-bottom/bone-bottom-town#ground-level")],
+    "spools": [
+        ("spool:shop:Grindle", "purchasedGrindleSpoolPiece", "blasted-steps/blasted-steps-grindle#upper-half"),
+        # The flag names the room, not where in it the fragment lies: the entrance stands for it.
+        ("spool:Greymoor_17", "tookGreymoor17Spool", "greymoor/greymoor-silver-shells-room#main-path"),
+    ],
+}
+
+
+def bought(graph):
+    nodes = {n["id"]: n for n in graph["nodes"]}
+    found = {}
+    for kind, entries in BOUGHT.items():
+        found[kind] = [{"id": id_, "scene": nodes[node]["scene"], "node": node, "saved": [["@flag", flag]]}
+                       for id_, flag, node in entries]
+    return found
+
+
 def main(dump_path, pickups_path):
     graph = json.loads((ROOT / "data" / "graph.json").read_text(encoding="utf-8"))
     rows = json.loads(pathlib.Path(dump_path).read_text(encoding="utf-8"))
     pickups = json.loads(pathlib.Path(pickups_path).read_text(encoding="utf-8"))
     skipped = []
-    data = {"masks": masks(graph, rows), "spools": spools(graph, rows, skipped),
+    extra = bought(graph)
+    data = {"masks": sorted(masks(graph, rows) + extra["masks"], key=lambda item: item["id"]),
+            "spools": sorted(spools(graph, rows, skipped) + extra["spools"], key=lambda item: item["id"]),
             "tools": tools(graph, pickups, skipped)}
     output = ROOT / "data" / "collectibles.json"
     output.write_text(json.dumps(data, indent=1, sort_keys=True) + "\n", encoding="utf-8")

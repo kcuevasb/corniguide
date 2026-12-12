@@ -111,7 +111,7 @@ In game: **Options > Mods > Shakraguide**. You can turn the guide off, pick its 
 
 In "Only masks" the panel says how many rooms are left to cross ("Mask shard · 3 rooms"), counting down as you go, and in the room that holds the shard a pulsing white dot sits on it. The count is rooms of the map, not steps.
 
-**What is listed:** the 14 mask shards, 13 spool fragments and 31 tools that lie in the world. Masks and spool fragments are objects the game saves on its own; tools are read from the game's own list of tools owned, so a tool counts as taken however you got it. **What is not:** goods from shops, rewards from quests and races, crests (no object in the world stands for them) and two rooms the map does not have yet. With a route chosen the play report says how many of each kind it read as taken.
+**What is listed:** the 14 mask shards, 13 spool fragments and 31 tools that lie in the world, plus three things the save remembers by a flag of its own: the mask shard from Pebb's shop (also Grindle's in act 3), the spool fragment from Grindle's shop and the one in Greymoor's silver shells room (the guide takes you to that room's entrance). Masks and spool fragments are objects the game saves on its own; tools are read from the game's own list of tools owned, so a tool counts as taken however you got it. **What is not:** the other shops (Belltown, the Enclave merchant), rewards from quests and races, crests (no object in the world stands for them) and two rooms the map does not have yet. With a route chosen the play report says how many of each kind it read as taken.
 
 | Style | Look |
 |-------|------|

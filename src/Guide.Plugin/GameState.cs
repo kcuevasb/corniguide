@@ -34,6 +34,9 @@ namespace Guide.Plugin
         /// <summary>True when the save has this tool, however Hornet got it; read only.</summary>
         public static bool ToolOwned(string name) => PlayerData.instance?.GetToolData(name).IsUnlocked == true;
 
+        /// <summary>True when the save's yes/no flag of this name is set; read only.</summary>
+        public static bool FlagSet(string name) => Read(name) is true;
+
         private static readonly Dictionary<string, FieldInfo> Fields = new Dictionary<string, FieldInfo>();
 
         /// <summary>False while the game puts away its health display: dialogues, cutscenes.</summary>
