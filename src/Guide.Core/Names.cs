@@ -34,6 +34,12 @@ namespace Guide.Core
             Cogwork Core|Map Zones|COG_CORE
             Deep Docks|Map Zones|DOCKS
             Drowned Depths|Map Zones|KELP_FOREST
+            Storm Cursed Gamorga|Fast Travel|BAY_LOCATION_BLUEISLAND
+            Saltbreak Manor|Fast Travel|BAY_LOCATION_MANSION
+            Sharpshoal Reef|Fast Travel|BAY_LOCATION_REEF
+            The Pillars|Fast Travel|BAY_LOCATION_PILLARS
+            Clambite Cove|Fast Travel|BAY_LOCATION_CLAM
+            The Salty Shell|Fast Travel|BAY_LOCATION_TAVERN
             Far Fields|Map Zones|WILDS
             Grand Gate|Map Zones|FRONT_GATE
             Greymoor|Map Zones|GREYMOOR
