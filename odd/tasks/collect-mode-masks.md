@@ -1,0 +1,43 @@
+# Collect modes: mask shards first
+
+**Objective:** besides the story, the guide can take the player to what is still missing of one kind
+of collectible. First kind: mask shards. Later: spool fragments, crests, tools, and a "100 %" mode.
+
+**Why (owner, 2026-12-12):** finished the game with 18 of 20 mask shards and does not want to look
+them up one by one. The menu should offer "story", "only masks", and later the other kinds.
+
+## Design
+
+- Menu row "Route" gets a second value, "Only masks". Story stays the default.
+- In that mode the needle goes to the nearest mask shard not yet taken that the map can reach with
+  what the player can do now. "Nearest" is the fewest steps of the route.
+- A shard counts as taken when the save remembers its object (the game keeps one per shard, named
+  "Heart Piece", in its room).
+- Nothing else changes: the story objectives and their keys stay as they are.
+
+## Facts checked (dump of the game's rooms, 2026-12-12)
+
+- The game has 14 "Heart Piece" objects in the world, each saved on its own.
+- The map's own mask entries cover 8 of those rooms; the other 6 (Crawl_02, Dock_08, Shadow_13,
+  Slab_17, Song_09, Wisp_07) exist as rooms in the map but hold no shard.
+- The other shards come from shops, a race and a quest: they have no world object, so they cannot
+  be pointed at one by one. Not included in this step.
+- Not seen in play yet: that the save key is room name plus "Heart Piece" (it is for levers).
+
+## Calls made by the assistant (owner can change them)
+
+- Own list `data/collectibles.json`, built by a tool from the dump and the map, instead of adding
+  events to `graph.json`: the pipeline that builds the map stays untouched.
+- Reuses the "ability" emblem: no new drawing without the owner's sketch approval.
+- Unreachable shards (an ability missing) are skipped, not shown as blocked.
+
+## Tasks
+
+- [ ] C1 Data: tool and `data/collectibles.json` for the 14 world shards. Test first.
+- [ ] C2 Core: load the list, pick the nearest pending shard, guide to it. Test first.
+- [ ] C3 Plugin: route setting, menu row, texts in es/en/zh.
+- [ ] C4 README, packaging, all tests, build, commit; install on the owner's word.
+
+## Not included
+
+Spool fragments, crests, tools, "100 %", shard sources without a world object.

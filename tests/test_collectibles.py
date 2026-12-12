@@ -1,0 +1,76 @@
+import json
+import pathlib
+import sys
+import unittest
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+
+from build_collectibles import masks  # noqa: E402
+
+
+def node(name, scene, x=None, y=None, w=None, h=None):
+    return {"id": name, "scene": scene, "x": x, "y": y, "w": w, "h": h}
+
+
+def piece(bundle, x, y, name="Heart Piece", kind="PersistentBoolItem"):
+    return {"bundle": bundle, "name": name, "type": kind, "x": x, "y": y, "id": "", "scene": "", "semi": False}
+
+
+GRAPH = {"nodes": [
+    node("a/low", "Crawl_02", 10, 10, 20, 10),
+    node("a/high", "Crawl_02", 10, 100, 20, 10),
+    node("b/room", "Shadow_13"),
+    node("c/one", "Dock_08", 0, 0, 10, 10),
+]}
+
+
+class MaskTests(unittest.TestCase):
+    def test_a_shard_belongs_to_the_area_that_holds_it(self):
+        found = masks(GRAPH, [piece("crawl_02", 12, 98)])
+
+        self.assertEqual([{"id": "mask:Crawl_02", "scene": "Crawl_02", "node": "a/high",
+                           "saved": [["Crawl_02", "Heart Piece"]]}], found)
+
+    def test_outside_every_area_it_is_the_nearest(self):
+        self.assertEqual("a/low", masks(GRAPH, [piece("crawl_02", 10, 40)])[0]["node"])
+
+    def test_the_place_the_map_already_knows_wins(self):
+        graph = {"nodes": GRAPH["nodes"], "events": [
+            {"kind": "collectible", "label": "Mask Shard: Crawl", "node": "a/low"},
+            {"kind": "collectible", "label": "rosary string", "node": "a/high"}]}
+
+        self.assertEqual("a/low", masks(graph, [piece("crawl_02", 12, 98)])[0]["node"])
+
+    def test_a_room_with_no_measures_uses_its_first_area(self):
+        self.assertEqual("b/room", masks(GRAPH, [piece("shadow_13", 309, 63)])[0]["node"])
+
+    def test_two_shards_in_one_room_keep_their_own_names(self):
+        found = masks(GRAPH, [piece("dock_08", 1, 1), piece("dock_08", 2, 2, "Heart Piece (1)")])
+
+        self.assertEqual(["mask:Dock_08", "mask:Dock_08 (1)"], [item["id"] for item in found])
+        self.assertEqual([["Dock_08", "Heart Piece (1)"]], found[1]["saved"])
+
+    def test_other_objects_are_not_shards(self):
+        self.assertEqual([], masks(GRAPH, [piece("dock_08", 1, 1, "Heart Piece Door"),
+                                           piece("dock_08", 1, 1, "Heart Piece", "PersistentIntItem")]))
+
+    def test_a_room_the_map_does_not_know_is_an_error(self):
+        with self.assertRaises(ValueError):
+            masks(GRAPH, [piece("nowhere_01", 1, 1)])
+
+
+class DataTests(unittest.TestCase):
+    def test_every_shard_points_at_an_area_of_the_map(self):
+        graph = json.loads((ROOT / "data" / "graph.json").read_text(encoding="utf-8"))
+        nodes = {n["id"]: n for n in graph["nodes"]}
+        items = json.loads((ROOT / "data" / "collectibles.json").read_text(encoding="utf-8"))["masks"]
+
+        self.assertEqual(14, len(items))
+        for item in items:
+            self.assertEqual(item["scene"], nodes[item["node"]]["scene"], item["id"])
+            self.assertTrue(item["saved"], item["id"])
+
+
+if __name__ == "__main__":
+    unittest.main()

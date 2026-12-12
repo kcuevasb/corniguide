@@ -1,0 +1,158 @@
+{
+ "masks": [
+  {
+   "id": "mask:Bone_East_20",
+   "node": "far-fields/far-fields-pinstress-mask-shard#left-side",
+   "saved": [
+    [
+     "Bone_East_20",
+     "Heart Piece"
+    ]
+   ],
+   "scene": "Bone_East_20"
+  },
+  {
+   "id": "mask:Bone_East_LavaChallenge (1)",
+   "node": "far-fields/far-fields-skull-arena#mask-alcove",
+   "saved": [
+    [
+     "Bone_East_LavaChallenge",
+     "Heart Piece (1)"
+    ]
+   ],
+   "scene": "Bone_East_LavaChallenge"
+  },
+  {
+   "id": "mask:Coral_19b",
+   "node": "blasted-steps/blasted-steps-mask-shard#maskshard",
+   "saved": [
+    [
+     "Coral_19b",
+     "Heart Piece"
+    ]
+   ],
+   "scene": "Coral_19b"
+  },
+  {
+   "id": "mask:Crawl_02",
+   "node": "wormways/wormways-shaft#mask-grotto",
+   "saved": [
+    [
+     "Crawl_02",
+     "Heart Piece"
+    ]
+   ],
+   "scene": "Crawl_02"
+  },
+  {
+   "id": "mask:Dock_08",
+   "node": "deep-docks/deep-docks-entrance#gauntlet-right",
+   "saved": [
+    [
+     "Dock_08",
+     "Heart Piece"
+    ]
+   ],
+   "scene": "Dock_08"
+  },
+  {
+   "id": "mask:Library_05",
+   "node": "whispering-vaults/whispering-vaults-east-to-west#shard",
+   "saved": [
+    [
+     "Library_05",
+     "Heart Piece"
+    ]
+   ],
+   "scene": "Library_05"
+  },
+  {
+   "id": "mask:Peak_04c",
+   "node": "mount-fay/mount-fay-mask-shard#room",
+   "saved": [
+    [
+     "Peak_04c",
+     "Heart Piece"
+    ]
+   ],
+   "scene": "Peak_04c"
+  },
+  {
+   "id": "mask:Peak_06",
+   "node": "mount-fay/brightvein#room",
+   "saved": [
+    [
+     "Peak_06",
+     "Heart Piece"
+    ]
+   ],
+   "scene": "Peak_06"
+  },
+  {
+   "id": "mask:Shadow_13",
+   "node": "bilewater/bilewater-slubberlug-river#room",
+   "saved": [
+    [
+     "Shadow_13",
+     "Heart Piece"
+    ]
+   ],
+   "scene": "Shadow_13"
+  },
+  {
+   "id": "mask:Shellwood_14",
+   "node": "shellwood/shellwood-mask-shard-room#room",
+   "saved": [
+    [
+     "Shellwood_14",
+     "Heart Piece"
+    ]
+   ],
+   "scene": "Shellwood_14"
+  },
+  {
+   "id": "mask:Slab_17",
+   "node": "the-slab/slab-why-room#mask-shard",
+   "saved": [
+    [
+     "Slab_17",
+     "Heart Piece"
+    ]
+   ],
+   "scene": "Slab_17"
+  },
+  {
+   "id": "mask:Song_09",
+   "node": "choral-chambers/choral-chambers-over-dining#right-secret",
+   "saved": [
+    [
+     "Song_09",
+     "Heart Piece"
+    ]
+   ],
+   "scene": "Song_09"
+  },
+  {
+   "id": "mask:Weave_05b",
+   "node": "weavenest-atla/weavenest-atla-mask-shard#mask-shard-spot",
+   "saved": [
+    [
+     "Weave_05b",
+     "Heart Piece"
+    ]
+   ],
+   "scene": "Weave_05b"
+  },
+  {
+   "id": "mask:Wisp_07",
+   "node": "wisp-thicket/eastern-wisp-thicket#goodies-room",
+   "saved": [
+    [
+     "Wisp_07",
+     "Heart Piece"
+    ]
+   ],
+   "scene": "Wisp_07"
+  }
+ ]
+}
