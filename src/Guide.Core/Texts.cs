@@ -30,6 +30,17 @@ namespace Guide.Core
         // Fish.
         public string OnlyFish, FishTitle, FishCount, FishMissingLead, FishAndMore, FishAll;
 
+        /// <summary>"Missing: Deep (2), Marsh (1)": the zones that still hold missing fish, the fullest first.</summary>
+        public string FishMissingByZone(FishCount count, int show)
+        {
+            var zones = count.Missing.Where(fish => fish.Zone != "").GroupBy(fish => fish.Zone)
+                .OrderByDescending(group => group.Count()).ThenBy(group => group.Key).ToList();
+            var shown = zones.Take(show).Select(group => group.Key + " (" + group.Count() + ")").ToList();
+            var rest = zones.Count - shown.Count;
+            var list = rest > 0 ? string.Format(FishAndMore, string.Join(", ", shown), rest) : string.Join(", ", shown);
+            return string.Format(FishMissingLead, list);
+        }
+
         /// <summary>"Missing: a, b and 3 more", naming at most <paramref name="show"/> fish.</summary>
         public string FishMissing(FishCount count, Func<FishEntry, string> name, int show)
         {

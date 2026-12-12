@@ -183,7 +183,7 @@ py tools/make_art.py
 
 The last one redraws `art/` and the banner (needs Pillow).
 
-The fish count reads the save's inventory of collected things, where each fish caught is an item named "Reelbug ...". The 60 fish come from the game's item definitions (`data/fish.json`, ids and text keys only: the names are read from the game in its own language). A fish already hung on the board in the fisher's home may not be seen as caught: that case is not checked yet. Where each fish lives is not in the guide yet.
+The fish count reads the save's inventory of collected things, where each fish caught is an item named "Reelbug ...". The 60 fish come from the game's item definitions (`data/fish.json`, ids and text keys only: the names are read from the game in its own language). A fish already hung on the board in the fisher's home may not be seen as caught: that case is not checked yet. The panel lists the zones that still hold fish you lack, from a fan guide (zone names as it gives them, in English; several entries rest on one source). There is no needle for fish: the guide's map has no rooms for the new zones.
 
 `data/collectibles.json` lists what lies in the world: dump the pickups too with `python tools/dump_pickups.py <same folder> pickups.json`, then `py tools/build_collectibles.py saved_objects.json pickups.json`.
 

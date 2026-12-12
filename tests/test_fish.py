@@ -6,7 +6,7 @@ import unittest
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
-from build_fish import fish  # noqa: E402
+from build_fish import fish, ZONES  # noqa: E402
 
 
 def item(name, sheet="Bay", key="INV_NAME_RB_X"):
@@ -22,7 +22,17 @@ class FishTests(unittest.TestCase):
     def test_each_fish_keeps_the_text_key_of_its_name(self):
         found = fish(dict([item("Reelbug Worm", "Bay", "INV_NAME_RB_WORM")]))
 
-        self.assertEqual({"id": "Reelbug Worm", "sheet": "Bay", "key": "INV_NAME_RB_WORM"}, found[0])
+        self.assertEqual({"id": "Reelbug Worm", "sheet": "Bay", "key": "INV_NAME_RB_WORM",
+                          "zone": "Drowned Depths", "lure": "standard"}, found[0])
+
+    def test_every_fish_the_game_has_a_place_and_the_table_has_no_stranger(self):
+        data = json.loads((ROOT / "data" / "fish.json").read_text(encoding="utf-8"))
+
+        ids = {entry["id"] for entry in data["fish"]}
+        self.assertEqual(ids, set(ZONES))
+        for entry in data["fish"]:
+            self.assertTrue(entry["zone"], entry["id"])
+            self.assertIn(entry["lure"], ("standard", "lava", "lifeblood"), entry["id"])
 
     def test_the_real_list_has_sixty_fish(self):
         data = json.loads((ROOT / "data" / "fish.json").read_text(encoding="utf-8"))

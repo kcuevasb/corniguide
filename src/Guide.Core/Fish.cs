@@ -11,6 +11,9 @@ namespace Guide.Core
         public string Id;
         public string Sheet;
         public string Key;
+
+        /// <summary>Where it is caught and with which lure (standard, lava or lifeblood); empty when unknown.</summary>
+        public string Zone = "", Lure = "";
     }
 
     /// <summary>How many fish the save has, and which it lacks.</summary>

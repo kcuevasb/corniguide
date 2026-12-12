@@ -177,7 +177,7 @@ namespace Guide.Plugin
             var held = GameState.HeldItems();
             var count = fish.Count(held.Contains);
             fishTask = string.Format(Words.FishCount, count.Caught, count.Total);
-            fishPlace = count.Missing.Count == 0 ? Words.FishAll : Words.FishMissing(count, FishName, 4);
+            fishPlace = count.Missing.Count == 0 ? Words.FishAll : Words.FishMissingByZone(count, 4);
         }
 
         /// <summary>Without the record the count of deaths just starts again.</summary>

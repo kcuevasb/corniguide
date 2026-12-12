@@ -7,9 +7,9 @@ using Xunit;
 public class FishTests
 {
     private const string Json = @"{""fish"":[
-      {""id"":""Reelbug A"",""sheet"":""Bay"",""key"":""A""},
-      {""id"":""Reelbug B"",""sheet"":""Bay"",""key"":""B""},
-      {""id"":""Reelbug C"",""sheet"":""Bay"",""key"":""C""}]}";
+      {""id"":""Reelbug A"",""sheet"":""Bay"",""key"":""A"",""zone"":""Deep"",""lure"":""standard""},
+      {""id"":""Reelbug B"",""sheet"":""Bay"",""key"":""B"",""zone"":""Marsh"",""lure"":""lava""},
+      {""id"":""Reelbug C"",""sheet"":""Bay"",""key"":""C"",""zone"":""Deep"",""lure"":""standard""}]}";
 
     [Fact]
     public void ItCountsWhatTheSaveHas()
@@ -48,6 +48,23 @@ public class FishTests
         var path = System.IO.Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "data", "fish.json");
 
         Assert.Equal(60, FishList.Load(System.IO.File.ReadAllText(path)).Count(id => false).Total);
+    }
+
+    [Fact]
+    public void TheMissingAreGroupedByZoneWithTheBiggestFirst()
+    {
+        var count = FishList.Load(Json).Count(id => false);
+
+        Assert.Equal("Missing: Deep (2), Marsh (1)", Texts.English.FishMissingByZone(count, 5));
+        Assert.Equal("Faltan: Deep (2) y 1 más", Texts.Spanish.FishMissingByZone(count, 1));
+    }
+
+    [Fact]
+    public void ACaughtFishLeavesItsZoneOutOfTheList()
+    {
+        var count = FishList.Load(Json).Count(id => id == "Reelbug B");
+
+        Assert.Equal("Missing: Deep (2)", Texts.English.FishMissingByZone(count, 5));
     }
 
     [Fact]

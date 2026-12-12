@@ -3,302 +3,422 @@
   {
    "id": "Reelbug Angel",
    "sheet": "Bay",
-   "key": "INV_NAME_RB_ANGEL"
+   "key": "INV_NAME_RB_ANGEL",
+   "zone": "High Halls",
+   "lure": "standard"
   },
   {
    "id": "Reelbug Blue Jelly",
    "sheet": "Bay",
-   "key": "INV_NAME_RB_BLUEJELLY"
+   "key": "INV_NAME_RB_BLUEJELLY",
+   "zone": "Drowned Depths",
+   "lure": "lifeblood"
   },
   {
    "id": "Reelbug Blue Prawn",
    "sheet": "Bay",
-   "key": "INV_NAME_RB_BLUEPRAWN"
+   "key": "INV_NAME_RB_BLUEPRAWN",
+   "zone": "Storm Cursed Gamorga",
+   "lure": "lifeblood"
   },
   {
    "id": "Reelbug Blue Tock",
    "sheet": "Bay",
-   "key": "INV_NAME_RB_BLUETOCK"
+   "key": "INV_NAME_RB_BLUETOCK",
+   "zone": "Storm Cursed Gamorga",
+   "lure": "lifeblood"
   },
   {
    "id": "Reelbug Bone Basic",
    "sheet": "Bay",
-   "key": "INV_NAME_RB_BONEBASIC"
+   "key": "INV_NAME_RB_BONEBASIC",
+   "zone": "The Marrow",
+   "lure": "lava"
   },
   {
    "id": "Reelbug Bone Urchin",
    "sheet": "Bay",
-   "key": "INV_NAME_RB_BONEURCHIN"
+   "key": "INV_NAME_RB_BONEURCHIN",
+   "zone": "Far Fields",
+   "lure": "standard"
   },
   {
    "id": "Reelbug Bone Worm",
    "sheet": "Bay",
-   "key": "INV_NAME_RB_BONEWORM"
+   "key": "INV_NAME_RB_BONEWORM",
+   "zone": "The Marrow",
+   "lure": "lava"
   },
   {
    "id": "Reelbug Bone Worm Tiny",
    "sheet": "Bay",
-   "key": "INV_NAME_RB_BONEWORM_TINY"
+   "key": "INV_NAME_RB_BONEWORM_TINY",
+   "zone": "The Marrow",
+   "lure": "lava"
   },
   {
    "id": "Reelbug Cauldron Bug",
    "sheet": "Bay",
-   "key": "INV_NAME_RB_CAULDRONBUG"
+   "key": "INV_NAME_RB_CAULDRONBUG",
+   "zone": "Underworks",
+   "lure": "standard"
   },
   {
    "id": "Reelbug Chunky",
    "sheet": "Bay",
-   "key": "INV_NAME_RB_CHUNKY"
+   "key": "INV_NAME_RB_CHUNKY",
+   "zone": "Greymoor",
+   "lure": "standard"
   },
   {
    "id": "Reelbug Cloverleaf",
    "sheet": "Bay",
-   "key": "INV_NAME_RB_CLOVERLEAF"
+   "key": "INV_NAME_RB_CLOVERLEAF",
+   "zone": "Memorium",
+   "lure": "standard"
   },
   {
    "id": "Reelbug Coralnut",
    "sheet": "Bay",
-   "key": "INV_NAME_RB_CORALNUT"
+   "key": "INV_NAME_RB_CORALNUT",
+   "zone": "The Slab",
+   "lure": "standard"
   },
   {
    "id": "Reelbug Cucumber",
    "sheet": "Bay",
-   "key": "INV_NAME_RB_CUCUMBER"
+   "key": "INV_NAME_RB_CUCUMBER",
+   "zone": "Saltbreak Manor",
+   "lure": "standard"
   },
   {
    "id": "Reelbug Deep Fly",
    "sheet": "Bay",
-   "key": "INV_NAME_RB_DEEPFLY"
+   "key": "INV_NAME_RB_DEEPFLY",
+   "zone": "Drowned Depths",
+   "lure": "standard"
   },
   {
    "id": "Reelbug Deep Jelly",
    "sheet": "Bay",
-   "key": "INV_NAME_RB_DEEPJELLY"
+   "key": "INV_NAME_RB_DEEPJELLY",
+   "zone": "Storm Cursed Gamorga",
+   "lure": "lifeblood"
   },
   {
    "id": "Reelbug Deep Worm",
    "sheet": "Bay",
-   "key": "INV_NAME_RB_DEEPWORM"
+   "key": "INV_NAME_RB_DEEPWORM",
+   "zone": "Drowned Depths",
+   "lure": "lifeblood"
   },
   {
    "id": "Reelbug Dragonfly",
    "sheet": "Bay",
-   "key": "INV_NAME_RB_DRAGONFLY"
+   "key": "INV_NAME_RB_DRAGONFLY",
+   "zone": "Moss Grotto",
+   "lure": "standard"
   },
   {
    "id": "Reelbug Flit",
    "sheet": "Bay",
-   "key": "INV_NAME_RB_FLIT"
+   "key": "INV_NAME_RB_FLIT",
+   "zone": "Saltbreak Manor",
+   "lure": "standard"
   },
   {
    "id": "Reelbug Gold Spindle",
    "sheet": "Bay",
-   "key": "INV_NAME_RB_GOLDSPINDLE"
+   "key": "INV_NAME_RB_GOLDSPINDLE",
+   "zone": "High Halls",
+   "lure": "standard"
   },
   {
    "id": "Reelbug Goldsack",
    "sheet": "Bay",
-   "key": "INV_NAME_RB_GOLDSACK"
+   "key": "INV_NAME_RB_GOLDSACK",
+   "zone": "Bilewater",
+   "lure": "standard"
   },
   {
    "id": "Reelbug Gourd",
    "sheet": "Bay",
-   "key": "INV_NAME_RB_GOURD"
+   "key": "INV_NAME_RB_GOURD",
+   "zone": "Putrified Ducts",
+   "lure": "standard"
   },
   {
    "id": "Reelbug Grand Iceflake",
    "sheet": "Bay",
-   "key": "INV_NAME_RB_ICEFLAKEGRAND"
+   "key": "INV_NAME_RB_ICEFLAKEGRAND",
+   "zone": "Mount Fay",
+   "lure": "standard"
   },
   {
    "id": "Reelbug Grand Jelly",
    "sheet": "Bay",
-   "key": "INV_NAME_RB_JELLYGRAND"
+   "key": "INV_NAME_RB_JELLYGRAND",
+   "zone": "Drowned Depths",
+   "lure": "lifeblood"
   },
   {
    "id": "Reelbug Greyrag",
    "sheet": "Bay",
-   "key": "INV_NAME_RB_GREYRAG"
+   "key": "INV_NAME_RB_GREYRAG",
+   "zone": "Greymoor",
+   "lure": "standard"
   },
   {
    "id": "Reelbug Hermit Basic",
    "sheet": "Bay",
-   "key": "INV_NAME_RB_HERMITBASIC"
+   "key": "INV_NAME_RB_HERMITBASIC",
+   "zone": "Sharpshoal Reef",
+   "lure": "standard"
   },
   {
    "id": "Reelbug Hermit Pod",
    "sheet": "Bay",
-   "key": "INV_NAME_RB_HERMITPOD"
+   "key": "INV_NAME_RB_HERMITPOD",
+   "zone": "Sharpshoal Reef",
+   "lure": "standard"
   },
   {
    "id": "Reelbug Hermit Point",
    "sheet": "Bay",
-   "key": "INV_NAME_RB_HERMITPOINT"
+   "key": "INV_NAME_RB_HERMITPOINT",
+   "zone": "Sharpshoal Reef",
+   "lure": "standard"
   },
   {
    "id": "Reelbug Iceflake",
    "sheet": "Bay",
-   "key": "INV_NAME_RB_ICEFLAKE"
+   "key": "INV_NAME_RB_ICEFLAKE",
+   "zone": "Mount Fay",
+   "lure": "standard"
   },
   {
    "id": "Reelbug Iceshard",
    "sheet": "Bay",
-   "key": "INV_NAME_RB_ICESHARD"
+   "key": "INV_NAME_RB_ICESHARD",
+   "zone": "Mount Fay",
+   "lure": "standard"
   },
   {
    "id": "Reelbug Jelly",
    "sheet": "Bay",
-   "key": "INV_NAME_RB_JELLY"
+   "key": "INV_NAME_RB_JELLY",
+   "zone": "Drowned Depths",
+   "lure": "standard"
   },
   {
    "id": "Reelbug Kelp Jelly",
    "sheet": "Bay",
-   "key": "INV_NAME_RB_KELP_JELLY"
+   "key": "INV_NAME_RB_KELP_JELLY",
+   "zone": "Drowned Depths",
+   "lure": "standard"
   },
   {
    "id": "Reelbug Kite",
    "sheet": "Bay",
-   "key": "INV_NAME_RB_KITE"
+   "key": "INV_NAME_RB_KITE",
+   "zone": "Shellwood",
+   "lure": "standard"
   },
   {
    "id": "Reelbug Long Kite",
    "sheet": "Bay",
-   "key": "INV_NAME_RB_LONGKITE"
+   "key": "INV_NAME_RB_LONGKITE",
+   "zone": "Putrified Ducts",
+   "lure": "standard"
   },
   {
    "id": "Reelbug Mosquito Larva",
    "sheet": "Bay",
-   "key": "INV_NAME_RB_MOSQUITO"
+   "key": "INV_NAME_RB_MOSQUITO",
+   "zone": "Bilewater",
+   "lure": "standard"
   },
   {
    "id": "Reelbug Mosquito Spit Larva",
    "sheet": "Bay",
-   "key": "INV_NAME_RB_MOSQUITO_SPIT"
+   "key": "INV_NAME_RB_MOSQUITO_SPIT",
+   "zone": "Putrified Ducts",
+   "lure": "standard"
   },
   {
    "id": "Reelbug Moss",
    "sheet": "Bay",
-   "key": "INV_NAME_RB_MOSS"
+   "key": "INV_NAME_RB_MOSS",
+   "zone": "Moss Grotto",
+   "lure": "standard"
   },
   {
    "id": "Reelbug Muckbaby",
    "sheet": "Bay",
-   "key": "INV_NAME_RB_MUCKBABY"
+   "key": "INV_NAME_RB_MUCKBABY",
+   "zone": "Bilewater",
+   "lure": "standard"
   },
   {
    "id": "Reelbug Mucklip",
    "sheet": "Bay",
-   "key": "INV_NAME_RB_MUCKLIP"
+   "key": "INV_NAME_RB_MUCKLIP",
+   "zone": "Bilewater",
+   "lure": "standard"
   },
   {
    "id": "Reelbug Pondskater",
    "sheet": "Bay",
-   "key": "INV_NAME_RB_PONDSKATER"
+   "key": "INV_NAME_RB_PONDSKATER",
+   "zone": "Shellwood",
+   "lure": "standard"
   },
   {
    "id": "Reelbug Prawn Baby",
    "sheet": "Bay",
-   "key": "INV_NAME_RB_PRAWNBABY"
+   "key": "INV_NAME_RB_PRAWNBABY",
+   "zone": "Saltbreak Manor",
+   "lure": "standard"
   },
   {
    "id": "Reelbug Red Crab",
    "sheet": "Bay",
-   "key": "INV_NAME_RB_RED_CRAB"
+   "key": "INV_NAME_RB_RED_CRAB",
+   "zone": "The Pillars",
+   "lure": "standard"
   },
   {
    "id": "Reelbug Redleaf",
    "sheet": "Bay",
-   "key": "INV_NAME_RB_REDLEAF"
+   "key": "INV_NAME_RB_REDLEAF",
+   "zone": "Greymoor",
+   "lure": "standard"
   },
   {
    "id": "Reelbug Redwing",
    "sheet": "Bay",
-   "key": "INV_NAME_RB_REDWING"
+   "key": "INV_NAME_RB_REDWING",
+   "zone": "Putrified Ducts",
+   "lure": "standard"
   },
   {
    "id": "Reelbug Rock",
    "sheet": "Bay",
-   "key": "INV_NAME_RB_ROCK"
+   "key": "INV_NAME_RB_ROCK",
+   "zone": "The Marrow",
+   "lure": "lava"
   },
   {
    "id": "Reelbug Rock Glow",
    "sheet": "Bay",
-   "key": "INV_NAME_RB_ROCKGLOW"
+   "key": "INV_NAME_RB_ROCKGLOW",
+   "zone": "Deep Docks",
+   "lure": "lava"
   },
   {
    "id": "Reelbug Sail",
    "sheet": "Bay",
-   "key": "INV_NAME_RB_SAIL"
+   "key": "INV_NAME_RB_SAIL",
+   "zone": "Far Fields",
+   "lure": "standard"
   },
   {
    "id": "Reelbug Scuttler",
    "sheet": "Bay",
-   "key": "INV_NAME_RB_SCUTTLER"
+   "key": "INV_NAME_RB_SCUTTLER",
+   "zone": "Shellwood",
+   "lure": "standard"
   },
   {
    "id": "Reelbug Sea Crab",
    "sheet": "Bay",
-   "key": "INV_NAME_RB_SEA_CRAB"
+   "key": "INV_NAME_RB_SEA_CRAB",
+   "zone": "Clambite Cove",
+   "lure": "standard"
   },
   {
    "id": "Reelbug Sea Slug",
    "sheet": "Bay",
-   "key": "INV_NAME_RB_SEASLUG"
+   "key": "INV_NAME_RB_SEASLUG",
+   "zone": "Drowned Depths",
+   "lure": "standard"
   },
   {
    "id": "Reelbug Seahorse",
    "sheet": "Bay",
-   "key": "INV_NAME_RB_SEAHORSE"
+   "key": "INV_NAME_RB_SEAHORSE",
+   "zone": "Drowned Depths",
+   "lure": "standard"
   },
   {
    "id": "Reelbug Servitor",
    "sheet": "Bay",
-   "key": "INV_NAME_RB_SERVITOR"
+   "key": "INV_NAME_RB_SERVITOR",
+   "zone": "Weavenest Atla",
+   "lure": "standard"
   },
   {
    "id": "Reelbug Shardswimmer",
    "sheet": "Bay",
-   "key": "INV_NAME_RB_SHARDSWIMMER"
+   "key": "INV_NAME_RB_SHARDSWIMMER",
+   "zone": "Far Fields",
+   "lure": "lava"
   },
   {
    "id": "Reelbug Spindle",
    "sheet": "Bay",
-   "key": "INV_NAME_RB_SPINDLE"
+   "key": "INV_NAME_RB_SPINDLE",
+   "zone": "The Pillars",
+   "lure": "standard"
   },
   {
    "id": "Reelbug Stick Insect",
    "sheet": "Bay",
-   "key": "INV_NAME_RB_STICKINSECT"
+   "key": "INV_NAME_RB_STICKINSECT",
+   "zone": "Shellwood",
+   "lure": "standard"
   },
   {
    "id": "Reelbug Swamp Worm",
    "sheet": "Bay",
-   "key": "INV_NAME_RB_SWAMPWORM"
+   "key": "INV_NAME_RB_SWAMPWORM",
+   "zone": "Bilewater",
+   "lure": "standard"
   },
   {
    "id": "Reelbug Tar Slug",
    "sheet": "Bay",
-   "key": "INV_NAME_RB_TARSLUG"
+   "key": "INV_NAME_RB_TARSLUG",
+   "zone": "Deep Docks",
+   "lure": "lava"
   },
   {
    "id": "Reelbug Urchin",
    "sheet": "Bay",
-   "key": "INV_NAME_RB_URCHIN"
+   "key": "INV_NAME_RB_URCHIN",
+   "zone": "The Salty Shell",
+   "lure": "standard"
   },
   {
    "id": "Reelbug White Flit",
    "sheet": "Bay",
-   "key": "INV_NAME_RB_WHITEFLIT"
+   "key": "INV_NAME_RB_WHITEFLIT",
+   "zone": "Putrified Ducts",
+   "lure": "standard"
   },
   {
    "id": "Reelbug Wispcroak",
    "sheet": "Bay",
-   "key": "INV_NAME_RB_WISPCROAK"
+   "key": "INV_NAME_RB_WISPCROAK",
+   "zone": "Wisp Thicket",
+   "lure": "standard"
   },
   {
    "id": "Reelbug Worm",
    "sheet": "Bay",
-   "key": "INV_NAME_RB_WORM"
+   "key": "INV_NAME_RB_WORM",
+   "zone": "Drowned Depths",
+   "lure": "standard"
   }
  ]
 }
