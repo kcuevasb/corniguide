@@ -29,7 +29,7 @@ class MaskTests(unittest.TestCase):
     def test_a_shard_belongs_to_the_area_that_holds_it(self):
         found = masks(GRAPH, [piece("crawl_02", 12, 98)])
 
-        self.assertEqual([{"id": "mask:Crawl_02", "scene": "Crawl_02", "node": "a/high",
+        self.assertEqual([{"id": "mask:Crawl_02", "scene": "Crawl_02", "node": "a/high", "x": 12, "y": 98,
                            "saved": [["Crawl_02", "Heart Piece"]]}], found)
 
     def test_outside_every_area_it_is_the_nearest(self):
@@ -70,6 +70,8 @@ class DataTests(unittest.TestCase):
         for item in items:
             self.assertEqual(item["scene"], nodes[item["node"]]["scene"], item["id"])
             self.assertTrue(item["saved"], item["id"])
+            self.assertIn("x", item)
+            self.assertIn("y", item)
 
 
 if __name__ == "__main__":

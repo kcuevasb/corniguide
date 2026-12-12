@@ -9,7 +9,9 @@
      "Heart Piece"
     ]
    ],
-   "scene": "Bone_East_20"
+   "scene": "Bone_East_20",
+   "x": 95.13,
+   "y": 12.18
   },
   {
    "id": "mask:Bone_East_LavaChallenge (1)",
@@ -20,7 +22,9 @@
      "Heart Piece (1)"
     ]
    ],
-   "scene": "Bone_East_LavaChallenge"
+   "scene": "Bone_East_LavaChallenge",
+   "x": 23.47,
+   "y": 277.85
   },
   {
    "id": "mask:Coral_19b",
@@ -31,7 +35,9 @@
      "Heart Piece"
     ]
    ],
-   "scene": "Coral_19b"
+   "scene": "Coral_19b",
+   "x": 74.86,
+   "y": 109.02
   },
   {
    "id": "mask:Crawl_02",
@@ -42,7 +48,9 @@
      "Heart Piece"
     ]
    ],
-   "scene": "Crawl_02"
+   "scene": "Crawl_02",
+   "x": 22.23,
+   "y": 4.84
   },
   {
    "id": "mask:Dock_08",
@@ -53,7 +61,9 @@
      "Heart Piece"
     ]
    ],
-   "scene": "Dock_08"
+   "scene": "Dock_08",
+   "x": 50.17,
+   "y": 22.04
   },
   {
    "id": "mask:Library_05",
@@ -64,7 +74,9 @@
      "Heart Piece"
     ]
    ],
-   "scene": "Library_05"
+   "scene": "Library_05",
+   "x": 16.84,
+   "y": 71.22
   },
   {
    "id": "mask:Peak_04c",
@@ -75,7 +87,9 @@
      "Heart Piece"
     ]
    ],
-   "scene": "Peak_04c"
+   "scene": "Peak_04c",
+   "x": 67.63,
+   "y": 27.43
   },
   {
    "id": "mask:Peak_06",
@@ -86,7 +100,9 @@
      "Heart Piece"
     ]
    ],
-   "scene": "Peak_06"
+   "scene": "Peak_06",
+   "x": 28.12,
+   "y": 226.3
   },
   {
    "id": "mask:Shadow_13",
@@ -97,7 +113,9 @@
      "Heart Piece"
     ]
    ],
-   "scene": "Shadow_13"
+   "scene": "Shadow_13",
+   "x": 309.27,
+   "y": 63.56
   },
   {
    "id": "mask:Shellwood_14",
@@ -108,7 +126,9 @@
      "Heart Piece"
     ]
    ],
-   "scene": "Shellwood_14"
+   "scene": "Shellwood_14",
+   "x": 127.89,
+   "y": 12.67
   },
   {
    "id": "mask:Slab_17",
@@ -119,7 +139,9 @@
      "Heart Piece"
     ]
    ],
-   "scene": "Slab_17"
+   "scene": "Slab_17",
+   "x": 19.24,
+   "y": 69.74
   },
   {
    "id": "mask:Song_09",
@@ -130,7 +152,9 @@
      "Heart Piece"
     ]
    ],
-   "scene": "Song_09"
+   "scene": "Song_09",
+   "x": 41.56,
+   "y": 43.85
   },
   {
    "id": "mask:Weave_05b",
@@ -141,7 +165,9 @@
      "Heart Piece"
     ]
    ],
-   "scene": "Weave_05b"
+   "scene": "Weave_05b",
+   "x": 159.07,
+   "y": 28.71
   },
   {
    "id": "mask:Wisp_07",
@@ -152,7 +178,9 @@
      "Heart Piece"
     ]
    ],
-   "scene": "Wisp_07"
+   "scene": "Wisp_07",
+   "x": 251.41,
+   "y": 24.9
   }
  ]
 }

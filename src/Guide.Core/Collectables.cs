@@ -12,6 +12,9 @@ namespace Guide.Core
         public string Scene;
         public string Node;
 
+        /// <summary>Where it lies in its room, to put a dot on it.</summary>
+        public double? X, Y;
+
         /// <summary>Room name and object name the save remembers it by; all must be set.</summary>
         public List<List<string>> Saved;
     }

@@ -60,7 +60,7 @@ def masks(graph, rows):
         # With two shards in a room the map's place could belong to either.
         place = known_place(graph, scene) if alone[scene] == 1 else None
         found.append({"id": f"mask:{scene}{suffix}", "scene": scene, "node": place or area_of(nodes, row)["id"],
-                      "saved": [[scene, row["name"]]]})
+                      "x": round(row["x"], 2), "y": round(row["y"], 2), "saved": [[scene, row["name"]]]})
     return sorted(found, key=lambda item: item["id"])
 
 

@@ -21,6 +21,9 @@ namespace Guide.Core
         /// <summary>A fight on the way that is proving too hard and has a way round it.</summary>
         public string OfferEventId;
 
+        /// <summary>Where to put a dot on the collectible, when it lies in this room.</summary>
+        public double? MarkX, MarkY;
+
         /// <summary>True while the route goes round a fight the player chose to leave.</summary>
         public bool Avoiding;
 
@@ -69,8 +72,14 @@ namespace Guide.Core
 
             if (collect != null)
             {
-                step = Nearest(collect, Search, texts, guidance);
-                if (step == null) return guidance;
+                var shard = Nearest(collect, Search, texts, guidance);
+                if (shard == null) return guidance;
+                step = shard.Step;
+                if (shard.Scene == scene && shard.X.HasValue && shard.Y.HasValue)
+                {
+                    guidance.MarkX = shard.X;
+                    guidance.MarkY = shard.Y;
+                }
                 guidance.What = step.What;
                 guidance.Where = step.Where;
                 guidance.Emblem = step.Kind;
@@ -105,6 +114,14 @@ namespace Guide.Core
                 if (tough != null && IsFight(pending.Kind) && tough(pending.Id)
                     && From(guidance.Node, step.Node, new HashSet<string>(left) { pending.Id }) != null)
                     guidance.OfferEventId = pending.Id;
+            }
+
+            // How far it is, in rooms: only when nothing has to be done first.
+            if (collect != null && route.PendingEventId == null)
+            {
+                var rooms = route.Path.Count(edge => edge.ExitScene != null);
+                guidance.What += " · " + (rooms == 0 ? texts.InThisRoom
+                    : rooms == 1 ? texts.OneRoomLeft : string.Format(texts.RoomsLeft, rooms));
             }
 
             guidance.ExitScene = route.NextExitScene;
@@ -199,7 +216,7 @@ namespace Guide.Core
         /// The mask shard the fewest steps away; null, with the answer in the guidance, when
         /// none is left or none can be reached with what the player can do.
         /// </summary>
-        private static Step Nearest(Collect collect, Func<string, ISet<string>, Route> search, Texts texts,
+        private static Picked Nearest(Collect collect, Func<string, ISet<string>, Route> search, Texts texts,
             Guidance guidance)
         {
             Shard best = null;
@@ -224,11 +241,22 @@ namespace Guide.Core
                 return null;
             }
 
-            return new Step
+            return new Picked
             {
-                Id = best.Id, What = texts.MaskShard, Where = InArea(best.Node, texts).Trim(),
-                Node = best.Node, Kind = "ability"
+                Scene = best.Scene, X = best.X, Y = best.Y,
+                Step = new Step
+                {
+                    Id = best.Id, What = texts.MaskShard, Where = InArea(best.Node, texts).Trim(),
+                    Node = best.Node, Kind = "ability"
+                }
             };
+        }
+
+        private sealed class Picked
+        {
+            public Step Step;
+            public string Scene;
+            public double? X, Y;
         }
 
         /// <summary>The kinds of event the player can die at again and again.</summary>

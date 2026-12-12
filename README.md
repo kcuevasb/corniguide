@@ -106,7 +106,7 @@ In game: **Options > Mods > Shakraguide**. You can turn the guide off, pick its 
 | Story only (default) | The next story objective |
 | Only masks | The nearest mask shard your save does not have, among those you can reach with what you can do now |
 
-In "Only masks" the guide knows the 14 shards the game keeps in the world, each saved on its own. The ones from shops, quests and races are not pointed at yet. The other kinds (spool fragments, crests, tools) and a 100 % route are not built yet.
+In "Only masks" the panel says how many rooms are left to cross ("Mask shard · 3 rooms"), counting down as you go, and in the room that holds the shard a pulsing white dot sits on it. The count is rooms of the map, not steps. The guide knows the 14 shards the game keeps in the world, each saved on its own. The ones from shops, quests and races are not pointed at yet. The other kinds (spool fragments, crests, tools) and a 100 % route are not built yet.
 
 | Style | Look |
 |-------|------|

@@ -44,6 +44,13 @@ them up one by one. The menu should offer "story", "only masks", and later the o
 - Not installed, not seen in play.
 - Route: inline.
 
+## Follow-up asked by the owner (2026-12-12)
+
+- Panel shows the rooms left to cross, counting down; a dot marks the shard in its own room.
+- Rooms, not steps: the map has no distances between rooms. Dot is drawn in code, no picture.
+- Marking on the game's own map screen: not done; its pins live in the save, which the mod never writes.
+- Tests seen failing first; 220 C# and 61 Python pass; compiles with 0 warnings. Not installed.
+
 ## Not included
 
 Spool fragments, crests, tools, "100 %", shard sources without a world object.

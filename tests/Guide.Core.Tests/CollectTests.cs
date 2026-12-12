@@ -12,11 +12,12 @@ public class CollectTests
     private static readonly Graph Map = Graph.Load(@"{
       ""nodes"":[
         {""id"":""r/start"",""scene"":""A""},{""id"":""r/near"",""scene"":""B""},
-        {""id"":""r/far"",""scene"":""C""},{""id"":""r/gated"",""scene"":""D""}],
+        {""id"":""r/far"",""scene"":""C""},{""id"":""r/gated"",""scene"":""D""},{""id"":""r/here"",""scene"":""A""}],
       ""edges"":[
         {""from"":""r/start"",""to"":""r/near"",""exitScene"":""B"",""any"":[[]]},
         {""from"":""r/near"",""to"":""r/far"",""exitScene"":""C"",""any"":[[]]},
-        {""from"":""r/start"",""to"":""r/gated"",""exitScene"":""D"",""any"":[[""dash""]]}],
+        {""from"":""r/start"",""to"":""r/gated"",""exitScene"":""D"",""any"":[[""dash""]]},
+        {""from"":""r/start"",""to"":""r/here"",""exitScene"":null,""any"":[[]]}],
       ""events"":[]}");
 
     private static readonly ObjectiveList Story = ObjectiveList.Load(
@@ -24,7 +25,8 @@ public class CollectTests
 
     private static Collectables Shards(params string[] nodes) => Collectables.Load(
         @"{""masks"":[" + string.Join(",", nodes.Select((node, i) =>
-            @"{""id"":""mask:" + node + @""",""scene"":""X"",""node"":""r/" + node + @""",""saved"":[[""S" + node + @""",""Heart Piece""]]}")) + "]}");
+            @"{""id"":""mask:" + node + @""",""scene"":""" + (node == "here" ? "A" : "X") + @""",""node"":""r/" + node
+            + @""",""x"":12.5,""y"":7,""saved"":[[""S" + node + @""",""Heart Piece""]]}")) + "]}");
 
     private static Guidance Guide(Collectables shards, Func<string, string, bool> taken = null,
         Func<string, object> read = null, string from = "r/start", Texts texts = null) =>
@@ -37,7 +39,26 @@ public class CollectTests
         var guidance = Guide(Shards("far", "near"));
 
         Assert.Equal("B", guidance.ExitScene);
-        Assert.Equal(Texts.Spanish.MaskShard, guidance.What);
+        Assert.Equal(Texts.Spanish.MaskShard + " · 1 sala", guidance.What);
+    }
+
+    [Fact]
+    public void ItSaysHowManyRoomsAreLeft()
+    {
+        Assert.Equal(Texts.Spanish.MaskShard + " · 2 salas", Guide(Shards("far")).What);
+        Assert.Equal(Texts.English.MaskShard + " · 2 rooms", Guide(Shards("far"), texts: Texts.English).What);
+        Assert.Equal(Texts.Chinese.MaskShard + " · 2 个房间", Guide(Shards("far"), texts: Texts.Chinese).What);
+        Assert.Equal(Texts.Spanish.MaskShard + " · en esta sala", Guide(Shards("here")).What);
+    }
+
+    [Fact]
+    public void ADotMarksTheShardOnlyInItsOwnRoom()
+    {
+        var inRoom = Guide(Shards("here"));
+        Assert.Equal(12.5, inRoom.MarkX);
+        Assert.Equal(7, inRoom.MarkY);
+
+        Assert.Null(Guide(Shards("near")).MarkX);
     }
 
     [Fact]
@@ -46,7 +67,7 @@ public class CollectTests
         var guidance = Guide(Shards("near", "far"), (scene, id) => scene == "Snear");
 
         Assert.Equal("B", guidance.ExitScene); // still on the way to far
-        Assert.Equal(Texts.Spanish.MaskShard, guidance.What);
+        Assert.StartsWith(Texts.Spanish.MaskShard, guidance.What);
     }
 
     [Fact]
@@ -90,7 +111,9 @@ public class CollectTests
         {
             Assert.Equal(texts.NoMasksLeft, Guide(Shards("near"), (s, i) => true, texts: texts).What);
             Assert.Equal(texts.MasksOutOfReach, Guide(Shards("gated"), texts: texts).What);
-            Assert.Equal(texts.MaskShard, Guide(Shards("near"), texts: texts).What);
+            Assert.StartsWith(texts.MaskShard, Guide(Shards("near"), texts: texts).What);
+            Assert.False(string.IsNullOrWhiteSpace(texts.RoomsLeft) || string.IsNullOrWhiteSpace(texts.OneRoomLeft)
+                || string.IsNullOrWhiteSpace(texts.InThisRoom), texts.Code);
             Assert.False(string.IsNullOrWhiteSpace(texts.OnlyMasks), texts.Code);
         }
     }

@@ -440,6 +440,26 @@ namespace Guide.Plugin
         private static string Point(Vector2 point) =>
             "(" + Mathf.RoundToInt(point.x) + ", " + Mathf.RoundToInt(point.y) + ")";
 
+        /// <summary>A pulsing dot on the collectible, while it is in the room in play.</summary>
+        private void DrawMark()
+        {
+            if (!guidance.MarkX.HasValue || !guidance.MarkY.HasValue) return;
+            if (!GameState.TryGetScreenPoint(new Vector2((float)guidance.MarkX.Value, (float)guidance.MarkY.Value),
+                out var at)) return;
+            var size = Screen.height * 0.018f;
+            var pulse = 1 + 0.35f * Mathf.Sin(Time.unscaledTime * 4f);
+            var previous = GUI.color;
+            // A soft ring that breathes, and a steady dot in the middle.
+            GUI.color = new Color(1f, 1f, 1f, 0.35f);
+            GUI.DrawTexture(Ring(at, size * 2.2f * pulse), Dot.Texture);
+            GUI.color = new Color(0.96f, 0.96f, 0.94f, 0.95f);
+            GUI.DrawTexture(Ring(at, size), Dot.Texture);
+            GUI.color = previous;
+        }
+
+        private static Rect Ring(Vector2 centre, float side) =>
+            new Rect(centre.x - side / 2, centre.y - side / 2, side, side);
+
         private void OnGUI()
         {
             if (Event.current.type != EventType.Repaint) return;
@@ -467,6 +487,7 @@ namespace Guide.Plugin
             }
             if (guidance == null) return;
             needle.Draw();
+            DrawMark();
             // The game keeps no record of these steps that the mod can read, so the player says.
             var place = guidance.PendingEventId == null ? guidance.Where
                 : guidance.Where + " (" + doneKey.Value + ": " + Words.Done + ")";

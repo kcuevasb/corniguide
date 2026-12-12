@@ -43,6 +43,18 @@ namespace Guide.Plugin
             }
         }
 
+        /// <summary>Where a point of the room is on the screen, in GUI pixels; false when out of sight.</summary>
+        public static bool TryGetScreenPoint(Vector2 world, out Vector2 screen)
+        {
+            screen = default;
+            var camera = GameCameras.SilentInstance?.mainCamera;
+            if (camera == null) return false;
+            var point = camera.WorldToScreenPoint(new Vector3(world.x, world.y, 0f));
+            if (point.z < 0) return false;
+            screen = new Vector2(point.x, Screen.height - point.y);
+            return true;
+        }
+
         /// <summary>True from the moment Hornet is killed until the game brings her back.</summary>
         public static bool HeroDead => hero != null && hero.cState.dead;
 
