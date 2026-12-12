@@ -422,6 +422,8 @@ namespace Guide.Plugin
             try
             {
                 play?.Add("save fishing: " + SaveDump.Fields(data, "Reel|Fish|Linecaster|Lure|Angler|Catch|Caught"));
+                // Where a caught fish may be kept: the inventory of things collected, and where the submarine is.
+                play?.Add("save collectables: " + SaveDump.Fields(data, "^(Collectables|BaySubmersibleLocation)$", 9000));
             }
             catch (System.Exception failure)
             {

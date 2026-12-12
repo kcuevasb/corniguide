@@ -14,10 +14,10 @@ namespace Guide.Plugin
     internal static class SaveDump
     {
         private const BindingFlags Members = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
-        private const int MaxDepth = 4, MaxItems = 80, MaxLength = 6000;
+        private const int MaxDepth = 4, MaxItems = 200;
 
         /// <summary>Every PlayerData field whose name matches, with its value.</summary>
-        public static string Fields(object data, string pattern)
+        public static string Fields(object data, string pattern, int maxLength = 6000)
         {
             var match = new Regex(pattern, RegexOptions.IgnoreCase);
             var text = new StringBuilder();
@@ -27,10 +27,10 @@ namespace Guide.Plugin
                 text.Append(field.Name).Append(" = ");
                 Write(text, Read(field, data), 0);
                 text.Append("; ");
-                if (text.Length > MaxLength) break;
+                if (text.Length > maxLength) break;
             }
 
-            return text.Length > MaxLength ? text.ToString(0, MaxLength) + "..." : text.ToString();
+            return text.Length > maxLength ? text.ToString(0, maxLength) + "..." : text.ToString();
         }
 
         private static object Read(FieldInfo field, object owner)
@@ -41,7 +41,7 @@ namespace Guide.Plugin
 
         private static void Write(StringBuilder text, object value, int depth)
         {
-            if (text.Length > MaxLength) return;
+            if (text.Length > 20000) return;
             if (value == null) { text.Append("null"); return; }
             var type = value.GetType();
             if (value is string || type.IsPrimitive || type.IsEnum) { text.Append(value); return; }
