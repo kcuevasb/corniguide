@@ -34,6 +34,13 @@ namespace Guide.Core
     {
         public const string Masks_ = "masks", Spools_ = "spools", Tools_ = "tools";
 
+        /// <summary>Stands in the saved list for "ask the game's list of tools", which has no room.</summary>
+        public const string ToolScene = "@tool";
+
+        /// <summary>One way to ask whether something is taken: tools by name, the rest by room and object.</summary>
+        public static Func<string, string, bool> Route(Func<string, string, bool> isSet, Func<string, bool> ownsTool) =>
+            (scene, name) => scene == ToolScene ? ownsTool(name) : isSet(scene, name);
+
         /// <summary>Every kind the list can hold, in the order the menu shows them.</summary>
         public static readonly string[] Kinds = { Masks_, Spools_, Tools_ };
 

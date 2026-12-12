@@ -64,10 +64,6 @@ def pickup(bundle, item, name="Collectable Item Pickup", kind="ToolItemBasic", x
     return {"bundle": bundle, "name": name, "item": item, "kind": kind, "x": x, "y": y, "id": "", "scene": ""}
 
 
-def plain(bundle, name):
-    return {"bundle": bundle, "name": name, "type": "PersistentBoolItem", "x": 1, "y": 1, "id": "", "scene": ""}
-
-
 class SpoolTests(unittest.TestCase):
     def test_only_silk_spools_count(self):
         found = spools(GRAPH, [piece("dock_08", 1, 1, "Silk Spool"), piece("dock_08", 1, 1, "Silk Spool Cage"),
@@ -85,31 +81,27 @@ class SpoolTests(unittest.TestCase):
 
 class ToolTests(unittest.TestCase):
     def test_a_tool_is_the_item_a_pickup_gives(self):
-        found = tools(GRAPH, [pickup("dock_08", "Straight Pin")], [plain("dock_08", "Collectable Item Pickup")])
+        found = tools(GRAPH, [pickup("dock_08", "Straight Pin")])
 
         self.assertEqual("tool:Dock_08:Straight Pin", found[0]["id"])
         self.assertEqual("Straight Pin", found[0]["item"])
-        self.assertEqual([["Dock_08", "Collectable Item Pickup"]], found[0]["saved"])
-        self.assertFalse(found[0]["any"])
+        # The save keeps tools by name in its own list, not as an object of the room.
+        self.assertEqual([["@tool", "Straight Pin"]], found[0]["saved"])
 
     def test_items_that_are_not_tools_are_ignored(self):
-        self.assertEqual([], tools(GRAPH, [pickup("dock_08", "Rosary", kind="CollectableItemBasic")], []))
+        self.assertEqual([], tools(GRAPH, [pickup("dock_08", "Rosary", kind="CollectableItemBasic")]))
 
-    def test_two_pickups_of_one_tool_in_a_room_are_one_tool_taken_by_either(self):
+    def test_two_pickups_of_one_tool_in_a_room_are_one_tool(self):
         found = tools(GRAPH, [pickup("dock_08", "Conch Drill", "Collectable Item Pickup Stand"),
-                              pickup("dock_08", "Conch Drill", "Collectable Item Pickup Fling")],
-                      [plain("dock_08", "Collectable Item Pickup Stand"),
-                       plain("dock_08", "Collectable Item Pickup Fling")])
+                              pickup("dock_08", "Conch Drill", "Collectable Item Pickup Fling")])
 
         self.assertEqual(1, len(found))
-        self.assertTrue(found[0]["any"])
-        self.assertEqual(2, len(found[0]["saved"]))
+        self.assertEqual([["@tool", "Conch Drill"]], found[0]["saved"])
 
-    def test_a_name_the_room_shares_with_another_object_cannot_be_told_apart(self):
-        found = tools(GRAPH, [pickup("dock_08", "Sprintmaster")],
-                      [plain("dock_08", "Collectable Item Pickup"), plain("dock_08", "Collectable Item Pickup")])
+    def test_a_pickup_name_shared_with_other_objects_does_not_matter(self):
+        found = tools(GRAPH, [pickup("dock_08", "Sprintmaster")])
 
-        self.assertEqual([], found)
+        self.assertEqual(["tool:Dock_08:Sprintmaster"], [item["id"] for item in found])
 
 
 class DataTests(unittest.TestCase):

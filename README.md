@@ -111,7 +111,7 @@ In game: **Options > Mods > Shakraguide**. You can turn the guide off, pick its 
 
 In "Only masks" the panel says how many rooms are left to cross ("Mask shard · 3 rooms"), counting down as you go, and in the room that holds the shard a pulsing white dot sits on it. The count is rooms of the map, not steps.
 
-**What is listed:** the 14 mask shards, 13 spool fragments and 28 tools that lie in the world, each saved on its own by the game. **What is not:** goods from shops, rewards from quests and races, crests (no object in the world stands for them) and two rooms the map does not have yet. A tool with two copies in its room counts as taken when either is. Whether the save keeps each one under the name the guide expects has been checked in the game's files, not yet in play: with a route chosen the play report says how many of each kind it read as taken.
+**What is listed:** the 14 mask shards, 13 spool fragments and 31 tools that lie in the world. Masks and spool fragments are objects the game saves on its own; tools are read from the game's own list of tools owned, so a tool counts as taken however you got it. **What is not:** goods from shops, rewards from quests and races, crests (no object in the world stands for them) and two rooms the map does not have yet. With a route chosen the play report says how many of each kind it read as taken.
 
 | Style | Look |
 |-------|------|

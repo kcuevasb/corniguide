@@ -166,12 +166,13 @@ namespace Guide.Plugin
         private Collect Collecting()
         {
             if (routeMode.Value == RouteMode.Story || collectables == null) return null;
+            var taken = Collectables.Route(world.IsSet, GameState.ToolOwned);
             switch (routeMode.Value)
             {
-                case RouteMode.Masks: return new Collect(collectables, world.IsSet, Collectables.Masks_);
-                case RouteMode.Spools: return new Collect(collectables, world.IsSet, Collectables.Spools_);
-                case RouteMode.Tools: return new Collect(collectables, world.IsSet, Collectables.Tools_);
-                default: return new Collect(collectables, world.IsSet);
+                case RouteMode.Masks: return new Collect(collectables, taken, Collectables.Masks_);
+                case RouteMode.Spools: return new Collect(collectables, taken, Collectables.Spools_);
+                case RouteMode.Tools: return new Collect(collectables, taken, Collectables.Tools_);
+                default: return new Collect(collectables, taken);
             }
         }
 

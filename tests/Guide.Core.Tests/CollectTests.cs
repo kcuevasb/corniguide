@@ -164,6 +164,19 @@ public class CollectTests
     }
 
     [Fact]
+    public void ToolsAreAskedOfTheToolListAndEverythingElseOfTheRooms()
+    {
+        var asked = new List<string>();
+        var check = Collectables.Route((scene, id) => { asked.Add(scene + "/" + id); return false; },
+            tool => tool == "Pin");
+
+        Assert.True(check("@tool", "Pin"));
+        Assert.False(check("@tool", "Claw"));
+        Assert.False(check("Dock_08", "Heart Piece"));
+        Assert.Equal(new[] { "Dock_08/Heart Piece" }, asked);
+    }
+
+    [Fact]
     public void ListsWithoutSomeKindsStillLoad()
     {
         Assert.Empty(Collectables.Load(@"{""masks"":[]}").Spools);

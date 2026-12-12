@@ -356,14 +356,13 @@
  ],
  "tools": [
   {
-   "any": false,
    "id": "tool:Ant_21:Curve Claws",
    "item": "Curve Claws",
    "node": "hunter-s-march/hunters-march-treasure-vault#left-of-door",
    "saved": [
     [
-     "Ant_21",
-     "Collectable Item Pickup"
+     "@tool",
+     "Curve Claws"
     ]
    ],
    "scene": "Ant_21",
@@ -371,14 +370,13 @@
    "y": 76.93
   },
   {
-   "any": false,
    "id": "tool:Ant_Merchant:Fractured Mask",
    "item": "Fractured Mask",
    "node": "hunter-s-march/ant-merchant#skarr-shop",
    "saved": [
     [
-     "Ant_Merchant",
-     "Collectable Item Pickup"
+     "@tool",
+     "Fractured Mask"
     ]
    ],
    "scene": "Ant_Merchant",
@@ -386,14 +384,13 @@
    "y": 15.19
   },
   {
-   "any": false,
    "id": "tool:Aqueduct_06:Maggot Charm",
    "item": "Maggot Charm",
    "node": "putrified-ducts/putrified-ducts-path-to-vog#camp",
    "saved": [
     [
-     "Aqueduct_06",
-     "Collectable Item Pickup"
+     "@tool",
+     "Maggot Charm"
     ]
    ],
    "scene": "Aqueduct_06",
@@ -401,14 +398,13 @@
    "y": 8.43
   },
   {
-   "any": false,
    "id": "tool:Arborium_07:Lightning Rod",
    "item": "Lightning Rod",
    "node": "memorium/memorium-voltnest#left",
    "saved": [
     [
-     "Arborium_07",
-     "Collectable Item Pickup Battle"
+     "@tool",
+     "Lightning Rod"
     ]
    ],
    "scene": "Arborium_07",
@@ -416,14 +412,13 @@
    "y": 10.54
   },
   {
-   "any": false,
    "id": "tool:Belltown_08:Wisp Lantern",
    "item": "Wisp Lantern",
    "node": "wisp-thicket/father-of-the-flame-gamer-cave#room",
    "saved": [
     [
-     "Belltown_08",
-     "Lantern Item"
+     "@tool",
+     "Wisp Lantern"
     ]
    ],
    "scene": "Belltown_08",
@@ -431,14 +426,13 @@
    "y": 11.31
   },
   {
-   "any": false,
    "id": "tool:Belltown_Room_shellwood:Harpoon",
    "item": "Harpoon",
    "node": "shellwood/long-pin#room",
    "saved": [
     [
-     "Belltown_Room_shellwood",
-     "Collectable Item Pickup"
+     "@tool",
+     "Harpoon"
     ]
    ],
    "scene": "Belltown_Room_shellwood",
@@ -446,14 +440,13 @@
    "y": 7.07
   },
   {
-   "any": false,
    "id": "tool:Bellway_Peak_02:Revenge Crystal",
    "item": "Revenge Crystal",
    "node": "mount-fay/memory-crystal#end",
    "saved": [
     [
-     "Bellway_Peak_02",
-     "Collectable Item Pickup"
+     "@tool",
+     "Revenge Crystal"
     ]
    ],
    "scene": "Bellway_Peak_02",
@@ -461,14 +454,13 @@
    "y": 9.5
   },
   {
-   "any": false,
    "id": "tool:Bone_12:Straight Pin",
    "item": "Straight Pin",
    "node": "the-marrow/the-marrow-jail#above-grindle-cell",
    "saved": [
     [
-     "Bone_12",
-     "Collectable Item Pickup Pin"
+     "@tool",
+     "Straight Pin"
     ]
    ],
    "scene": "Bone_12",
@@ -476,14 +468,13 @@
    "y": 27.81
   },
   {
-   "any": false,
    "id": "tool:Bone_17:Bone Necklace",
    "item": "Bone Necklace",
    "node": "the-marrow/the-marrow-shaft-side-room#room",
    "saved": [
     [
-     "Bone_17",
-     "Collectable Item Pickup"
+     "@tool",
+     "Bone Necklace"
     ]
    ],
    "scene": "Bone_17",
@@ -491,14 +482,13 @@
    "y": 6.48
   },
   {
-   "any": false,
    "id": "tool:Bone_East_07:Weighted Anklet",
    "item": "Weighted Anklet",
    "node": "far-fields/far-fields-wind-shaft#mort-corpse-platform",
    "saved": [
     [
-     "Bone_East_07",
-     "Collectable Item Pickup"
+     "@tool",
+     "Weighted Anklet"
     ]
    ],
    "scene": "Bone_East_07",
@@ -506,14 +496,13 @@
    "y": 111.33
   },
   {
-   "any": false,
    "id": "tool:Bone_East_22:Curve Claws Upgraded",
    "item": "Curve Claws Upgraded",
    "node": "far-fields/far-fields-target-practice#skarr-target-range",
    "saved": [
     [
-     "Bone_East_22",
-     "Collectable Item Pickup"
+     "@tool",
+     "Curve Claws Upgraded"
     ]
    ],
    "scene": "Bone_East_22",
@@ -521,14 +510,27 @@
    "y": 4.81
   },
   {
-   "any": false,
+   "id": "tool:Bone_East_Weavehome:Sprintmaster",
+   "item": "Sprintmaster",
+   "node": "far-fields/weavenest-cindril#entrance",
+   "saved": [
+    [
+     "@tool",
+     "Sprintmaster"
+    ]
+   ],
+   "scene": "Bone_East_Weavehome",
+   "x": 124.24,
+   "y": 90.55
+  },
+  {
    "id": "tool:Coral_29:Zap Imbuement",
    "item": "Zap Imbuement",
    "node": "sands-of-karak/voltnest#bottom",
    "saved": [
     [
-     "Coral_29",
-     "Collectable Item Pickup"
+     "@tool",
+     "Zap Imbuement"
     ]
    ],
    "scene": "Coral_29",
@@ -536,14 +538,13 @@
    "y": 31.62
   },
   {
-   "any": false,
    "id": "tool:Coral_33:Magnetite Dice",
    "item": "Magnetite Dice",
    "node": "blasted-steps/lumble-the-lucky#room",
    "saved": [
     [
-     "Coral_33",
-     "Collectable Item Pickup"
+     "@tool",
+     "Magnetite Dice"
     ]
    ],
    "scene": "Coral_33",
@@ -551,18 +552,13 @@
    "y": 60.29
   },
   {
-   "any": true,
    "id": "tool:Coral_Tower_01:Conch Drill",
    "item": "Conch Drill",
    "node": "sands-of-karak/coral-tower#main",
    "saved": [
     [
-     "Coral_Tower_01",
-     "Collectable Item Pickup Fling"
-    ],
-    [
-     "Coral_Tower_01",
-     "Collectable Item Pickup Stand"
+     "@tool",
+     "Conch Drill"
     ]
    ],
    "scene": "Coral_Tower_01",
@@ -570,14 +566,13 @@
    "y": 7.31
   },
   {
-   "any": false,
    "id": "tool:Crawl_01:Dead Mans Purse",
    "item": "Dead Mans Purse",
    "node": "wormways/wormways-upper-east#pilgrim-grave",
    "saved": [
     [
-     "Crawl_01",
-     "Collectable Item Pickup - Purse"
+     "@tool",
+     "Dead Mans Purse"
     ]
    ],
    "scene": "Crawl_01",
@@ -585,14 +580,13 @@
    "y": 85.1
   },
   {
-   "any": false,
    "id": "tool:Crawl_01:Shell Satchel",
    "item": "Shell Satchel",
    "node": "wormways/wormways-upper-east#pilgrim-grave",
    "saved": [
     [
-     "Crawl_01",
-     "Collectable Item Pickup - Satchel"
+     "@tool",
+     "Shell Satchel"
     ]
    ],
    "scene": "Crawl_01",
@@ -600,14 +594,13 @@
    "y": 85.1
   },
   {
-   "any": false,
    "id": "tool:Dock_02b:Flintstone",
    "item": "Flintstone",
    "node": "deep-docks/deep-docks-chains-center#flintslate",
    "saved": [
     [
-     "Dock_02b",
-     "Collectable Item Pickup"
+     "@tool",
+     "Flintstone"
     ]
    ],
    "scene": "Dock_02b",
@@ -615,14 +608,13 @@
    "y": 103.54
   },
   {
-   "any": false,
    "id": "tool:Dock_03b:Bell Bind",
    "item": "Bell Bind",
    "node": "far-fields/far-fields-deep-docks-backdoor#platform",
    "saved": [
     [
-     "Dock_03b",
-     "Collectable Item Pickup"
+     "@tool",
+     "Bell Bind"
     ]
    ],
    "scene": "Dock_03b",
@@ -630,14 +622,13 @@
    "y": 107.46
   },
   {
-   "any": false,
    "id": "tool:Dust_Barb:Barbed Wire",
    "item": "Barbed Wire",
    "node": "sinner-s-road/sinner-s-road-spike-basement#lower",
    "saved": [
     [
-     "Dust_Barb",
-     "Collectable Item Pickup"
+     "@tool",
+     "Barbed Wire"
     ]
    ],
    "scene": "Dust_Barb",
@@ -645,14 +636,13 @@
    "y": 4.32
   },
   {
-   "any": false,
    "id": "tool:Greymoor_15b:Tri Pin",
    "item": "Tri Pin",
    "node": "greymoor/greymoor-craw-lake#right-top-craw-nest",
    "saved": [
     [
-     "Greymoor_15b",
-     "Collectable Item Pickup (1)"
+     "@tool",
+     "Tri Pin"
     ]
    ],
    "scene": "Greymoor_15b",
@@ -660,14 +650,13 @@
    "y": 100.36
   },
   {
-   "any": false,
    "id": "tool:Hang_06_bank:Rosary Cannon",
    "item": "Rosary Cannon",
    "node": "high-halls/high-halls-rosary-bank#rosary-dropper",
    "saved": [
     [
-     "Hang_06_bank",
-     "Rosary Cannon Pickup"
+     "@tool",
+     "Rosary Cannon"
     ]
    ],
    "scene": "Hang_06_bank",
@@ -675,14 +664,13 @@
    "y": 16.11
   },
   {
-   "any": false,
    "id": "tool:Hang_17b:Reserve Bind",
    "item": "Reserve Bind",
    "node": "high-halls/high-halls-sentinel-graveyard#room",
    "saved": [
     [
-     "Hang_17b",
-     "Collectable Item Pickup"
+     "@tool",
+     "Reserve Bind"
     ]
    ],
    "scene": "Hang_17b",
@@ -690,14 +678,41 @@
    "y": 4.5
   },
   {
-   "any": false,
+   "id": "tool:Library_13:Dazzle Bind",
+   "item": "Dazzle Bind",
+   "node": "whispering-vaults/trobbio#fight",
+   "saved": [
+    [
+     "@tool",
+     "Dazzle Bind"
+    ]
+   ],
+   "scene": "Library_13",
+   "x": 73.61,
+   "y": 13.23
+  },
+  {
+   "id": "tool:Library_13:Dazzle Bind Upgraded",
+   "item": "Dazzle Bind Upgraded",
+   "node": "whispering-vaults/trobbio#fight",
+   "saved": [
+    [
+     "@tool",
+     "Dazzle Bind Upgraded"
+    ]
+   ],
+   "scene": "Library_13",
+   "x": 73.76,
+   "y": 13.23
+  },
+  {
    "id": "tool:Shadow_11:Quick Sling",
    "item": "Quick Sling",
    "node": "bilewater/bilewater-spike-ball-ceiling-trap-room#upper",
    "saved": [
     [
-     "Shadow_11",
-     "Collectable Item Pickup (1)"
+     "@tool",
+     "Quick Sling"
     ]
    ],
    "scene": "Shadow_11",
@@ -705,14 +720,13 @@
    "y": 84.2
   },
   {
-   "any": false,
    "id": "tool:Under_14:Screw Attack",
    "item": "Screw Attack",
    "node": "underworks/underworks-delvers-drill#room",
    "saved": [
     [
-     "Under_14",
-     "Collectable Item Pickup"
+     "@tool",
+     "Screw Attack"
     ]
    ],
    "scene": "Under_14",
@@ -720,14 +734,13 @@
    "y": 6.71
   },
   {
-   "any": false,
    "id": "tool:Ward_03:Quickbind",
    "item": "Quickbind",
    "node": "whiteward/whiteward-descent-connection#middle-left",
    "saved": [
     [
-     "Ward_03",
-     "Collectable Item Pickup"
+     "@tool",
+     "Quickbind"
     ]
    ],
    "scene": "Ward_03",
@@ -735,14 +748,13 @@
    "y": 32.78
   },
   {
-   "any": false,
    "id": "tool:Weave_03:White Ring",
    "item": "White Ring",
    "node": "weavenest-atla/weavenest-atla-grotto#boss-room",
    "saved": [
     [
-     "Weave_03",
-     "Collectable Item Pickup"
+     "@tool",
+     "White Ring"
     ]
    ],
    "scene": "Weave_03",
@@ -750,14 +762,13 @@
    "y": 28.62
   },
   {
-   "any": false,
    "id": "tool:Weave_14:Silk Snare",
    "item": "Silk Snare",
    "node": "weavenest-atla/weavenest-atla-snare#room",
    "saved": [
     [
-     "Weave_14",
-     "Collectable Item Pickup (1)"
+     "@tool",
+     "Silk Snare"
     ]
    ],
    "scene": "Weave_14",
@@ -765,14 +776,13 @@
    "y": 6.72
   },
   {
-   "any": false,
    "id": "tool:dust_shack:Tack",
    "item": "Tack",
    "node": "sinner-s-road/sinner-s-road-shack#room",
    "saved": [
     [
-     "dust_shack",
-     "Collectable Item Dustpilo"
+     "@tool",
+     "Tack"
     ]
    ],
    "scene": "dust_shack",

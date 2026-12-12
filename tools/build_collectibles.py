@@ -93,39 +93,27 @@ def room_or_skip(bundle, scenes, skipped):
         return None
 
 
-def tools(graph, pickups, rows, skipped=None):
-    """Tools lying in the world: what each pickup gives, one entry for each tool of a room.
+def tools(graph, pickups, skipped=None):
+    """Tools lying in the world: one entry for each tool of a room.
 
-    A pickup is remembered by its name in its room. When that name is shared with anything
-    else, or with a pickup of another tool, the save cannot tell them apart: left out.
+    The game keeps tools in a list of its own, by name, so what a pickup gives is all
+    that is needed: the save says whether the tool is owned, however it was got.
     """
     scenes = {n["scene"].lower(): n["scene"] for n in graph["nodes"]}
-    named = {}
-    for row in rows:
-        if row["type"] == "PersistentBoolItem":
-            named[row["bundle"], row["name"]] = named.get((row["bundle"], row["name"]), 0) + 1
-    gives = {}
-    for pick in pickups:
-        gives.setdefault((pick["bundle"], pick["name"]), set()).add(pick["item"])
-    wanted = [p for p in pickups if p["kind"].startswith("ToolItem")]
     groups = {}
-    for pick in wanted:
-        groups.setdefault((pick["bundle"], pick["item"]), []).append(pick)
+    for pick in pickups:
+        if pick["kind"].startswith("ToolItem"):
+            groups.setdefault((pick["bundle"], pick["item"]), []).append(pick)
 
     found = []
     for (bundle, item), group in groups.items():
-        keys = sorted({pick["name"] for pick in group})
-        total = {name: sum(1 for p in pickups if p["bundle"] == bundle and p["name"] == name) for name in keys}
-        if any(len(gives[bundle, name]) > 1 or named.get((bundle, name), 0) > total[name] for name in keys):
-            continue
         scene = room_or_skip(bundle, scenes, skipped)
         if scene is None:
             continue
         nodes = [n for n in graph["nodes"] if n["scene"] == scene]
         found.append({"id": f"tool:{scene}:{item}", "scene": scene, "item": item,
                       "node": area_of(nodes, group[0])["id"], "x": round(group[0]["x"], 2),
-                      "y": round(group[0]["y"], 2), "any": len(keys) > 1,
-                      "saved": [[scene, name] for name in keys]})
+                      "y": round(group[0]["y"], 2), "saved": [["@tool", item]]})
     return sorted(found, key=lambda entry: entry["id"])
 
 
@@ -135,7 +123,7 @@ def main(dump_path, pickups_path):
     pickups = json.loads(pathlib.Path(pickups_path).read_text(encoding="utf-8"))
     skipped = []
     data = {"masks": masks(graph, rows), "spools": spools(graph, rows, skipped),
-            "tools": tools(graph, pickups, rows, skipped)}
+            "tools": tools(graph, pickups, skipped)}
     output = ROOT / "data" / "collectibles.json"
     output.write_text(json.dumps(data, indent=1, sort_keys=True) + "\n", encoding="utf-8")
     print(", ".join(f"{len(items)} {kind}" for kind, items in data.items()), "| rooms not on the map:", skipped)

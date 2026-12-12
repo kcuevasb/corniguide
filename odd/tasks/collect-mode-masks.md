@@ -60,6 +60,9 @@ them up one by one. The menu should offer "story", "only masks", and later the o
   with another object in the room are left out (cannot be told apart in the save).
 - Menu: only masks, only spools, only tools, everything listed.
 - Tests seen failing first; 227 C# and 67 Python pass; compiles with 0 warnings. Not installed.
+- Play report showed tools 0 of 28 read as taken: tool pickups are not saved as room objects.
+  Tools are now read from `PlayerData.GetToolData(name).IsUnlocked` (saved as `["@tool", name]`);
+  31 tools, none dropped for sharing a pickup name. Masks 14/14 and spools 12/13 matched the save.
 
 ## Not included
 
