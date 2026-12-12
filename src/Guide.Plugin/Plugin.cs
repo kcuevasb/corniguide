@@ -55,7 +55,7 @@ namespace Guide.Plugin
         private float nextRefresh;
         private FightRecord deaths;
         private string deathsPath;
-        private bool dead;
+        private bool dead, fishingLogged;
         // Fights the player chose to go round; forgotten at the title screen.
         private readonly HashSet<string> avoided = new HashSet<string>();
 
@@ -280,6 +280,7 @@ namespace Guide.Plugin
             }
             // Before looking for Hornet: she may be hidden once dead.
             WatchDeaths();
+            LogFishing(current);
             if (!Navigator.Guides(graph, current)) return;
             if (!GameState.TryGetHeroPosition(out var hero)) return;
 
@@ -408,9 +409,30 @@ namespace Guide.Plugin
             done.UnionWith(markedDone);
         }
 
+        /// <summary>
+        /// Once for each save loaded, what it holds about fishing, for the play report. It is
+        /// before the map gate because the fishing rooms are not on the map yet.
+        /// </summary>
+        private void LogFishing(string current)
+        {
+            if (fishingLogged || current.StartsWith("Menu") || current.StartsWith("Pre_Menu")) return;
+            var data = PlayerData.instance;
+            if (data == null) return;
+            fishingLogged = true;
+            try
+            {
+                play?.Add("save fishing: " + SaveDump.Fields(data, "Reel|Fish|Linecaster|Lure|Angler|Catch|Caught"));
+            }
+            catch (System.Exception failure)
+            {
+                play?.Add("save fishing: cannot read (" + failure.GetType().Name + ")");
+            }
+        }
+
         /// <summary>Drops what the player told the guide about the save in play.</summary>
         private void Forget()
         {
+            fishingLogged = false;
             cursor.Reset();
             markedDone.Clear();
             avoided.Clear();
