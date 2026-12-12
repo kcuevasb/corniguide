@@ -176,10 +176,15 @@ namespace Guide.Plugin
 
         /// <summary>Every name of the game's map-zone sheet as "KEY=text", to find the ones the guide lacks.</summary>
         private static IEnumerable<string> ZoneKeys() =>
-            TeamCherry.Localization.Language.HasSheet("Map Zones")
-                ? TeamCherry.Localization.Language.GetKeys("Map Zones")
-                    .Select(key => key + "=" + GameState.GameText("Map Zones", key))
-                : new string[0];
+            TeamCherry.Localization.Language.GetSheets()
+                .SelectMany(sheet => TeamCherry.Localization.Language.GetKeys(sheet)
+                    .Where(key => sheet == "Map Zones" || SeaZone.IsMatch(key))
+                    .Select(key => sheet + "|" + key + "=" + GameState.GameText(sheet, key)));
+
+        /// <summary>Keys of the sea zones, in any sheet, to find the ones the guide cannot name yet.</summary>
+        private static readonly System.Text.RegularExpressions.Regex SeaZone = new System.Text.RegularExpressions.Regex(
+            "PILLAR|GAMORGA|CLAM|REEF|SHARP|SALT|MANOR|BAY_|SEA_|TWIN|ISLE|ISLAND",
+            System.Text.RegularExpressions.RegexOptions.IgnoreCase);
 
         /// <summary>A zone's name in the game's own words when it is set to the guide's language.</summary>
         private string ZoneName(string zone) =>

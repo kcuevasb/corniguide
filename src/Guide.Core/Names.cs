@@ -33,6 +33,7 @@ namespace Guide.Core
             Choral Chambers|Map Zones|HIGH_HALLS
             Cogwork Core|Map Zones|COG_CORE
             Deep Docks|Map Zones|DOCKS
+            Drowned Depths|Map Zones|KELP_FOREST
             Far Fields|Map Zones|WILDS
             Grand Gate|Map Zones|FRONT_GATE
             Greymoor|Map Zones|GREYMOOR
