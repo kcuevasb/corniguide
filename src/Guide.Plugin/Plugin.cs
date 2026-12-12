@@ -174,6 +174,17 @@ namespace Guide.Plugin
             : lure == "lifeblood" ? GameState.FlagSet("HasLocketLure")
             : true;
 
+        /// <summary>Every name of the game's map-zone sheet as "KEY=text", to find the ones the guide lacks.</summary>
+        private static IEnumerable<string> ZoneKeys() =>
+            TeamCherry.Localization.Language.HasSheet("Map Zones")
+                ? TeamCherry.Localization.Language.GetKeys("Map Zones")
+                    .Select(key => key + "=" + GameState.GameText("Map Zones", key))
+                : new string[0];
+
+        /// <summary>A zone's name in the game's own words when it is set to the guide's language.</summary>
+        private string ZoneName(string zone) =>
+            Names.Localise(zone, Words, GameState.LanguageCode, GameState.GameText);
+
         /// <summary>A fish's name as the game spells it in the language it is set to.</summary>
         private static string FishName(FishEntry fish) =>
             GameState.GameText(fish.Sheet, fish.Key) ?? fish.Id.Replace("Reelbug ", "");
@@ -186,7 +197,7 @@ namespace Guide.Plugin
             var held = GameState.HeldItems();
             var count = fish.Count(held.Contains, OwnsLure);
             fishTask = string.Format(Words.FishCount, count.Caught, count.Total);
-            fishPlace = count.Missing.Count == 0 ? Words.FishAll : Words.FishMissingByZone(count, 4);
+            fishPlace = count.Missing.Count == 0 ? Words.FishAll : Words.FishMissingByZone(count, 4, ZoneName);
         }
 
         /// <summary>Without the record the count of deaths just starts again.</summary>
@@ -476,6 +487,7 @@ namespace Guide.Plugin
                         + " (lava lure " + GameState.FlagSet("hasLavaLure") + ", lifeblood lure "
                         + GameState.FlagSet("HasLocketLure") + ")");
                     // Each fish's name in the game's language, to tie them to the names a guide uses.
+                    play?.Add("zone names: " + string.Join("; ", ZoneKeys()));
                     play?.Add("fish names: " + string.Join("; ", fish.Fish.Select(f => f.Id + "=" + FishName(f))));
                 }
                 // Where a caught fish may be kept: the inventory of things collected, and where the submarine is.

@@ -85,8 +85,18 @@ public class FishTests
     {
         var count = FishList.Load(Json).Count(id => false);
 
-        Assert.Equal("Missing: Deep (2), Marsh (1)", Texts.English.FishMissingByZone(count, 5));
-        Assert.Equal("Faltan: Deep (2) y 1 más", Texts.Spanish.FishMissingByZone(count, 1));
+        Assert.Equal("Missing: Deep (2), Marsh (1)", Texts.English.FishMissingByZone(count, 5, zone => zone));
+        Assert.Equal("Faltan: Deep (2) y 1 más", Texts.Spanish.FishMissingByZone(count, 1, zone => zone));
+    }
+
+    [Fact]
+    public void TheZoneNamesAreShownAsTheCallerTranslatesThem()
+    {
+        var count = FishList.Load(Json).Count(id => false);
+
+        var text = Texts.Spanish.FishMissingByZone(count, 5, zone => zone == "Marsh" ? "Ciénaga" : zone);
+
+        Assert.Equal("Faltan: Deep (2), Ciénaga (1)", text);
     }
 
     [Fact]
@@ -94,7 +104,7 @@ public class FishTests
     {
         var count = FishList.Load(Json).Count(id => id == "Reelbug B");
 
-        Assert.Equal("Missing: Deep (2)", Texts.English.FishMissingByZone(count, 5));
+        Assert.Equal("Missing: Deep (2)", Texts.English.FishMissingByZone(count, 5, zone => zone));
     }
 
     [Fact]
