@@ -93,6 +93,12 @@ namespace Guide.Plugin
             // Under the menu rows, where the panel sample goes too.
             sample = new Needle(art, 0.72f, 2);
             titleMark = new TitleMark(art, Info.Metadata.Version.ToString(), Logger);
+            // What the title screen and the first panel need, made now while the game still
+            // shows its splash, so neither stalls the menu when it appears.
+            var warm = Stopwatch.StartNew();
+            art.Get("logo");
+            var fonts = Fonts.Title != null && Fonts.Serif != null;
+            Logger.LogInfo("Fonts and title art ready in " + warm.ElapsedMilliseconds + " ms (" + fonts + ")");
             play = OpenReport(Path.Combine(Path.GetDirectoryName(Info.Location), "shakraguide-report.log"));
             passages = LoadPassages(Path.Combine(Path.GetDirectoryName(Info.Location), "passages.json"));
             // The map is large: read it off the main thread so the game does not stall.
@@ -240,7 +246,7 @@ namespace Guide.Plugin
 
         private void Update()
         {
-            titleMark.Keep();
+            titleMark.Keep(GameState.SceneName);
 
             if (Input.GetKeyDown(hideKey.Value)) hidden = !hidden;
             if (GameState.HudVisible != hudVisible)

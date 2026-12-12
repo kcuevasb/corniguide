@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics;
 using BepInEx.Logging;
 using UnityEngine;
 using UnityEngine.UI;
@@ -31,16 +32,21 @@ namespace Guide.Plugin
             this.log = log;
         }
 
-        /// <summary>Call every frame; the menu is rebuilt whenever the game recreates it.</summary>
-        public void Keep()
+        /// <summary>
+        /// Call every frame; the menu is rebuilt whenever the game recreates it. Searching the
+        /// scenes for the menu is costly, so it is only done on the title screen.
+        /// </summary>
+        public void Keep(string scene)
         {
-            if (mark != null || Time.unscaledTime < nextTry) return;
+            if (mark != null || !scene.StartsWith("Menu") || Time.unscaledTime < nextTry) return;
             nextTry = Time.unscaledTime + 1;
             var menu = Object.FindFirstObjectByType<UIManager>();
             if (menu == null || menu == failedFor || menu.mainMenuScreen == null) return;
             try
             {
+                var watch = Stopwatch.StartNew();
                 mark = Add(menu.mainMenuScreen.transform);
+                log.LogInfo("Title mark built in " + watch.ElapsedMilliseconds + " ms");
             }
             catch (Exception error)
             {
@@ -97,13 +103,13 @@ namespace Guide.Plugin
             if (texture != null)
             {
                 var picture = Child<Image>(box, "Logo");
-                picture.sprite = Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height), new Vector2(0.5f, 0.5f));
+                picture.sprite = Picture(texture);
                 var size = new Vector2(height * LogoHeight * texture.width / texture.height, height * LogoHeight);
                 Place(picture.rectTransform, new Vector2(0.5f, 1), size, height * LogoTop);
             }
 
             var name = Child<Text>(box, "Name");
-            name.font = Font.CreateDynamicFontFromOSFont(new[] { "Calibri", "Carlito", "Segoe UI", "Arial" }, 40);
+            name.font = Fonts.Title;
             name.fontStyle = FontStyle.Bold;
             name.fontSize = Mathf.RoundToInt(height * NameSize / Box);
             name.alignment = TextAnchor.MiddleCenter;
@@ -114,6 +120,13 @@ namespace Guide.Plugin
             Place(name.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(box.rect.width, height * 0.3f), height * NameCentre);
             name.rectTransform.localScale = new Vector3(1, NameStretch, 1);
         }
+
+        private Sprite logo;
+
+        /// <summary>One sprite for every rebuild of the menu, not a new one each time.</summary>
+        private Sprite Picture(Texture2D texture) =>
+            logo != null ? logo : logo = Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height),
+                new Vector2(0.5f, 0.5f));
 
         private static T Child<T>(Transform parent, string name) where T : Graphic
         {
