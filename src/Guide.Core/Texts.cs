@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 
 namespace Guide.Core
 {
@@ -26,6 +27,18 @@ namespace Guide.Core
         public string MaskShard, SpoolFragment, Tool, NothingLeft, NothingInReach, RoomsLeft, OneRoomLeft, InThisRoom;
         public string OnlyMasks, OnlySpools, OnlyTools, Everything;
 
+        // Fish.
+        public string OnlyFish, FishTitle, FishCount, FishMissingLead, FishAndMore, FishAll;
+
+        /// <summary>"Missing: a, b and 3 more", naming at most <paramref name="show"/> fish.</summary>
+        public string FishMissing(FishCount count, Func<FishEntry, string> name, int show)
+        {
+            var shown = count.Missing.Take(show).Select(name).ToList();
+            var rest = count.Missing.Count - shown.Count;
+            var list = rest > 0 ? string.Format(FishAndMore, string.Join(", ", shown), rest) : string.Join(", ", shown);
+            return string.Format(FishMissingLead, list);
+        }
+
         // Settings screen.
         public string Guide, Off, On, GuideHelp, Route, StoryOnly, RouteHelp, Style, StyleHelp;
         public string Wish, Subtle, Banner, LanguageName, Automatic, LanguageHelp;
@@ -45,6 +58,8 @@ namespace Guide.Core
             NothingLeft = "No queda nada por recoger", NothingInReach = "Nada a tu alcance por ahora",
             OnlyMasks = "Solo máscaras", OnlySpools = "Solo carretes", OnlyTools = "Solo herramientas",
             Everything = "Todo lo señalable",
+            OnlyFish = "Solo peces", FishTitle = "Peces", FishCount = "{0} de {1}", FishMissingLead = "Faltan: {0}",
+            FishAndMore = "{0} y {1} más", FishAll = "Los tienes todos",
             RoomsLeft = "{0} salas", OneRoomLeft = "1 sala", InThisRoom = "en esta sala",
             Guide = "Guía", Off = "Desactivada", On = "Activada", GuideHelp = "Muestra la aguja y el objetivo",
             Route = "Ruta", StoryOnly = "Solo pasarlo", RouteHelp = "El 100 % llega pronto",
@@ -69,6 +84,8 @@ namespace Guide.Core
             NothingLeft = "Nothing left to collect", NothingInReach = "Nothing within reach for now",
             OnlyMasks = "Only masks", OnlySpools = "Only spools", OnlyTools = "Only tools",
             Everything = "Everything listed",
+            OnlyFish = "Only fish", FishTitle = "Fish", FishCount = "{0} of {1}", FishMissingLead = "Missing: {0}",
+            FishAndMore = "{0} and {1} more", FishAll = "You have them all",
             RoomsLeft = "{0} rooms", OneRoomLeft = "1 room", InThisRoom = "in this room",
             Guide = "Guide", Off = "Off", On = "On", GuideHelp = "Shows the needle and the objective",
             Route = "Route", StoryOnly = "Story only", RouteHelp = "100 % is coming",
@@ -93,6 +110,8 @@ namespace Guide.Core
             NothingLeft = "没有剩余可收集的物品", NothingInReach = "目前无法到达任何物品",
             OnlyMasks = "仅面具碎片", OnlySpools = "仅卷轴碎片", OnlyTools = "仅工具",
             Everything = "全部已列出的",
+            OnlyFish = "仅鱼类", FishTitle = "鱼", FishCount = "{0} / {1}", FishMissingLead = "缺少：{0}",
+            FishAndMore = "{0} 以及另外 {1} 种", FishAll = "已全部集齐",
             RoomsLeft = "{0} 个房间", OneRoomLeft = "1 个房间", InThisRoom = "就在此房间",
             Guide = "指引", Off = "关闭", On = "开启", GuideHelp = "显示织针和目标",
             Route = "路线", StoryOnly = "仅通关", RouteHelp = "全收集路线即将推出",

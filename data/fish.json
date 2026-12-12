@@ -1,0 +1,304 @@
+{
+ "fish": [
+  {
+   "id": "Reelbug Angel",
+   "sheet": "Bay",
+   "key": "INV_NAME_RB_ANGEL"
+  },
+  {
+   "id": "Reelbug Blue Jelly",
+   "sheet": "Bay",
+   "key": "INV_NAME_RB_BLUEJELLY"
+  },
+  {
+   "id": "Reelbug Blue Prawn",
+   "sheet": "Bay",
+   "key": "INV_NAME_RB_BLUEPRAWN"
+  },
+  {
+   "id": "Reelbug Blue Tock",
+   "sheet": "Bay",
+   "key": "INV_NAME_RB_BLUETOCK"
+  },
+  {
+   "id": "Reelbug Bone Basic",
+   "sheet": "Bay",
+   "key": "INV_NAME_RB_BONEBASIC"
+  },
+  {
+   "id": "Reelbug Bone Urchin",
+   "sheet": "Bay",
+   "key": "INV_NAME_RB_BONEURCHIN"
+  },
+  {
+   "id": "Reelbug Bone Worm",
+   "sheet": "Bay",
+   "key": "INV_NAME_RB_BONEWORM"
+  },
+  {
+   "id": "Reelbug Bone Worm Tiny",
+   "sheet": "Bay",
+   "key": "INV_NAME_RB_BONEWORM_TINY"
+  },
+  {
+   "id": "Reelbug Cauldron Bug",
+   "sheet": "Bay",
+   "key": "INV_NAME_RB_CAULDRONBUG"
+  },
+  {
+   "id": "Reelbug Chunky",
+   "sheet": "Bay",
+   "key": "INV_NAME_RB_CHUNKY"
+  },
+  {
+   "id": "Reelbug Cloverleaf",
+   "sheet": "Bay",
+   "key": "INV_NAME_RB_CLOVERLEAF"
+  },
+  {
+   "id": "Reelbug Coralnut",
+   "sheet": "Bay",
+   "key": "INV_NAME_RB_CORALNUT"
+  },
+  {
+   "id": "Reelbug Cucumber",
+   "sheet": "Bay",
+   "key": "INV_NAME_RB_CUCUMBER"
+  },
+  {
+   "id": "Reelbug Deep Fly",
+   "sheet": "Bay",
+   "key": "INV_NAME_RB_DEEPFLY"
+  },
+  {
+   "id": "Reelbug Deep Jelly",
+   "sheet": "Bay",
+   "key": "INV_NAME_RB_DEEPJELLY"
+  },
+  {
+   "id": "Reelbug Deep Worm",
+   "sheet": "Bay",
+   "key": "INV_NAME_RB_DEEPWORM"
+  },
+  {
+   "id": "Reelbug Dragonfly",
+   "sheet": "Bay",
+   "key": "INV_NAME_RB_DRAGONFLY"
+  },
+  {
+   "id": "Reelbug Flit",
+   "sheet": "Bay",
+   "key": "INV_NAME_RB_FLIT"
+  },
+  {
+   "id": "Reelbug Gold Spindle",
+   "sheet": "Bay",
+   "key": "INV_NAME_RB_GOLDSPINDLE"
+  },
+  {
+   "id": "Reelbug Goldsack",
+   "sheet": "Bay",
+   "key": "INV_NAME_RB_GOLDSACK"
+  },
+  {
+   "id": "Reelbug Gourd",
+   "sheet": "Bay",
+   "key": "INV_NAME_RB_GOURD"
+  },
+  {
+   "id": "Reelbug Grand Iceflake",
+   "sheet": "Bay",
+   "key": "INV_NAME_RB_ICEFLAKEGRAND"
+  },
+  {
+   "id": "Reelbug Grand Jelly",
+   "sheet": "Bay",
+   "key": "INV_NAME_RB_JELLYGRAND"
+  },
+  {
+   "id": "Reelbug Greyrag",
+   "sheet": "Bay",
+   "key": "INV_NAME_RB_GREYRAG"
+  },
+  {
+   "id": "Reelbug Hermit Basic",
+   "sheet": "Bay",
+   "key": "INV_NAME_RB_HERMITBASIC"
+  },
+  {
+   "id": "Reelbug Hermit Pod",
+   "sheet": "Bay",
+   "key": "INV_NAME_RB_HERMITPOD"
+  },
+  {
+   "id": "Reelbug Hermit Point",
+   "sheet": "Bay",
+   "key": "INV_NAME_RB_HERMITPOINT"
+  },
+  {
+   "id": "Reelbug Iceflake",
+   "sheet": "Bay",
+   "key": "INV_NAME_RB_ICEFLAKE"
+  },
+  {
+   "id": "Reelbug Iceshard",
+   "sheet": "Bay",
+   "key": "INV_NAME_RB_ICESHARD"
+  },
+  {
+   "id": "Reelbug Jelly",
+   "sheet": "Bay",
+   "key": "INV_NAME_RB_JELLY"
+  },
+  {
+   "id": "Reelbug Kelp Jelly",
+   "sheet": "Bay",
+   "key": "INV_NAME_RB_KELP_JELLY"
+  },
+  {
+   "id": "Reelbug Kite",
+   "sheet": "Bay",
+   "key": "INV_NAME_RB_KITE"
+  },
+  {
+   "id": "Reelbug Long Kite",
+   "sheet": "Bay",
+   "key": "INV_NAME_RB_LONGKITE"
+  },
+  {
+   "id": "Reelbug Mosquito Larva",
+   "sheet": "Bay",
+   "key": "INV_NAME_RB_MOSQUITO"
+  },
+  {
+   "id": "Reelbug Mosquito Spit Larva",
+   "sheet": "Bay",
+   "key": "INV_NAME_RB_MOSQUITO_SPIT"
+  },
+  {
+   "id": "Reelbug Moss",
+   "sheet": "Bay",
+   "key": "INV_NAME_RB_MOSS"
+  },
+  {
+   "id": "Reelbug Muckbaby",
+   "sheet": "Bay",
+   "key": "INV_NAME_RB_MUCKBABY"
+  },
+  {
+   "id": "Reelbug Mucklip",
+   "sheet": "Bay",
+   "key": "INV_NAME_RB_MUCKLIP"
+  },
+  {
+   "id": "Reelbug Pondskater",
+   "sheet": "Bay",
+   "key": "INV_NAME_RB_PONDSKATER"
+  },
+  {
+   "id": "Reelbug Prawn Baby",
+   "sheet": "Bay",
+   "key": "INV_NAME_RB_PRAWNBABY"
+  },
+  {
+   "id": "Reelbug Red Crab",
+   "sheet": "Bay",
+   "key": "INV_NAME_RB_RED_CRAB"
+  },
+  {
+   "id": "Reelbug Redleaf",
+   "sheet": "Bay",
+   "key": "INV_NAME_RB_REDLEAF"
+  },
+  {
+   "id": "Reelbug Redwing",
+   "sheet": "Bay",
+   "key": "INV_NAME_RB_REDWING"
+  },
+  {
+   "id": "Reelbug Rock",
+   "sheet": "Bay",
+   "key": "INV_NAME_RB_ROCK"
+  },
+  {
+   "id": "Reelbug Rock Glow",
+   "sheet": "Bay",
+   "key": "INV_NAME_RB_ROCKGLOW"
+  },
+  {
+   "id": "Reelbug Sail",
+   "sheet": "Bay",
+   "key": "INV_NAME_RB_SAIL"
+  },
+  {
+   "id": "Reelbug Scuttler",
+   "sheet": "Bay",
+   "key": "INV_NAME_RB_SCUTTLER"
+  },
+  {
+   "id": "Reelbug Sea Crab",
+   "sheet": "Bay",
+   "key": "INV_NAME_RB_SEA_CRAB"
+  },
+  {
+   "id": "Reelbug Sea Slug",
+   "sheet": "Bay",
+   "key": "INV_NAME_RB_SEASLUG"
+  },
+  {
+   "id": "Reelbug Seahorse",
+   "sheet": "Bay",
+   "key": "INV_NAME_RB_SEAHORSE"
+  },
+  {
+   "id": "Reelbug Servitor",
+   "sheet": "Bay",
+   "key": "INV_NAME_RB_SERVITOR"
+  },
+  {
+   "id": "Reelbug Shardswimmer",
+   "sheet": "Bay",
+   "key": "INV_NAME_RB_SHARDSWIMMER"
+  },
+  {
+   "id": "Reelbug Spindle",
+   "sheet": "Bay",
+   "key": "INV_NAME_RB_SPINDLE"
+  },
+  {
+   "id": "Reelbug Stick Insect",
+   "sheet": "Bay",
+   "key": "INV_NAME_RB_STICKINSECT"
+  },
+  {
+   "id": "Reelbug Swamp Worm",
+   "sheet": "Bay",
+   "key": "INV_NAME_RB_SWAMPWORM"
+  },
+  {
+   "id": "Reelbug Tar Slug",
+   "sheet": "Bay",
+   "key": "INV_NAME_RB_TARSLUG"
+  },
+  {
+   "id": "Reelbug Urchin",
+   "sheet": "Bay",
+   "key": "INV_NAME_RB_URCHIN"
+  },
+  {
+   "id": "Reelbug White Flit",
+   "sheet": "Bay",
+   "key": "INV_NAME_RB_WHITEFLIT"
+  },
+  {
+   "id": "Reelbug Wispcroak",
+   "sheet": "Bay",
+   "key": "INV_NAME_RB_WISPCROAK"
+  },
+  {
+   "id": "Reelbug Worm",
+   "sheet": "Bay",
+   "key": "INV_NAME_RB_WORM"
+  }
+ ]
+}

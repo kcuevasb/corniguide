@@ -56,6 +56,9 @@ namespace Guide.Plugin
         private FightRecord deaths;
         private string deathsPath;
         private bool dead, fishingLogged;
+        private FishList fish;
+        private float nextFishRead;
+        private string fishTask = "", fishPlace = "";
         // Fights the player chose to go round; forgotten at the title screen.
         private readonly HashSet<string> avoided = new HashSet<string>();
 
@@ -101,6 +104,7 @@ namespace Guide.Plugin
             Logger.LogInfo("Fonts and title art ready in " + warm.ElapsedMilliseconds + " ms (" + fonts + ")");
             play = OpenReport(Path.Combine(Path.GetDirectoryName(Info.Location), "shakraguide-report.log"));
             passages = LoadPassages(Path.Combine(Path.GetDirectoryName(Info.Location), "passages.json"));
+            fish = LoadFish(Path.Combine(Path.GetDirectoryName(Info.Location), "fish.json"));
             // The map is large: read it off the main thread so the game does not stall.
             var folder = Path.GetDirectoryName(Info.Location);
             loading = Task.Run(() => Load(folder));
@@ -150,6 +154,32 @@ namespace Guide.Plugin
             }
         }
 
+        /// <summary>Without the list the fish count is off and the rest works.</summary>
+        private FishList LoadFish(string path)
+        {
+            try { return FishList.Load(File.ReadAllText(path)); }
+            catch (System.Exception failure) when (failure is IOException || failure is System.FormatException)
+            {
+                Logger.LogWarning("Cannot read the fish list: " + failure.Message);
+                return null;
+            }
+        }
+
+        /// <summary>A fish's name as the game spells it in the language it is set to.</summary>
+        private static string FishName(FishEntry fish) =>
+            GameState.GameText(fish.Sheet, fish.Key) ?? fish.Id.Replace("Reelbug ", "");
+
+        /// <summary>The fish panel's text, refreshed about once a second while that route is chosen.</summary>
+        private void UpdateFish()
+        {
+            if (fish == null || routeMode.Value != RouteMode.Fish || Time.unscaledTime < nextFishRead) return;
+            nextFishRead = Time.unscaledTime + 1;
+            var held = GameState.HeldItems();
+            var count = fish.Count(held.Contains);
+            fishTask = string.Format(Words.FishCount, count.Caught, count.Total);
+            fishPlace = count.Missing.Count == 0 ? Words.FishAll : Words.FishMissing(count, FishName, 4);
+        }
+
         /// <summary>Without the record the count of deaths just starts again.</summary>
         private FightRecord LoadDeaths(string path)
         {
@@ -165,7 +195,7 @@ namespace Guide.Plugin
         /// <summary>What to take the player to; null for the story, or when the list could not be read.</summary>
         private Collect Collecting()
         {
-            if (routeMode.Value == RouteMode.Story || collectables == null) return null;
+            if (routeMode.Value == RouteMode.Story || routeMode.Value == RouteMode.Fish || collectables == null) return null;
             var taken = Collectables.Route(world.IsSet, GameState.ToolOwned, GameState.FlagSet);
             switch (routeMode.Value)
             {
@@ -281,6 +311,7 @@ namespace Guide.Plugin
             // Before looking for Hornet: she may be hidden once dead.
             WatchDeaths();
             LogFishing(current);
+            UpdateFish();
             if (!Navigator.Guides(graph, current)) return;
             if (!GameState.TryGetHeroPosition(out var hero)) return;
 
@@ -310,6 +341,12 @@ namespace Guide.Plugin
                 shownMode = routeMode.Value;
                 play?.Add("route mode: " + shownMode);
                 // What the save says is taken, so a wrong key can be traced from the report.
+                if (routeMode.Value == RouteMode.Fish && fish != null)
+                {
+                    var count = fish.Count(GameState.HeldItems().Contains);
+                    play?.Add("fish: " + count.Caught + " of " + count.Total + " read as caught");
+                }
+
                 if (Collecting() != null)
                     foreach (var count in Collecting().Counts())
                         play?.Add("collectibles " + count.Key + ": " + count.Value.Taken + " of " + count.Value.Total
@@ -422,6 +459,14 @@ namespace Guide.Plugin
             try
             {
                 play?.Add("save fishing: " + SaveDump.Fields(data, "Reel|Fish|Linecaster|Lure|Angler|Catch|Caught"));
+                if (fish != null)
+                {
+                    var held = GameState.HeldItems();
+                    var count = fish.Count(held.Contains);
+                    play?.Add("fish: " + count.Caught + " of " + count.Total + " read as caught");
+                    // Each fish's name in the game's language, to tie them to the names a guide uses.
+                    play?.Add("fish names: " + string.Join("; ", fish.Fish.Select(f => f.Id + "=" + FishName(f))));
+                }
                 // Where a caught fish may be kept: the inventory of things collected, and where the submarine is.
                 play?.Add("save collectables: " + SaveDump.Fields(data, "^(Collectables|BaySubmersibleLocation)$", 9000));
             }
@@ -533,6 +578,13 @@ namespace Guide.Plugin
                 overlay.Draw(panelStyle.Value, "Shakraguide", Words.LoadError, Words.CheckLog, null);
                 return;
             }
+            if (routeMode.Value == RouteMode.Fish && fish != null)
+            {
+                // No needle: the fish cannot be pointed at yet, only counted.
+                overlay.Draw(panelStyle.Value, Words.FishTitle, fishTask, fishPlace, null);
+                return;
+            }
+
             if (guidance == null) return;
             needle.Draw();
             DrawMark();

@@ -108,6 +108,7 @@ In game: **Options > Mods > Shakraguide**. You can turn the guide off, pick its 
 | Only spools | The same, for silk spool fragments |
 | Only tools | The same, for tools lying in the world |
 | Everything listed | The nearest of all three |
+| Only fish | No needle: a panel with how many of the 60 fish you have caught and the ones you lack |
 
 In "Only masks" the panel says how many rooms are left to cross ("Mask shard · 3 rooms"), counting down as you go, and in the room that holds the shard a pulsing white dot sits on it. The count is rooms of the map, not steps.
 
@@ -181,6 +182,8 @@ py tools/make_art.py
 ```
 
 The last one redraws `art/` and the banner (needs Pillow).
+
+The fish count reads the save's inventory of collected things, where each fish caught is an item named "Reelbug ...". The 60 fish come from the game's item definitions (`data/fish.json`, ids and text keys only: the names are read from the game in its own language). A fish already hung on the board in the fisher's home may not be seen as caught: that case is not checked yet. Where each fish lives is not in the guide yet.
 
 `data/collectibles.json` lists what lies in the world: dump the pickups too with `python tools/dump_pickups.py <same folder> pickups.json`, then `py tools/build_collectibles.py saved_objects.json pickups.json`.
 

@@ -1,0 +1,64 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Guide.Core;
+using Xunit;
+
+public class FishTests
+{
+    private const string Json = @"{""fish"":[
+      {""id"":""Reelbug A"",""sheet"":""Bay"",""key"":""A""},
+      {""id"":""Reelbug B"",""sheet"":""Bay"",""key"":""B""},
+      {""id"":""Reelbug C"",""sheet"":""Bay"",""key"":""C""}]}";
+
+    [Fact]
+    public void ItCountsWhatTheSaveHas()
+    {
+        var count = FishList.Load(Json).Count(id => id == "Reelbug B");
+
+        Assert.Equal(1, count.Caught);
+        Assert.Equal(3, count.Total);
+        Assert.Equal(new[] { "Reelbug A", "Reelbug C" }, count.Missing.Select(fish => fish.Id));
+    }
+
+    [Fact]
+    public void ItCountsNothingWhenNothingIsCaught()
+    {
+        var count = FishList.Load(Json).Count(id => false);
+
+        Assert.Equal(0, count.Caught);
+        Assert.Equal(3, count.Missing.Count);
+    }
+
+    [Fact]
+    public void AllCaughtLeavesNothingMissing()
+    {
+        Assert.Empty(FishList.Load(Json).Count(id => true).Missing);
+    }
+
+    [Theory]
+    [InlineData("not json")]
+    [InlineData(@"{""fish"":null}")]
+    [InlineData(@"{""fish"":[{""id"":""x""}]}")]
+    public void ABrokenListIsRefused(string json) => Assert.Throws<FormatException>(() => FishList.Load(json));
+
+    [Fact]
+    public void TheRealListHasSixtyFish()
+    {
+        var path = System.IO.Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "data", "fish.json");
+
+        Assert.Equal(60, FishList.Load(System.IO.File.ReadAllText(path)).Count(id => false).Total);
+    }
+
+    [Fact]
+    public void TheSummaryNamesTheFirstFewMissingAndCountsTheRest()
+    {
+        var count = FishList.Load(Json).Count(id => false);
+
+        var text = Texts.Spanish.FishMissing(count, fish => fish.Id.Replace("Reelbug ", ""), 2);
+
+        Assert.Equal("Faltan: A, B y 1 más", text);
+        Assert.Equal("Faltan: A, B, C", Texts.Spanish.FishMissing(count, fish => fish.Id.Replace("Reelbug ", ""), 5));
+        Assert.Equal("Missing: A, B and 1 more", Texts.English.FishMissing(count, fish => fish.Id.Replace("Reelbug ", ""), 2));
+    }
+}

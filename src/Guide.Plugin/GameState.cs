@@ -34,6 +34,24 @@ namespace Guide.Plugin
         /// <summary>True when the save has this tool, however Hornet got it; read only.</summary>
         public static bool ToolOwned(string name) => PlayerData.instance?.GetToolData(name).IsUnlocked == true;
 
+        /// <summary>
+        /// The names of the items the save has ever held, from its inventory of collected things;
+        /// empty before a save is loaded. Read only.
+        /// </summary>
+        public static HashSet<string> HeldItems()
+        {
+            var held = new HashSet<string>();
+            var inventory = PlayerData.instance?.Collectables;
+            var table = inventory?.GetType().GetField("RuntimeData", AnyMember)?.GetValue(inventory)
+                as System.Collections.IDictionary;
+            if (table == null) return held;
+            foreach (var key in table.Keys)
+                if (key is string name) held.Add(name);
+            return held;
+        }
+
+        private const BindingFlags AnyMember = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+
         /// <summary>True when the save's yes/no flag of this name is set; read only.</summary>
         public static bool FlagSet(string name) => Read(name) is true;
 

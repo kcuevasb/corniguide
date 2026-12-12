@@ -15,7 +15,8 @@ namespace Guide.Plugin
         Masks,
         Spools,
         Tools,
-        All
+        All,
+        Fish
     }
 
     /// <summary>The Shakraguide screen, listed under Options > Mods.</summary>
@@ -49,7 +50,8 @@ namespace Guide.Plugin
                     (RouteMode.Masks, texts.OnlyMasks),
                     (RouteMode.Spools, texts.OnlySpools),
                     (RouteMode.Tools, texts.OnlyTools),
-                    (RouteMode.All, texts.Everything)
+                    (RouteMode.All, texts.Everything),
+                    (RouteMode.Fish, texts.OnlyFish)
                 }),
                 texts.RouteHelp);
             route.SynchronizeWith(routeMode);
