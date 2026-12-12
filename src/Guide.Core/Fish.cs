@@ -55,11 +55,19 @@ namespace Guide.Core
             return new FishList(data.Fish);
         }
 
+        /// <summary>Counts every fish, whatever lure it needs.</summary>
+        public FishCount Count(Func<string, bool> has) => Count(has, lure => true);
+
+        /// <summary>
+        /// Counts the fish the player can try for: those whose lure is owned, and any already caught.
+        /// </summary>
         /// <param name="has">True when the save has the fish with this item id.</param>
-        public FishCount Count(Func<string, bool> has)
+        /// <param name="ownsLure">True for "standard", "lava" or "lifeblood" when the player has that lure.</param>
+        public FishCount Count(Func<string, bool> has, Func<string, bool> ownsLure)
         {
-            var missing = Fish.Where(fish => !has(fish.Id)).ToList();
-            return new FishCount(Fish.Count - missing.Count, Fish.Count, missing);
+            var reachable = Fish.Where(fish => has(fish.Id) || ownsLure(fish.Lure == "" ? "standard" : fish.Lure)).ToList();
+            var missing = reachable.Where(fish => !has(fish.Id)).ToList();
+            return new FishCount(reachable.Count - missing.Count, reachable.Count, missing);
         }
     }
 }

@@ -22,6 +22,36 @@ public class FishTests
     }
 
     [Fact]
+    public void OnlyFishWhoseLureYouHaveAreCounted()
+    {
+        var list = FishList.Load(Json);
+
+        var count = list.Count(id => false, lure => lure == "standard");
+
+        Assert.Equal(2, count.Total);
+        Assert.Equal(new[] { "Reelbug A", "Reelbug C" }, count.Missing.Select(fish => fish.Id));
+    }
+
+    [Fact]
+    public void AGainedLureAddsItsFishToTheCount()
+    {
+        var list = FishList.Load(Json);
+
+        Assert.Equal(3, list.Count(id => false, lure => lure != "lifeblood").Total);
+        Assert.Equal(2, list.Count(id => false, lure => lure == "standard").Total);
+    }
+
+    [Fact]
+    public void ACaughtFishCountsEvenIfItsLureLooksUnowned()
+    {
+        var count = FishList.Load(Json).Count(id => id == "Reelbug B", lure => lure == "standard");
+
+        Assert.Equal(1, count.Caught);
+        Assert.Equal(3, count.Total);
+        Assert.Equal(2, count.Missing.Count);
+    }
+
+    [Fact]
     public void ItCountsNothingWhenNothingIsCaught()
     {
         var count = FishList.Load(Json).Count(id => false);

@@ -165,6 +165,15 @@ namespace Guide.Plugin
             }
         }
 
+        /// <summary>
+        /// Which lures Hornet has: the plain one always, the others when the save says so. The
+        /// lifeblood lure is the save's only other lure flag ("locket"): an inference, not checked.
+        /// </summary>
+        private static bool OwnsLure(string lure) =>
+            lure == "lava" ? GameState.FlagSet("hasLavaLure")
+            : lure == "lifeblood" ? GameState.FlagSet("HasLocketLure")
+            : true;
+
         /// <summary>A fish's name as the game spells it in the language it is set to.</summary>
         private static string FishName(FishEntry fish) =>
             GameState.GameText(fish.Sheet, fish.Key) ?? fish.Id.Replace("Reelbug ", "");
@@ -175,7 +184,7 @@ namespace Guide.Plugin
             if (fish == null || routeMode.Value != RouteMode.Fish || Time.unscaledTime < nextFishRead) return;
             nextFishRead = Time.unscaledTime + 1;
             var held = GameState.HeldItems();
-            var count = fish.Count(held.Contains);
+            var count = fish.Count(held.Contains, OwnsLure);
             fishTask = string.Format(Words.FishCount, count.Caught, count.Total);
             fishPlace = count.Missing.Count == 0 ? Words.FishAll : Words.FishMissingByZone(count, 4);
         }
@@ -343,8 +352,8 @@ namespace Guide.Plugin
                 // What the save says is taken, so a wrong key can be traced from the report.
                 if (routeMode.Value == RouteMode.Fish && fish != null)
                 {
-                    var count = fish.Count(GameState.HeldItems().Contains);
-                    play?.Add("fish: " + count.Caught + " of " + count.Total + " read as caught");
+                    var count = fish.Count(GameState.HeldItems().Contains, OwnsLure);
+                    play?.Add("fish: " + count.Caught + " of " + count.Total + " you can try for, read as caught");
                 }
 
                 if (Collecting() != null)
@@ -462,8 +471,10 @@ namespace Guide.Plugin
                 if (fish != null)
                 {
                     var held = GameState.HeldItems();
-                    var count = fish.Count(held.Contains);
-                    play?.Add("fish: " + count.Caught + " of " + count.Total + " read as caught");
+                    var count = fish.Count(held.Contains, OwnsLure);
+                    play?.Add("fish: " + count.Caught + " of " + count.Total + " you can try for, read as caught"
+                        + " (lava lure " + GameState.FlagSet("hasLavaLure") + ", lifeblood lure "
+                        + GameState.FlagSet("HasLocketLure") + ")");
                     // Each fish's name in the game's language, to tie them to the names a guide uses.
                     play?.Add("fish names: " + string.Join("; ", fish.Fish.Select(f => f.Id + "=" + FishName(f))));
                 }
