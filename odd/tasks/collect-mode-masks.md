@@ -78,7 +78,7 @@ them up one by one. The menu should offer "story", "only masks", and later the o
 - The save keeps each fish caught as an inventory item "Reelbug <name>" (5 species, 7 fish seen in play).
   The game defines 60 fish items, as the fan guide says. `data/fish.json` holds ids and text keys only.
 - New route "Only fish": a panel with the count and the missing ones, no needle (no places yet).
-- Unverified: a fish hung on the home board may leave the inventory without staying listed.
+- A handed-in fish leaves the inventory and is kept in the board record (`ReelbugsDeposited`, `IsDeposited`), which is read too (seen in the owner's report, 2026-12-13).
 - Next: tie each id to its place using the names in the play report line `fish names:`.
 
 ## Not included

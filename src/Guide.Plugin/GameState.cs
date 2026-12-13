@@ -35,19 +35,31 @@ namespace Guide.Plugin
         public static bool ToolOwned(string name) => PlayerData.instance?.GetToolData(name).IsUnlocked == true;
 
         /// <summary>
-        /// The names of the items the save has ever held, from its inventory of collected things;
-        /// empty before a save is loaded. Read only.
+        /// The items the save has: those in the inventory of collected things, and those already
+        /// handed in to a collection board (a handed-in fish leaves the inventory). Empty before a
+        /// save is loaded. Read only.
         /// </summary>
         public static HashSet<string> HeldItems()
         {
             var held = new HashSet<string>();
-            var inventory = PlayerData.instance?.Collectables;
-            var table = inventory?.GetType().GetField("RuntimeData", AnyMember)?.GetValue(inventory)
-                as System.Collections.IDictionary;
-            if (table == null) return held;
-            foreach (var key in table.Keys)
-                if (key is string name) held.Add(name);
+            var data = PlayerData.instance;
+            if (data == null) return held;
+            foreach (var entry in Table(data.Collectables))
+                held.Add(entry.Key);
+            foreach (var entry in Table(data.ReelbugsDeposited))
+                if (entry.Value?.GetType().GetField("IsDeposited", AnyMember)?.GetValue(entry.Value) is true)
+                    held.Add(entry.Key);
             return held;
+        }
+
+        /// <summary>The name and value of each entry of one of the game's saved tables.</summary>
+        private static IEnumerable<KeyValuePair<string, object>> Table(object owner)
+        {
+            var table = owner?.GetType().GetField("RuntimeData", AnyMember)?.GetValue(owner)
+                as System.Collections.IDictionary;
+            if (table == null) yield break;
+            foreach (System.Collections.DictionaryEntry entry in table)
+                if (entry.Key is string name) yield return new KeyValuePair<string, object>(name, entry.Value);
         }
 
         private const BindingFlags AnyMember = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
