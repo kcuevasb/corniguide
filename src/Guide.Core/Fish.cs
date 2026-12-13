@@ -14,6 +14,9 @@ namespace Guide.Core
 
         /// <summary>Where it is caught and with which lure (standard, lava or lifeblood); empty when unknown.</summary>
         public string Zone = "", Lure = "";
+
+        /// <summary>The game's own region for it and where the text of its hint is kept; empty when unknown.</summary>
+        public string Region = "", HintSheet = "", HintKey = "";
     }
 
     /// <summary>How many fish the save has, and which it lacks.</summary>

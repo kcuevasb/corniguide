@@ -174,12 +174,12 @@ namespace Guide.Plugin
             : lure == "lifeblood" ? GameState.FlagSet("HasLocketLure")
             : true;
 
-        /// <summary>Every name of the game's map-zone sheet as "KEY=text", to find the ones the guide lacks.</summary>
-        private static IEnumerable<string> ZoneKeys() =>
-            new[] { "Map Zones", "Fast Travel" }
-                .Where(TeamCherry.Localization.Language.HasSheet)
-                .SelectMany(sheet => TeamCherry.Localization.Language.GetKeys(sheet)
-                    .Select(key => sheet + "|" + key + "=" + GameState.GameText(sheet, key)));
+        /// <summary>
+        /// What to call a fish's region: the hint the game itself gives about where it lives, in
+        /// the game's language, or else the zone's name.
+        /// </summary>
+        private string RegionLabel(FishEntry fish) =>
+            (fish.HintKey != "" ? GameState.GameText(fish.HintSheet, fish.HintKey) : null) ?? ZoneName(fish.Zone);
 
         /// <summary>A zone's name in the game's own words when it is set to the guide's language.</summary>
         private string ZoneName(string zone) =>
@@ -197,7 +197,7 @@ namespace Guide.Plugin
             var held = GameState.HeldItems();
             var count = fish.Count(held.Contains, OwnsLure);
             fishTask = string.Format(Words.FishCount, count.Caught, count.Total);
-            fishPlace = count.Missing.Count == 0 ? Words.FishAll : Words.FishMissingByZone(count, 4, ZoneName);
+            fishPlace = count.Missing.Count == 0 ? Words.FishAll : Words.FishMissingByZone(count, 4, RegionLabel);
         }
 
         /// <summary>Without the record the count of deaths just starts again.</summary>
@@ -488,7 +488,9 @@ namespace Guide.Plugin
                         + " (lava lure " + GameState.FlagSet("hasLavaLure") + ", lifeblood lure "
                         + GameState.FlagSet("HasLocketLure") + ")");
                     // Each fish's name in the game's language, to tie them to the names a guide uses.
-                    play?.Add("zone names: " + string.Join("; ", ZoneKeys()));
+                    play?.Add("fish hints: " + string.Join("; ", fish.Fish.Select(f => f.Region).Distinct()
+                        .Select(region => fish.Fish.First(f => f.Region == region))
+                        .Select(f => f.Region + "=" + RegionLabel(f))));
                     play?.Add("fish names: " + string.Join("; ", fish.Fish.Select(f => f.Id + "=" + FishName(f))));
                 }
                 // Where a caught fish may be kept: the inventory of things collected, and where the submarine is.

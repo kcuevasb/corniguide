@@ -1,9 +1,9 @@
 """Build data/fish.json: the fish the game lets the player catch.
 
-Usage: py tools/build_fish.py FISH_ITEMS_JSON
-FISH_ITEMS_JSON maps each "Reelbug ..." inventory item to its name and description text keys,
-read from the game's item definitions (the same way tools/dump_pickups.py reads them).
-Only technical ids, text keys and the fan guide's zone and lure are kept; the names themselves are read from the game
+Usage: py tools/build_fish.py FISH_JSON
+FISH_JSON is the output of tools/dump_fish.py: each "Reelbug ..." item with the text key of its
+name and of the hint the game gives about where it lives, and the game's own region for it.
+Only technical ids, text keys, the game's region names and the fan guide's zone and lure are kept; the names themselves are read from the game
 while it runs, in the language it is set to. The dump describes the game: do not commit it.
 """
 import json
@@ -83,10 +83,11 @@ ZONES = {
 def fish(items):
     """The fish among the items: every "Reelbug" except the memento, by id."""
     found = []
-    for name, (display, _description) in items.items():
+    for name, info in items.items():
         if name.startswith("Reelbug ") and name != "Reelbug Memento":
             zone, lure = ZONES.get(name, ("", ""))
-            found.append({"id": name, "sheet": display["Sheet"], "key": display["Key"], "zone": zone, "lure": lure})
+            found.append({"id": name, "sheet": info["name"][0], "key": info["name"][1], "zone": zone, "lure": lure,
+                          "region": info["region"], "hintSheet": info["hint"][0], "hintKey": info["hint"][1]})
     return sorted(found, key=lambda entry: entry["id"])
 
 

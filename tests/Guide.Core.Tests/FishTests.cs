@@ -85,8 +85,8 @@ public class FishTests
     {
         var count = FishList.Load(Json).Count(id => false);
 
-        Assert.Equal("Missing: Deep (2), Marsh (1)", Texts.English.FishMissingByZone(count, 5, zone => zone));
-        Assert.Equal("Faltan: Deep (2) y 1 más", Texts.Spanish.FishMissingByZone(count, 1, zone => zone));
+        Assert.Equal("Missing: Deep (2), Marsh (1)", Texts.English.FishMissingByZone(count, 5, fish => fish.Zone));
+        Assert.Equal("Faltan: Deep (2) y 1 más", Texts.Spanish.FishMissingByZone(count, 1, fish => fish.Zone));
     }
 
     [Fact]
@@ -94,9 +94,23 @@ public class FishTests
     {
         var count = FishList.Load(Json).Count(id => false);
 
-        var text = Texts.Spanish.FishMissingByZone(count, 5, zone => zone == "Marsh" ? "Ciénaga" : zone);
+        var text = Texts.Spanish.FishMissingByZone(count, 5, fish => fish.Zone == "Marsh" ? "Ciénaga" : fish.Zone);
 
         Assert.Equal("Faltan: Deep (2), Ciénaga (1)", text);
+    }
+
+    [Fact]
+    public void TheGamesOwnRegionWinsOverTheZoneAndIsLabelledByItsHint()
+    {
+        var json = @"{""fish"":[
+          {""id"":""Reelbug A"",""sheet"":""Bay"",""key"":""A"",""zone"":""Z1"",""region"":""R"",""hintSheet"":""Bay"",""hintKey"":""HINT_R""},
+          {""id"":""Reelbug B"",""sheet"":""Bay"",""key"":""B"",""zone"":""Z2"",""region"":""R"",""hintSheet"":""Bay"",""hintKey"":""HINT_R""},
+          {""id"":""Reelbug C"",""sheet"":""Bay"",""key"":""C"",""zone"":""Z2"",""region"":""S"",""hintSheet"":""Bay"",""hintKey"":""HINT_S""}]}";
+        var count = FishList.Load(json).Count(id => false);
+
+        var text = Texts.English.FishMissingByZone(count, 5, fish => "hint " + fish.HintKey);
+
+        Assert.Equal("Missing: hint HINT_R (2), hint HINT_S (1)", text);
     }
 
     [Fact]
@@ -104,7 +118,7 @@ public class FishTests
     {
         var count = FishList.Load(Json).Count(id => id == "Reelbug B");
 
-        Assert.Equal("Missing: Deep (2)", Texts.English.FishMissingByZone(count, 5, zone => zone));
+        Assert.Equal("Missing: Deep (2)", Texts.English.FishMissingByZone(count, 5, fish => fish.Zone));
     }
 
     [Fact]
