@@ -34,24 +34,24 @@ namespace Guide.Plugin
         }
 
         /// <summary>
-        /// Every entry, in any list or table of the save, whose text matches: finds where the game
-        /// keeps something without knowing the field. Written as "Field: entry".
+        /// Every place, in any structure of the save, whose text matches: finds where the game
+        /// keeps something without knowing the field. Written as "Field: ...text around it...".
         /// </summary>
         public static string Entries(object data, string pattern, int maxLength = 9000)
         {
-            var match = new Regex(pattern, RegexOptions.IgnoreCase);
+            var match = new Regex(".{0,90}(" + pattern + ").{0,160}", RegexOptions.IgnoreCase);
             var text = new StringBuilder();
             foreach (var field in data.GetType().GetFields(Members).OrderBy(f => f.Name))
             {
-                if (!(Read(field, data) is IEnumerable items) || items is string) continue;
-                var count = 0;
-                foreach (var item in items)
+                var value = Read(field, data);
+                if (value == null || value is string || value.GetType().IsPrimitive || value.GetType().IsEnum) continue;
+                var dump = new StringBuilder();
+                Write(dump, value, 0);
+                var seen = 0;
+                foreach (Match hit in match.Matches(dump.ToString()))
                 {
-                    if (count++ >= 2000 || text.Length > maxLength) break;
-                    var entry = new StringBuilder();
-                    Write(entry, item, 1);
-                    if (match.IsMatch(entry.ToString()))
-                        text.Append(field.Name).Append(": ").Append(entry).Append("; ");
+                    if (seen++ >= 40 || text.Length > maxLength) break;
+                    text.Append(field.Name).Append(": ").Append(hit.Value).Append(" | ");
                 }
             }
 
