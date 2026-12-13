@@ -33,6 +33,31 @@ namespace Guide.Plugin
             return text.Length > maxLength ? text.ToString(0, maxLength) + "..." : text.ToString();
         }
 
+        /// <summary>
+        /// Every entry, in any list or table of the save, whose text matches: finds where the game
+        /// keeps something without knowing the field. Written as "Field: entry".
+        /// </summary>
+        public static string Entries(object data, string pattern, int maxLength = 9000)
+        {
+            var match = new Regex(pattern, RegexOptions.IgnoreCase);
+            var text = new StringBuilder();
+            foreach (var field in data.GetType().GetFields(Members).OrderBy(f => f.Name))
+            {
+                if (!(Read(field, data) is IEnumerable items) || items is string) continue;
+                var count = 0;
+                foreach (var item in items)
+                {
+                    if (count++ >= 2000 || text.Length > maxLength) break;
+                    var entry = new StringBuilder();
+                    Write(entry, item, 1);
+                    if (match.IsMatch(entry.ToString()))
+                        text.Append(field.Name).Append(": ").Append(entry).Append("; ");
+                }
+            }
+
+            return text.Length > maxLength ? text.ToString(0, maxLength) + "..." : text.ToString();
+        }
+
         private static object Read(FieldInfo field, object owner)
         {
             try { return field.GetValue(owner); }

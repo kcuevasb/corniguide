@@ -479,6 +479,7 @@ namespace Guide.Plugin
             try
             {
                 play?.Add("save fishing: " + SaveDump.Fields(data, "Reel|Fish|Linecaster|Lure|Angler|Catch|Caught"));
+                play?.Add("save fish entries: " + SaveDump.Entries(data, "Reelbug|Fish|Linecast|Lure|Trawl|Catch"));
                 if (fish != null)
                 {
                     var held = GameState.HeldItems();
