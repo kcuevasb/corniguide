@@ -501,6 +501,33 @@ namespace Guide.Plugin
             {
                 play?.Add("save fishing: cannot read (" + failure.GetType().Name + ")");
             }
+
+            LogCollectibles(data);
+        }
+
+        /// <summary>
+        /// What the save holds about the collectibles the guide cannot place yet (shop, race and quest
+        /// pickups), for the play report: counters, and every flag that looks like one of them.
+        /// </summary>
+        private static readonly string[][] CollectibleTopics =
+        {
+            new[] { "masks", "Heart|Mask|Health|Shell|Frag" },
+            new[] { "spools", "Spool|Silk|Segment" },
+            new[] { "crests", "Crest|Hunter|Reaper|Wanderer|Beast|Witch|Architect|Shaman|Cursed|Cloakless" },
+            new[] { "tools", "Tool|Pouch|Kit|Satchel|Needle|Nail" },
+            new[] { "shops and quests", "Purchased|Merchant|Pilgrim|Bought|Sold|Quest|Race|Collected|Piece" }
+        };
+
+        private void LogCollectibles(object data)
+        {
+            foreach (var topic in CollectibleTopics)
+            {
+                try { play?.Add("save " + topic[0] + ": " + SaveDump.Fields(data, topic[1], 12000)); }
+                catch (System.Exception failure)
+                {
+                    play?.Add("save " + topic[0] + ": cannot read (" + failure.GetType().Name + ")");
+                }
+            }
         }
 
         /// <summary>Drops what the player told the guide about the save in play.</summary>
