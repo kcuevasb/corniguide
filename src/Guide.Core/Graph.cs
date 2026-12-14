@@ -86,6 +86,17 @@ namespace Guide.Core
         /// </summary>
         private const double FloorSlack = 1;
 
+        /// <summary>How far outside the last area still counts as inside it, so a boundary does not flip.</summary>
+        private const double StayMargin = 0.5;
+
+        /// <summary>True when the area of the inner node lies wholly inside the outer one.</summary>
+        private static bool Holds(Node outer, Node inner) =>
+            inner.HasArea
+            && inner.X.Value - inner.W.Value / 2 >= outer.X.Value - outer.W.Value / 2
+            && inner.X.Value + inner.W.Value / 2 <= outer.X.Value + outer.W.Value / 2
+            && inner.Y.Value - inner.H.Value / 2 >= outer.Y.Value - outer.H.Value / 2
+            && inner.Y.Value + inner.H.Value / 2 <= outer.Y.Value + outer.H.Value / 2;
+
         private static Node SmallestAt(IEnumerable<Node> placed, double x, double y) =>
             placed.Where(node => node.HasArea && node.DistanceTo(x, y) <= 0)
                 .OrderBy(node => node.W.Value * node.H.Value)
@@ -129,6 +140,13 @@ namespace Guide.Core
             var candidates = byScene[scene].ToList();
             var placed = candidates.Where(node => node.X.HasValue && node.Y.HasValue).ToList();
             var inside = SmallestAt(placed, x, y + FloorSlack) ?? SmallestAt(placed, x, y);
+            // On the line between two areas the height changes by a hair with every step: going up
+            // into the area above is quick, but going back down needs a clear margin, or the area
+            // (and the needle with it) flips back and forth. An area inside the last one is still entered.
+            var last = placed.FirstOrDefault(node => node.Id == lastNode);
+            if (last != null && inside != null && inside.Id != lastNode && last.HasArea
+                && last.DistanceTo(x, y + 2 * FloorSlack) <= StayMargin && !Holds(last, inside))
+                return last.Id;
             if (inside != null) return inside.Id;
             if (candidates.Any(node => node.Id == lastNode
                 && (!node.X.HasValue || !node.Y.HasValue || node.DistanceTo(x, y) <= Remembered))) return lastNode;

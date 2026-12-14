@@ -29,6 +29,43 @@ public class RealGraphTests
     }
 
     [Fact]
+    public void OnTheLineBetweenTwoAreasTheNeedleDoesNotFlipWithEveryStep()
+    {
+        // From the player's log: at (94, 37) in the Greymoor patio the area flipped between two
+        // neighbours as the height changed by a hair, and the needle jumped with it.
+        const string climb = "greymoor/greymoor-towers-patio#steep-climb";
+        const string entrance = "greymoor/greymoor-towers-patio#east-tower-entrance";
+        var graph = Load();
+        var have = new HashSet<string>();
+
+        // Up into the area above is quick; a clear drop takes it back down.
+        Assert.Equal(entrance, graph.NodeAt("Greymoor_05", 94, 37, climb, have));
+        Assert.Equal(climb, graph.NodeAt("Greymoor_05", 94, 34, entrance, have));
+        // A hair lower, still in the upper area: it does not drop back to the lower one.
+        Assert.Equal(entrance, graph.NodeAt("Greymoor_05", 94, 36.8, entrance, have));
+        Assert.Equal(entrance, graph.NodeAt("Greymoor_05", 94, 37.2, entrance, have));
+        // Well inside the upper area, it still moves into it.
+        Assert.Equal(entrance, graph.NodeAt("Greymoor_05", 94, 41, climb, have));
+    }
+
+    [Fact]
+    public void OnTheEdgeBetweenTwoAreasSideBySideTheNeedleStaysWithTheOneYouAreIn()
+    {
+        // From the player's log: at (136, 33) in Greymoor_08 the area flipped between the two
+        // that meet at x 135.7, and the needle between 116 and 162.
+        const string left = "greymoor/greymoor-entry-to-bellhart#top-section";
+        const string right = "greymoor/greymoor-entry-to-bellhart#top-right-section";
+        var graph = Load();
+        var have = new HashSet<string>();
+
+        Assert.Equal(left, graph.NodeAt("Greymoor_08", 135.9, 33, left, have));
+        Assert.Equal(right, graph.NodeAt("Greymoor_08", 135.5, 33, right, have));
+        // Well past the edge it does change.
+        Assert.Equal(right, graph.NodeAt("Greymoor_08", 150, 33, left, have));
+        Assert.Equal(left, graph.NodeAt("Greymoor_08", 120, 33, right, have));
+    }
+
+    [Fact]
     public void AgainstTheClosedArenaWallInTheMarrowYouAreStillOutside()
     {
         // The spot from the player's log where the guide pointed through the wall.
