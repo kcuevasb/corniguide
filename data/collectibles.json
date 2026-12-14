@@ -183,6 +183,17 @@
    "y": 24.9
   },
   {
+   "id": "mask:race:Sprintmaster",
+   "node": "far-fields/sprintmaster-cave#the-race",
+   "saved": [
+    [
+     "@quest",
+     "Sprintmaster Race"
+    ]
+   ],
+   "scene": "Sprintmaster_Cave"
+  },
+  {
    "id": "mask:shop:Pebb",
    "node": "bone-bottom/bone-bottom-town#ground-level",
    "saved": [

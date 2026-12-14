@@ -217,7 +217,7 @@ namespace Guide.Plugin
         private Collect Collecting()
         {
             if (routeMode.Value == RouteMode.Story || routeMode.Value == RouteMode.Fish || collectables == null) return null;
-            var taken = Collectables.Route(world.IsSet, GameState.ToolOwned, GameState.FlagSet);
+            var taken = Collectables.Route(world.IsSet, GameState.ToolOwned, GameState.FlagSet, GameState.QuestDone);
             switch (routeMode.Value)
             {
                 case RouteMode.Masks: return new Collect(collectables, taken, Collectables.Masks_);

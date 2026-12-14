@@ -45,8 +45,14 @@ namespace Guide.Core
         /// save's flag, the rest by room and object.
         /// </summary>
         public static Func<string, string, bool> Route(Func<string, string, bool> isSet, Func<string, bool> ownsTool,
-            Func<string, bool> flag) =>
-            (scene, name) => scene == ToolScene ? ownsTool(name) : scene == FlagScene ? flag(name) : isSet(scene, name);
+            Func<string, bool> flag, Func<string, bool> questDone = null) =>
+            (scene, name) => scene == ToolScene ? ownsTool(name)
+                : scene == FlagScene ? flag(name)
+                : scene == QuestScene ? questDone != null && questDone(name)
+                : isSet(scene, name);
+
+        /// <summary>Stands in the saved list for "ask whether the save has this quest finished".</summary>
+        public const string QuestScene = "@quest";
 
         /// <summary>Every kind the list can hold, in the order the menu shows them.</summary>
         public static readonly string[] Kinds = { Masks_, Spools_, Tools_ };

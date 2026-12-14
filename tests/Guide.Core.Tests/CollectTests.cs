@@ -193,6 +193,18 @@ public class CollectTests
     }
 
     [Fact]
+    public void ARewardForAFinishedQuestIsAskedOfTheQuestList()
+    {
+        var asked = new List<string>();
+        var check = Collectables.Route((scene, id) => { asked.Add(scene + "/" + id); return false; },
+            tool => false, flag => false, quest => quest == "Sprintmaster Race");
+
+        Assert.True(check("@quest", "Sprintmaster Race"));
+        Assert.False(check("@quest", "Other"));
+        Assert.Empty(asked);
+    }
+
+    [Fact]
     public void ListsWithoutSomeKindsStillLoad()
     {
         Assert.Empty(Collectables.Load(@"{""masks"":[]}").Spools);
@@ -224,7 +236,7 @@ public class CollectTests
         var graph = Graph.Load(File.ReadAllText(Path.Combine(folder.FullName, "data", "graph.json")));
         var shards = Collectables.Load(File.ReadAllText(Path.Combine(folder.FullName, "data", "collectibles.json")));
 
-        Assert.Equal(15, shards.Masks.Count);
+        Assert.Equal(16, shards.Masks.Count);
         Assert.NotEmpty(shards.Spools);
         Assert.NotEmpty(shards.Tools);
         var all = shards.Masks.Concat(shards.Spools).Concat(shards.Tools).ToList();

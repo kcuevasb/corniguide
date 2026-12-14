@@ -80,6 +80,17 @@ namespace Guide.Plugin
                 if (entry.Key is string name) yield return new KeyValuePair<string, object>(name, entry.Value);
         }
 
+        /// <summary>True when the save has this quest finished; read only.</summary>
+        public static bool QuestDone(string name)
+        {
+            var data = PlayerData.instance;
+            if (data == null) return false;
+            foreach (var entry in Table(data.QuestCompletionData))
+                if (entry.Key == name)
+                    return entry.Value?.GetType().GetField("IsCompleted", AnyMember)?.GetValue(entry.Value) is true;
+            return false;
+        }
+
         private const BindingFlags AnyMember = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
 
         /// <summary>True when the save's yes/no flag of this name is set; read only.</summary>

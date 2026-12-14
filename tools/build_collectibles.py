@@ -129,12 +129,22 @@ BOUGHT = {
 }
 
 
+# Rewards the save remembers only as a finished quest, by the quest's own name.
+# The race is agreed on by several guides and the owner's save (race accepted, not finished,
+# two shards short); the map names the room where it is run.
+QUEST_REWARDS = {
+    "masks": [("mask:race:Sprintmaster", "Sprintmaster Race", "far-fields/sprintmaster-cave#the-race")],
+}
+
+
 def bought(graph):
     nodes = {n["id"]: n for n in graph["nodes"]}
     found = {}
-    for kind, entries in BOUGHT.items():
-        found[kind] = [{"id": id_, "scene": nodes[node]["scene"], "node": node, "saved": [["@flag", flag]]}
-                       for id_, flag, node in entries]
+    for source, table in (("@flag", BOUGHT), ("@quest", QUEST_REWARDS)):
+        for kind, entries in table.items():
+            found.setdefault(kind, []).extend(
+                {"id": id_, "scene": nodes[node]["scene"], "node": node, "saved": [[source, name]]}
+                for id_, name, node in entries)
     return found
 
 

@@ -119,14 +119,25 @@ class BoughtTests(unittest.TestCase):
                                 for node in graph["nodes"]), item["id"])
 
 
+class FinishedQuestTests(unittest.TestCase):
+    def test_a_reward_for_a_finished_quest_is_listed_where_the_map_places_it(self):
+        graph = json.loads((ROOT / "data" / "graph.json").read_text(encoding="utf-8"))
+
+        race = [item for item in bought(graph)["masks"] if item["saved"] == [["@quest", "Sprintmaster Race"]]]
+
+        self.assertEqual(1, len(race))
+        self.assertEqual("far-fields/sprintmaster-cave#the-race", race[0]["node"])
+        self.assertEqual("mask:race:Sprintmaster", race[0]["id"])
+
+
 class DataTests(unittest.TestCase):
     def test_every_shard_points_at_an_area_of_the_map(self):
         graph = json.loads((ROOT / "data" / "graph.json").read_text(encoding="utf-8"))
         nodes = {n["id"]: n for n in graph["nodes"]}
         items = json.loads((ROOT / "data" / "collectibles.json").read_text(encoding="utf-8"))["masks"]
 
-        # The 14 in the world and the one bought from Pebb.
-        self.assertEqual(15, len(items))
+        # The 14 in the world, the one bought from Pebb and the one the race gives.
+        self.assertEqual(16, len(items))
         everything = json.loads((ROOT / "data" / "collectibles.json").read_text(encoding="utf-8"))
         for kind in ("masks", "spools", "tools"):
             for item in everything[kind]:
@@ -135,7 +146,7 @@ class DataTests(unittest.TestCase):
             self.assertEqual(item["scene"], nodes[item["node"]]["scene"], item["id"])
             self.assertTrue(item["saved"], item["id"])
             # Something bought has no place of its own in the room, so no dot is drawn for it.
-            if item["saved"][0][0] != "@flag":
+            if item["saved"][0][0] not in ("@flag", "@quest"):
                 self.assertIn("x", item)
                 self.assertIn("y", item)
 
