@@ -80,6 +80,27 @@ public class CollectTests
     }
 
     [Fact]
+    public void TheShardIsNamedByZoneRoomAndPlaceWithinIt()
+    {
+        var map = Graph.Load(@"{
+          ""nodes"":[{""id"":""r/start"",""scene"":""A""},
+            {""id"":""far-fields/sprintmaster-cave#the-race"",""scene"":""Cave""},
+            {""id"":""hunter-s-march/hunters-room"",""scene"":""March""}],
+          ""edges"":[
+            {""from"":""r/start"",""to"":""far-fields/sprintmaster-cave#the-race"",""exitScene"":""Cave"",""any"":[[]]},
+            {""from"":""r/start"",""to"":""hunter-s-march/hunters-room"",""exitScene"":""March"",""any"":[[]]}],
+          ""events"":[]}");
+        Guidance Where(string node) => Navigator.Compute(map, Story, field => false, 0, "A", 0, 0, "r/start",
+            new HashSet<string>(), null, collect: new Collect(Collectables.Load(
+                @"{""masks"":[{""id"":""m"",""scene"":""Cave"",""node"":""" + node + @""",""saved"":[[""S"",""x""]]}]}"),
+                (scene, id) => false));
+
+        Assert.Equal("en Far Fields: Sprintmaster Cave, The Race", Where("far-fields/sprintmaster-cave#the-race").Where);
+        // A room with no named place within it, and a possessive in the zone.
+        Assert.Equal("en Hunter's March: Hunters Room", Where("hunter-s-march/hunters-room").Where);
+    }
+
+    [Fact]
     public void WhenTheListIsDoneItDoesNotClaimTheGameHasNothingMore()
     {
         // Shop, race and quest shards have no known room, so the list can run out before the game does.

@@ -256,7 +256,7 @@ namespace Guide.Core
                 Scene = best.Scene, X = best.X, Y = best.Y,
                 Step = new Step
                 {
-                    Id = best.Id, What = NameOf(best.Kind, texts), Where = InArea(best.Node, texts).Trim(),
+                    Id = best.Id, What = NameOf(best.Kind, texts), Where = Place(best.Node, texts).Trim(),
                     Node = best.Node, Kind = "ability"
                 }
             };
@@ -311,11 +311,32 @@ namespace Guide.Core
         private static string InArea(string node, Texts texts)
         {
             var slash = node.IndexOf('/');
+            return slash < 0 ? "" : string.Format(texts.InArea, Spelled(node.Substring(0, slash)));
+        }
+
+        /// <summary>
+        /// The exact place of an area: its zone, its room and the spot within the room, as the
+        /// map names them; "zone/room#spot" becomes "Zone: Room, Spot".
+        /// </summary>
+        private static string Place(string node, Texts texts)
+        {
+            var slash = node.IndexOf('/');
             if (slash < 0) return "";
-            var words = node.Substring(0, slash).Split('-')
+            var zone = Spelled(node.Substring(0, slash));
+            var rest = node.Substring(slash + 1);
+            var hash = rest.IndexOf('#');
+            var room = Spelled(hash < 0 ? rest : rest.Substring(0, hash));
+            var spot = hash < 0 ? "" : Spelled(rest.Substring(hash + 1));
+            return string.Format(texts.InArea, zone + ": " + room + (spot == "" ? "" : ", " + spot));
+        }
+
+        /// <summary>An id written with hyphens as the words a person reads.</summary>
+        private static string Spelled(string id)
+        {
+            var words = id.Split('-').Where(word => word != "")
                 .Select(word => word == "s" ? "'s" : char.ToUpperInvariant(word[0]) + word.Substring(1));
             // Ids spell a possessive as its own part: hunter-s-march.
-            return string.Format(texts.InArea, string.Join(" ", words).Replace(" 's", "'s"));
+            return string.Join(" ", words).Replace(" 's", "'s");
         }
     }
 }
