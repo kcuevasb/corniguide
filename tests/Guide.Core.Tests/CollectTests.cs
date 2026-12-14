@@ -80,6 +80,20 @@ public class CollectTests
     }
 
     [Fact]
+    public void WhenTheListIsDoneItDoesNotClaimTheGameHasNothingMore()
+    {
+        // Shop, race and quest shards have no known room, so the list can run out before the game does.
+        foreach (var texts in new[] { Texts.Spanish, Texts.English, Texts.Chinese })
+        {
+            var guidance = Guide(Shards("near"), (scene, id) => true, texts: texts);
+
+            Assert.Equal(texts.NotAllListed, guidance.Where);
+            Assert.False(string.IsNullOrWhiteSpace(texts.NotAllListed), texts.Code);
+            Assert.DoesNotContain("No queda nada por recoger", texts.NothingLeft);
+        }
+    }
+
+    [Fact]
     public void AShardBehindAMissingAbilityIsSkippedForOneYouCanReach()
     {
         var guidance = Guide(Shards("gated", "far"));

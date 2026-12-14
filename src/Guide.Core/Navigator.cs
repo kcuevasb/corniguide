@@ -246,7 +246,8 @@ namespace Guide.Core
             if (best == null)
             {
                 guidance.What = pending ? texts.NothingInReach : texts.NothingLeft;
-                guidance.Where = "";
+                // The list only holds what has a known room, so running out is not the game running out.
+                guidance.Where = pending ? "" : texts.NotAllListed;
                 return null;
             }
 

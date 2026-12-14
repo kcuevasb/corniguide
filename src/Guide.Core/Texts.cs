@@ -24,7 +24,7 @@ namespace Guide.Core
         public string NextObjective, Done, LoadError, CheckLog, OtherWay, BackToFight;
 
         // Collecting.
-        public string MaskShard, SpoolFragment, Tool, NothingLeft, NothingInReach, RoomsLeft, OneRoomLeft, InThisRoom;
+        public string MaskShard, SpoolFragment, Tool, NothingLeft, NotAllListed, NothingInReach, RoomsLeft, OneRoomLeft, InThisRoom;
         public string OnlyMasks, OnlySpools, OnlyTools, Everything;
 
         // Fish.
@@ -67,7 +67,8 @@ namespace Guide.Core
             CheckLog = "Mira el registro de BepInEx",
             OtherWay = "otro camino sin ese combate", BackToFight = "volver al combate",
             MaskShard = "Fragmento de máscara", SpoolFragment = "Fragmento de carrete", Tool = "Herramienta",
-            NothingLeft = "No queda nada por recoger", NothingInReach = "Nada a tu alcance por ahora",
+            NothingLeft = "Nada más que pueda señalarte",
+            NotAllListed = "Puede faltar alguno sin sala conocida (tiendas, carreras, misiones)", NothingInReach = "Nada a tu alcance por ahora",
             OnlyMasks = "Solo máscaras", OnlySpools = "Solo carretes", OnlyTools = "Solo herramientas",
             Everything = "Todo lo señalable",
             OnlyFish = "Solo peces", FishTitle = "Peces", FishCount = "{0} de {1}", FishMissingLead = "Faltan: {0}",
@@ -93,7 +94,8 @@ namespace Guide.Core
             CheckLog = "See the BepInEx log",
             OtherWay = "another way without that fight", BackToFight = "back to the fight",
             MaskShard = "Mask shard", SpoolFragment = "Spool fragment", Tool = "Tool",
-            NothingLeft = "Nothing left to collect", NothingInReach = "Nothing within reach for now",
+            NothingLeft = "Nothing more I can point you to",
+            NotAllListed = "Some may still be missing with no known room (shops, races, quests)", NothingInReach = "Nothing within reach for now",
             OnlyMasks = "Only masks", OnlySpools = "Only spools", OnlyTools = "Only tools",
             Everything = "Everything listed",
             OnlyFish = "Only fish", FishTitle = "Fish", FishCount = "{0} of {1}", FishMissingLead = "Missing: {0}",
@@ -119,7 +121,8 @@ namespace Guide.Core
             CheckLog = "请查看 BepInEx 日志",
             OtherWay = "绕开这场战斗", BackToFight = "回到这场战斗",
             MaskShard = "面具碎片", SpoolFragment = "丝线卷轴碎片", Tool = "工具",
-            NothingLeft = "没有剩余可收集的物品", NothingInReach = "目前无法到达任何物品",
+            NothingLeft = "没有我能指给你的物品了",
+            NotAllListed = "可能还缺少一些没有已知房间的（商店、比赛、任务）", NothingInReach = "目前无法到达任何物品",
             OnlyMasks = "仅面具碎片", OnlySpools = "仅卷轴碎片", OnlyTools = "仅工具",
             Everything = "全部已列出的",
             OnlyFish = "仅鱼类", FishTitle = "鱼", FishCount = "{0} / {1}", FishMissingLead = "缺少：{0}",
