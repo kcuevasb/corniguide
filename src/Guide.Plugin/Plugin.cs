@@ -520,6 +520,17 @@ namespace Guide.Plugin
 
         private void LogCollectibles(object data)
         {
+            // How the game names the places and people of the pickups the guide cannot place yet.
+            try
+            {
+                play?.Add("game names (" + GameState.LanguageCode + "): "
+                    + GameState.TextWhereKey("SONGCLAVE|JUBILANA|WANDERING|SPRINTMASTER|PEBB|GRINDLE|MASK_SHARD|HEART_PIECE"));
+            }
+            catch (System.Exception failure)
+            {
+                play?.Add("game names: cannot read (" + failure.GetType().Name + ")");
+            }
+
             // Every quest the save knows, whole: wish board and other rewards hide collectibles.
             try { play?.Add("save quests: " + SaveDump.Fields(data, "^Quest", 70000)); }
             catch (System.Exception failure)

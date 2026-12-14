@@ -21,6 +21,24 @@ namespace Guide.Plugin
                 ? TeamCherry.Localization.Language.Get(key, sheet)
                 : null;
 
+        /// <summary>
+        /// The game's own text, in the language it is set to, of every entry whose key matches:
+        /// written as "sheet|key=text", to learn how the game names something.
+        /// </summary>
+        public static string TextWhereKey(string pattern, int most = 80)
+        {
+            var match = new System.Text.RegularExpressions.Regex(pattern, System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+            var found = new System.Collections.Generic.List<string>();
+            foreach (var sheet in TeamCherry.Localization.Language.GetSheets())
+                foreach (var key in TeamCherry.Localization.Language.GetKeys(sheet))
+                {
+                    if (!match.IsMatch(key) || found.Count >= most) continue;
+                    found.Add(sheet + "|" + key + "=" + GameText(sheet, key));
+                }
+
+            return string.Join("; ", found);
+        }
+
         /// <summary>Read-only look at a PlayerData member; null when there is no such member.</summary>
         public static object Read(string field)
         {
