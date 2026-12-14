@@ -121,6 +121,14 @@ public class FishTests
         Assert.Equal("Missing: Deep (2)", Texts.English.FishMissingByZone(count, 5, fish => fish.Zone));
     }
 
+    [Theory]
+    [InlineData("En aguas.<br>Su coraza.", "En aguas. Su coraza.")]
+    [InlineData("  Dos   espacios ", "Dos espacios")]
+    [InlineData("Sin marcas.", "Sin marcas.")]
+    [InlineData("", "")]
+    public void AHintLosesTheGamesLineBreakTags(string raw, string clean) =>
+        Assert.Equal(clean, FishList.CleanHint(raw));
+
     [Fact]
     public void TheSummaryNamesTheFirstFewMissingAndCountsTheRest()
     {

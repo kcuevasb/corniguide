@@ -179,7 +179,8 @@ namespace Guide.Plugin
         /// the game's language, or else the zone's name.
         /// </summary>
         private string RegionLabel(FishEntry fish) =>
-            (fish.HintKey != "" ? GameState.GameText(fish.HintSheet, fish.HintKey) : null) ?? ZoneName(fish.Zone);
+            FishList.CleanHint(fish.HintKey != "" ? GameState.GameText(fish.HintSheet, fish.HintKey) : null) is string hint && hint != ""
+                ? hint : ZoneName(fish.Zone);
 
         /// <summary>A zone's name in the game's own words when it is set to the guide's language.</summary>
         private string ZoneName(string zone) =>
@@ -197,7 +198,7 @@ namespace Guide.Plugin
             var held = GameState.HeldItems();
             var count = fish.Count(held.Contains, OwnsLure);
             fishTask = string.Format(Words.FishCount, count.Caught, count.Total);
-            fishPlace = count.Missing.Count == 0 ? Words.FishAll : Words.FishMissingByZone(count, 4, RegionLabel);
+            fishPlace = count.Missing.Count == 0 ? Words.FishAll : Words.FishMissingByZone(count, 2, RegionLabel);
         }
 
         /// <summary>Without the record the count of deaths just starts again.</summary>

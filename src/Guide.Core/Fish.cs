@@ -46,6 +46,12 @@ namespace Guide.Core
 
         public IReadOnlyList<FishEntry> Fish { get; }
 
+        private static readonly System.Text.RegularExpressions.Regex Tags =
+            new System.Text.RegularExpressions.Regex("<[^>]*>|\\s+");
+
+        /// <summary>A hint of the game as one plain line: its line-break tags become spaces.</summary>
+        public static string CleanHint(string text) => Tags.Replace(text ?? "", " ").Trim();
+
         private FishList(List<FishEntry> fish) => Fish = fish;
 
         public static FishList Load(string json)
