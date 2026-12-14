@@ -185,13 +185,20 @@ namespace Guide.Core
         }
 
         /// <summary>
-        /// Where to head on one axis: the middle of what the two areas share. Across a gap
-        /// between them, once past its middle, on towards the next area and never back.
+        /// Where to head on one axis: the middle of what the two areas share. Once past that
+        /// middle on the way to the next area, never back: within the shared stretch when
+        /// there is one, on towards the next area across a gap.
         /// </summary>
         private static double Onward(double hero, double low, double high, double next)
         {
             var middle = (low + high) / 2;
-            if (low <= high) return middle;
+            if (low <= high)
+            {
+                if (next > high && hero > middle) return Math.Min(hero, high);
+                if (next < low && hero < middle) return Math.Max(hero, low);
+                return middle;
+            }
+
             if (next > middle && hero > middle) return Math.Max(next, hero);
             if (next < middle && hero < middle) return Math.Min(next, hero);
             return middle;
