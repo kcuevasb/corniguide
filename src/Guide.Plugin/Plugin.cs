@@ -520,6 +520,13 @@ namespace Guide.Plugin
 
         private void LogCollectibles(object data)
         {
+            // Every quest the save knows, whole: wish board and other rewards hide collectibles.
+            try { play?.Add("save quests: " + SaveDump.Fields(data, "^Quest", 70000)); }
+            catch (System.Exception failure)
+            {
+                play?.Add("save quests: cannot read (" + failure.GetType().Name + ")");
+            }
+
             foreach (var topic in CollectibleTopics)
             {
                 try { play?.Add("save " + topic[0] + ": " + SaveDump.Fields(data, topic[1], 12000)); }

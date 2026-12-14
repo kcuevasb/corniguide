@@ -66,7 +66,7 @@ namespace Guide.Plugin
 
         private static void Write(StringBuilder text, object value, int depth)
         {
-            if (text.Length > 20000) return;
+            if (text.Length > 80000) return;
             if (value == null) { text.Append("null"); return; }
             var type = value.GetType();
             if (value is string || type.IsPrimitive || type.IsEnum) { text.Append(value); return; }
