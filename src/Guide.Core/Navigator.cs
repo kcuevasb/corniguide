@@ -30,6 +30,10 @@ namespace Guide.Core
         /// <summary>boss, bell, ability, lever or lock; null when there is nothing to do.</summary>
         public string Emblem;
 
+        /// <summary>What this plan was made from: the room, the goal and what was open and avoided then.</summary>
+        internal string Scene, Goal;
+        internal ISet<string> Have, Left;
+
         /// <summary>True when there is an exit or a spot to point at.</summary>
         public bool HasTarget => ExitScene != null || TargetX.HasValue;
     }
@@ -39,7 +43,7 @@ namespace Guide.Core
         public static Guidance Compute(Graph graph, ObjectiveList objectives, Func<string, object> read, int offset,
             string scene, double x, double y, string lastNode, ISet<string> markedDone, Texts texts = null,
             RouteCache routes = null, Func<string, bool> tough = null, ISet<string> avoid = null,
-            Collect collect = null)
+            Collect collect = null, Guidance previous = null)
         {
             texts = texts ?? Texts.Spanish;
             // Collecting replaces the story: the goal is picked below, once the position is known.
@@ -102,6 +106,12 @@ namespace Guide.Core
                 return guidance;
             }
 
+            route = Kept(graph, previous, route, scene, step.Node, have, left, to => From(guidance.Node, to, left)) ?? route;
+            guidance.Scene = scene;
+            guidance.Goal = step.Node;
+            guidance.Have = have;
+            guidance.Left = left;
+
             if (route.PendingEventId != null)
             {
                 guidance.PendingEventId = route.PendingEventId;
@@ -127,6 +137,26 @@ namespace Guide.Core
             guidance.ExitScene = route.NextExitScene;
             Aim(graph, route, x, y, guidance);
             return guidance;
+        }
+
+        /// <summary>
+        /// The way to what the last plan wanted done first, or null to go with the new plan. Two
+        /// plans about as long would otherwise swap with every step across a room, and the needle
+        /// with them. It holds only in the same room, with nothing changed, by the same exit.
+        /// </summary>
+        private static Route Kept(Graph graph, Guidance previous, Route route, string scene, string goal,
+            ISet<string> have, ISet<string> left, Func<string, Route> find)
+        {
+            if (previous?.PendingEventId == null || route.PendingEventId == null
+                || previous.PendingEventId == route.PendingEventId || previous.Scene != scene || previous.Goal != goal
+                || !previous.Have.SetEquals(have) || !previous.Left.SetEquals(left)) return null;
+            var same = find(graph.Events.First(e => e.Id == previous.PendingEventId).Node);
+            if (same == null || same.PendingEventId != null || same.NextExitScene != previous.ExitScene) return null;
+            return new Route
+            {
+                NextExitScene = same.NextExitScene, ExitNodeId = same.ExitNodeId,
+                PendingEventId = previous.PendingEventId, Path = same.Path
+            };
         }
 
         /// <summary>

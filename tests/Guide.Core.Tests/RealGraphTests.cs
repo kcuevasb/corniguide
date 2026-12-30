@@ -65,6 +65,60 @@ public class RealGraphTests
         Assert.Equal(left, graph.NodeAt("Greymoor_08", 120, 33, right, have));
     }
 
+    // From the player's log: in lower Mosshome two ways to Cling Grip are about as long, one by
+    // the Bone Bottom elevator and one through the Marrow, and every hop near the right exit
+    // picked the other one, turning the needle round.
+    private const string Elevator = "event:mapper/78a43552-af47-46b1-8640-9ff7987e0ba7";
+
+    private static Guidance InMosshome(ISet<string> done, double x, double y, Guidance previous, string scene = "Bone_11")
+    {
+        var steps = ObjectiveList.Load(File.ReadAllText(Path.Combine(DataFolder(), "objectives.json")));
+        var fields = new HashSet<string>(steps.Steps.TakeWhile(step => step.Id != "cling-grip")
+            .Where(step => step.Done?.Field != null).Select(step => step.Done.Field));
+        return Navigator.Compute(Load(), steps, field => fields.Contains(field) ? (object)true : null, 0,
+            scene, x, y, previous?.Node, done, previous: previous);
+    }
+
+    private static HashSet<string> MarrowDone() => new HashSet<string>
+    {
+        "event:mapper/000e80a3-01f6-489b-a94e-1c17082fa07f", // map shop lower platform
+        "event:mapper/0c3b8290-4a7a-4f73-8fb3-c42021e8f701", // chain platform
+        "event:mapper/36a6ad70-207b-4d6f-8d02-a15ddead23a3", // shaft door
+        "event:mapper/574d23bf-912a-4671-94f7-2ece83b31a0b", // jail pathway platform
+        "event:mapper/b8ddafea-d9a6-4f03-b2d5-d888577a481c", // entrance gauntlet
+        "event:mapper/f4772359-62b9-43df-aa68-6162da70fb50"  // Sherma's door
+    };
+
+    [Fact]
+    public void HoppingAboutARoomDoesNotSwapOnePlanForAnotherAsLong()
+    {
+        var done = MarrowDone();
+        var floor = InMosshome(done, 101, 4, null);
+        Assert.Equal(Elevator, floor.PendingEventId);
+        // Alone, the ledge by the right exit would choose the other way.
+        Assert.NotEqual(Elevator, InMosshome(done, 110, 10, null).PendingEventId);
+
+        var ledge = InMosshome(done, 110, 10, floor);
+        var back = InMosshome(done, 114, 4, ledge);
+
+        Assert.EndsWith("#lower-right-exit", ledge.Node);
+        Assert.Equal((Elevator, "Aspid_01"), (ledge.PendingEventId, ledge.ExitScene));
+        Assert.Equal((Elevator, "Aspid_01"), (back.PendingEventId, back.ExitScene));
+    }
+
+    [Fact]
+    public void ThePlanIsMadeAfreshOnceItIsDoneOrYouLeaveTheRoom()
+    {
+        var done = MarrowDone();
+        var floor = InMosshome(done, 101, 4, null);
+
+        var elsewhere = InMosshome(done, 0, 11, floor, "Bone_04");
+        Assert.Equal(InMosshome(done, 0, 11, null, "Bone_04").PendingEventId, elsewhere.PendingEventId);
+
+        done.Add(Elevator);
+        Assert.NotEqual(Elevator, InMosshome(done, 110, 10, floor).PendingEventId);
+    }
+
     [Fact]
     public void AgainstTheClosedArenaWallInTheMarrowYouAreStillOutside()
     {

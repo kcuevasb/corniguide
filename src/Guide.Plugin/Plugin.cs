@@ -580,7 +580,7 @@ namespace Guide.Plugin
                 cursor.Offset(objectives, GameState.Read),
                 scene, hero.x, hero.y, node, done, Words, routes,
                 fight => deaths.TooHard(Slot, fight), avoided,
-                Collecting());
+                Collecting(), guidance);
             // Names as the player reads them in the game.
             guidance.What = Named(guidance.What);
             guidance.Where = Named(guidance.Where);
