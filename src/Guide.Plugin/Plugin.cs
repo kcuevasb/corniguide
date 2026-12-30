@@ -110,12 +110,22 @@ namespace Guide.Plugin
             loading = Task.Run(() => Load(folder));
         }
 
+        /// <summary>How many reports of earlier sessions stay in the "reports" folder.</summary>
+        private const int KeptReports = 10;
+
         /// <summary>
         /// A fresh file each time the game starts, which the player may send in to help
         /// complete the map. It holds only what the guide saw and said.
         /// </summary>
         private PlayReport OpenReport(string path)
         {
+            // Failing to keep the old one must not cost the new one.
+            try { ReportHistory.Keep(path, KeptReports); }
+            catch (System.Exception failure) when (failure is IOException || failure is System.UnauthorizedAccessException)
+            {
+                Logger.LogWarning("Cannot keep the last play report: " + failure.Message);
+            }
+
             try
             {
                 var file = new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.Read);

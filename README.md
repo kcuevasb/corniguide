@@ -150,7 +150,7 @@ Play as usual, then send the report Shakraguide writes about your session. It sh
 4. **Find the report:** open `BepInEx`, then `plugins`, then `SilksongGuide`. The file is `shakraguide-report.log`.
 5. **Send it:** open a [game report](https://github.com/kcuevasb/corniguide/issues/new?template=game-report.yml), drag the file into the box and submit. You need a free GitHub account.
 
-The report is replaced each time the game starts, so send it before playing again.
+That file is always your last session. The 10 before it are kept in the `reports` folder beside it, named by the date and time each one ended.
 
 **What it holds:** the mod and game language, the rooms and positions you passed through, what the panel asked, what was read as done, your deaths at a pending fight and the keys `F7`, `F8`, `F9` and `F11`. No folder paths, user names or other mods. Nothing is sent unless you attach it yourself, and issues are public.
 
