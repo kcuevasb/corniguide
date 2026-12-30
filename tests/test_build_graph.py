@@ -6,7 +6,7 @@ import unittest
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
-from build_graph import convert, open_seen, resolve  # noqa: E402
+from build_graph import convert, move_fights, open_seen, resolve  # noqa: E402
 
 TOKENS = {
     "exact": {"capability:free": "always", "item:cling-grip": "clingGrip"},
@@ -158,6 +158,24 @@ class SeenWayTests(unittest.TestCase):
     def test_a_seen_way_the_map_no_longer_has_is_an_error(self):
         with self.assertRaises(ValueError):
             open_seen({"edges": []}, [{"from": "a", "to": "b"}])
+
+
+class MovedFightTests(unittest.TestCase):
+    FIGHT = {"event": "boss", "node": "arena", "way": {"from": "arena", "to": "beyond"}, "or": ["gone"]}
+
+    def test_the_fight_moves_and_closes_the_way_behind_it(self):
+        graph = {"nodes": [{"id": "arena"}], "events": [{"id": "boss", "node": "elsewhere"}],
+                 "edges": [{"from": "arena", "to": "beyond", "any": [["dash"]]},
+                           {"from": "beyond", "to": "arena", "any": [[]]}]}
+        for _ in range(2):  # Doing it again changes nothing.
+            move_fights(graph, [self.FIGHT])
+            self.assertEqual("arena", graph["events"][0]["node"])
+            self.assertEqual([["boss", "dash"], ["dash", "gone"]], graph["edges"][0]["any"])
+            self.assertEqual([[]], graph["edges"][1]["any"])
+
+    def test_a_fight_the_map_no_longer_has_is_an_error(self):
+        with self.assertRaises(ValueError):
+            move_fights({"nodes": [{"id": "arena"}], "events": [], "edges": []}, [self.FIGHT])
 
 
 class GeneratedGraphTests(unittest.TestCase):

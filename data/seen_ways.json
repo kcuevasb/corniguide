@@ -3,5 +3,10 @@
     "from": "deep-docks/is-this-still-deep-docks-east#ground",
     "to": "deep-docks/is-this-still-deep-docks-east#upper",
     "seen": "2026-12-03 play report: climbed with no ability, from (62, 56) up to the top"
+  },
+  {
+    "from": "greymoor/greymoor-entry-to-bellhart#top-section",
+    "to": "greymoor/greymoor-entry-to-bellhart#bottom-right-section",
+    "seen": "2026-12-30 play report: went down on every visit, from (134, 30) to (134, 25); the save has nothing to tell whether the airstream was cut"
   }
 ]

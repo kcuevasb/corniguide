@@ -119,6 +119,39 @@ public class RealGraphTests
         Assert.NotEqual(Elevator, InMosshome(done, 110, 10, floor).PendingEventId);
     }
 
+    private const string Moorwing = "event:mapper/4127289c-12aa-4bb2-84ca-ef581aa3941c";
+
+    // From the player's log: Moorwing beat them again and again in Greymoor_08 while the guide
+    // only spoke of a lever further on. The map had put the fight where it moves after the Citadel.
+    [Fact]
+    public void MoorwingIsAnnouncedInTheRoomWhereItIsFought()
+    {
+        var before = InMosshome(new HashSet<string>(), 58, 5, null, "Greymoor_08");
+        Assert.Equal(Moorwing, before.PendingEventId);
+        Assert.True(Navigator.FightHere(Load(), Moorwing, "Greymoor_08"));
+
+        var after = InMosshome(new HashSet<string> { Moorwing }, 58, 5, null, "Greymoor_08");
+        Assert.NotEqual(Moorwing, after.PendingEventId);
+        Assert.Equal("Belltown_06", after.ExitScene);
+    }
+
+    [Fact]
+    public void TheWayPastMoorwingIsFreeOnceTheCaravanTookItsPlace()
+    {
+        var caravan = new HashSet<string>(Load().Events.Where(e => e.Label == "flea caravan move to greymoor").Select(e => e.Id));
+        Assert.Single(caravan);
+        Assert.NotEqual(Moorwing, InMosshome(caravan, 58, 5, null, "Greymoor_08").PendingEventId);
+    }
+
+    [Fact]
+    public void GoingDownTheRightOfGreymoor08DoesNotWaitForTheAirstream()
+    {
+        // The player went down there on every visit while the guide still asked for it.
+        var above = InMosshome(new HashSet<string> { Moorwing }, 118, 31, null, "Greymoor_08");
+        Assert.EndsWith("#top-section", above.Node);
+        Assert.Equal("Belltown_06", above.ExitScene);
+    }
+
     [Fact]
     public void AgainstTheClosedArenaWallInTheMarrowYouAreStillOutside()
     {

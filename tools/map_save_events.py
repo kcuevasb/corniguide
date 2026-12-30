@@ -141,6 +141,9 @@ def main(dump_path):
     graph = json.loads((ROOT / "data" / "graph.json").read_text(encoding="utf-8"))
     rows = json.loads(pathlib.Path(dump_path).read_text(encoding="utf-8"))
     table = match(graph, rows)
+    # What the save marks with a flag of its own, not with an object in a room.
+    flags = json.loads((ROOT / "data" / "save_flags.json").read_text(encoding="utf-8"))
+    table.update({event: [["@flag", flag]] for event, flag in flags.items()})
     output = ROOT / "data" / "save_events.json"
     output.write_text(json.dumps(table, separators=(",", ":"), sort_keys=True), encoding="utf-8")
 

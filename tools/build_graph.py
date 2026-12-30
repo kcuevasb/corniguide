@@ -104,6 +104,30 @@ def open_seen(graph, ways):
             edge["any"] = [[]]
 
 
+def move_fights(graph, fights):
+    """Put a boss where the game first has it, closing the way behind it until it is beaten."""
+    nodes = {node["id"] for node in graph["nodes"]}
+    for fight in fights:
+        events = [e for e in graph["events"] if e["id"] == fight["event"]]
+        way = fight["way"]
+        edges = [e for e in graph["edges"] if e["from"] == way["from"] and e["to"] == way["to"]]
+        if not events or not edges or fight["node"] not in nodes:
+            raise ValueError(f"moved fight not in the map: {fight['event']}")
+        for event in events:
+            event["node"] = fight["node"]
+        # Beaten, or gone for another reason.
+        opens = [fight["event"], *fight.get("or", [])]
+        for edge in edges:
+            plain = [[token for token in clause if token not in opens] for clause in edge["any"]]
+            closed = []
+            for opener in opens:
+                for clause in plain:
+                    needed = sorted({*clause, opener})
+                    if needed not in closed:
+                        closed.append(needed)
+            edge["any"] = closed
+
+
 def unmapped(room_graph, tokens):
     counts = collections.Counter(
         token
@@ -124,6 +148,7 @@ def main(room_graph_path, map_logic_path):
     tokens = load(ROOT / "data" / "tokens.json")
     graph = convert(room_graph, load(map_logic_path), tokens)
     open_seen(graph, load(ROOT / "data" / "seen_ways.json"))
+    move_fights(graph, load(ROOT / "data" / "moved_fights.json"))
     output = ROOT / "data" / "graph.json"
     output.write_text(json.dumps(graph, separators=(",", ":")), encoding="utf-8")
     skipped = unmapped(room_graph, tokens)

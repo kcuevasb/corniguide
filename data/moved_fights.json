@@ -1,0 +1,14 @@
+[
+  {
+    "event": "event:mapper/4127289c-12aa-4bb2-84ca-ef581aa3941c",
+    "node": "greymoor/greymoor-entry-to-bellhart#bottom-left-section",
+    "way": {
+      "from": "greymoor/greymoor-entry-to-bellhart#bottom-left-section",
+      "to": "bellhart/bellhart-right-entrance#lower-level"
+    },
+    "or": [
+      "event:mapper/4bd95899-f90e-47f9-bc51-40ba084b1c1c"
+    ],
+    "seen": "2026-12-30 play report: Moorwing fought in Greymoor_08. The game moves it to Greymoor_05 only after the Citadel (PlayerData.VampireGnatBossInAltLoc), and the flea caravan takes its place"
+  }
+]

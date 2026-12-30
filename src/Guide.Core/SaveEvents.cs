@@ -7,10 +7,13 @@ namespace Guide.Core
 {
     /// <summary>
     /// Which objects the game remembers for each event of the map: levers pulled, walls
-    /// broken, fights won. Each object is a room name and its name there.
+    /// broken, fights won. Each object is a room name and its name there; the room "@flag"
+    /// stands for a field of the save itself, set, or at least a number ("field>=1").
     /// </summary>
     public sealed class SaveEvents
     {
+        public const string FlagScene = "@flag";
+
         private readonly Dictionary<string, List<List<string>>> table;
 
         private SaveEvents(Dictionary<string, List<List<string>>> table) => this.table = table;
@@ -31,9 +34,18 @@ namespace Guide.Core
         /// Events already done. Every object of an event has to be set: when in doubt the
         /// guide asks again rather than sending the player through a closed wall.
         /// </summary>
-        public ISet<string> Done(Func<string, string, bool> isSet) =>
+        public ISet<string> Done(Func<string, string, bool> isSet, Func<string, object> read = null) =>
             new HashSet<string>(table
-                .Where(pair => pair.Value.All(item => isSet(item[0], item[1])))
+                .Where(pair => pair.Value.All(item => item[0] == FlagScene
+                    ? read != null && Holds(item[1], read) : isSet(item[0], item[1])))
                 .Select(pair => pair.Key));
+
+        private static bool Holds(string flag, Func<string, object> read)
+        {
+            var parts = flag.Split(new[] { ">=" }, StringSplitOptions.None);
+            var value = read(parts[0]);
+            return parts.Length == 1 ? true.Equals(value)
+                : value != null && Convert.ToDouble(value) >= int.Parse(parts[1]);
+        }
     }
 }

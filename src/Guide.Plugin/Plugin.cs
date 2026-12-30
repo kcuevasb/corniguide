@@ -466,7 +466,7 @@ namespace Guide.Plugin
         {
             world.Look();
             done.Clear();
-            done.UnionWith(saveEvents.Done(world.IsSet));
+            done.UnionWith(saveEvents.Done(world.IsSet, GameState.Read));
             foreach (var id in done)
                 if (readDone.Add(id)) play?.Add("read as done: " + Describe(id));
             if (done.Count != savedCount)
