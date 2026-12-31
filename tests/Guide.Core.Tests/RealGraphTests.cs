@@ -156,12 +156,14 @@ public class RealGraphTests
     [Theory]
     [InlineData("weavenest atla power activation", "Weave_12", "weaver_lift_power_chamber")]
     [InlineData("reach bone bottom", "@flag", "visitedBoneBottom")]
-    public void WhatThePlayerAlreadyDidIsReadFromTheSave(string label, string scene, string name)
+    [InlineData("Savage Beastfly Boss Fight", "@flag", "defeatedBoneFlyerGiant")]
+    [InlineData("event:mapper/39f82c50-7dd7-4822-9716-b60617c2d4d2", "@flag", "ant04_battleCompleted")]
+    public void WhatThePlayerAlreadyDidIsReadFromTheSave(string labelOrId, string scene, string name)
     {
         var events = SaveEvents.Load(File.ReadAllText(Path.Combine(DataFolder(), "save_events.json")));
         var done = events.Done((room, item) => room == scene && item == name, field => scene == "@flag" && field == name);
 
-        Assert.Contains(Load().Events.Single(e => e.Label == label).Id, done);
+        Assert.Contains(Load().Events.Single(e => e.Label == labelOrId || e.Id == labelOrId).Id, done);
     }
 
     [Fact]

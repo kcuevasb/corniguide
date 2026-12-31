@@ -84,6 +84,8 @@ them up one by one. The menu should offer "story", "only masks", and later the o
   Opened for cling grip + cloak + dash. Deduced, not seen in play: check it in the next report.
 - Atla's power lever and having reached Bone Bottom are now read from the save.
 - On ledges the map has no way off, the guide goes on from the area that leads there.
+- Second report that day: two won fights in Hunter's March were still asked for. The one by the map shop
+  (`ant04_battleCompleted`) and the Chapel of the Beast boss (`defeatedBoneFlyerGiant`) have flags of their own.
 
 ## Fish (owner, 2026-12-12: "cuéntalos")
 
