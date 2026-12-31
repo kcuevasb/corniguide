@@ -123,8 +123,7 @@ BOUGHT = {
     "masks": [("mask:shop:Pebb", "PurchasedBonebottomHeartPiece", "bone-bottom/bone-bottom-town#ground-level")],
     "spools": [
         ("spool:shop:Grindle", "purchasedGrindleSpoolPiece", "blasted-steps/blasted-steps-grindle#upper-half"),
-        # The flag names the room, not where in it the fragment lies: the entrance stands for it.
-        ("spool:Greymoor_17", "tookGreymoor17Spool", "greymoor/greymoor-silver-shells-room#main-path"),
+        # Not tookGreymoor17Spool: the save has the flag, but Greymoor_17 holds no spool fragment.
     ],
 }
 

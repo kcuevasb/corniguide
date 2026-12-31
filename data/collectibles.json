@@ -285,17 +285,6 @@
    "y": 138.69
   },
   {
-   "id": "spool:Greymoor_17",
-   "node": "greymoor/greymoor-silver-shells-room#main-path",
-   "saved": [
-    [
-     "@flag",
-     "tookGreymoor17Spool"
-    ]
-   ],
-   "scene": "Greymoor_17"
-  },
-  {
    "id": "spool:Hang_03_top",
    "node": "high-halls/high-halls-shaft-top#spool",
    "saved": [

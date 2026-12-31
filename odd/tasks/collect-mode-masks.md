@@ -68,7 +68,9 @@ them up one by one. The menu should offer "story", "only masks", and later the o
 
 - The save keeps purchases and rewards as yes/no flags on PlayerData (`PurchasedBonebottomHeartPiece`,
   `purchasedGrindleSpoolPiece`, `tookGreymoor17Spool`, ...), saved as `["@flag", name]`.
-- Listed only where the map gives a reliable place: Pebb (mask), Grindle (spool), Greymoor_17 (spool).
+- Listed only where the map gives a reliable place: Pebb (mask), Grindle (spool).
+- Greymoor_17 (spool) was listed until 2026-12-31: the flag exists, but the room file holds no
+  "Silk Spool" object, so the guide sent the player to a fragment that is not there.
 - NOT listed, room unverified: `PurchasedBelltownShellFragment`, `PurchasedBelltownSpoolSegment`,
   `MerchantEnclaveShellFragment`, `MerchantEnclaveSpoolPiece`, `BoneBottomShellFrag1`, `pilgrimQuestSpoolCollected`.
 - Game says 20 mask shards and 18 spool fragments; listed 15 and 15 now.

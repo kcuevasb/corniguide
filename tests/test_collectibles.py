@@ -113,10 +113,18 @@ class BoughtTests(unittest.TestCase):
         self.assertEqual(1, len(masks_))
         self.assertEqual("bone-bottom/bone-bottom-town#ground-level", masks_[0]["node"])
         flags = {item["saved"][0][1] for item in found["spools"]}
-        self.assertEqual({"purchasedGrindleSpoolPiece", "tookGreymoor17Spool"}, flags)
+        self.assertEqual({"purchasedGrindleSpoolPiece"}, flags)
         for item in found["masks"] + found["spools"]:
             self.assertTrue(any(node["id"] == item["node"] and node["scene"] == item["scene"]
                                 for node in graph["nodes"]), item["id"])
+
+
+class NoPhantomTests(unittest.TestCase):
+    def test_the_shipped_list_has_no_spool_in_a_room_without_one(self):
+        # The save has a flag for Greymoor_17, but the room holds no spool fragment.
+        items = json.loads((ROOT / "data" / "collectibles.json").read_text(encoding="utf-8"))
+        self.assertNotIn("Greymoor_17", [item["scene"] for item in items["spools"]])
+        self.assertEqual(14, len(items["spools"]))
 
 
 class FinishedQuestTests(unittest.TestCase):
