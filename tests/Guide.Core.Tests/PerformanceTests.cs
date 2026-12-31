@@ -66,6 +66,34 @@ public class PerformanceTests
         Assert.True(allocated < 100_000, "allocated " + allocated);
     }
 
+    // Every shard left is a target of its own, but all start from where the player stands.
+    [Fact]
+    public void LookingForEveryCollectibleSearchesTheMapOnceAndNotOncePerItem()
+    {
+        var folder = AppContext.BaseDirectory;
+        while (!File.Exists(Path.Combine(folder, "data", "graph.json"))) folder = Path.GetDirectoryName(folder);
+        string Read(string name) => File.ReadAllText(Path.Combine(folder, "data", name));
+        var graph = Graph.Load(Read("graph.json"));
+        var steps = ObjectiveList.Load(Read("objectives.json"));
+        var collect = new Collect(Collectables.Load(Read("collectibles.json")), (scene, name) => false);
+        var routes = new RouteCache();
+        var start = graph.Node(steps.Steps[0].Node);
+        Guidance Compute() => Navigator.Compute(graph, steps, field => field == steps.Steps[0].Done.Field, 0,
+            start.Scene, start.X ?? 0, start.Y ?? 0, start.Id, new HashSet<string>(), routes: routes, collect: collect);
+        long Allocated()
+        {
+            var before = GC.GetAllocatedBytesForCurrentThread();
+            Compute();
+            return GC.GetAllocatedBytesForCurrentThread() - before;
+        }
+
+        var arriving = Allocated();
+        var standing = Allocated();
+
+        Assert.True(arriving < 10_000_000, "arriving allocated " + arriving);
+        Assert.True(standing < 300_000, "standing still allocated " + standing);
+    }
+
     [Fact]
     public void NamingAPhraseDoesNotRebuildEveryPattern()
     {

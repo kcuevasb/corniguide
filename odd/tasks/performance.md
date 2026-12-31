@@ -18,3 +18,11 @@ Naming both panel lines: 1.2 ms, 790 KB.
 - Naming the two panel lines: 1.2 ms and 790 KB down to 0.002 ms and 2 KB for the same phrases.
 - Tests failed first; core 151 pass. Plugin compiled, not deployed, not seen in game.
 - Review: medium risk, under budget (165 lines); no native review due.
+
+## Collect modes (2026-12-31)
+
+- Why: each item left is a target of its own, and every one searched the map again from the same place.
+  With 65 items, the 64 routes kept were also thrown away on every refresh in "Everything listed".
+- [x] P3 One search from the player's area shared by every target (`Reach`), kept for the last 16 questions
+- Routes checked identical to the previous version, from one area in five to every item and objective.
+- Measured on desktop .NET 8, not in game.
