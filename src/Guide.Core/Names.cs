@@ -20,6 +20,7 @@ namespace Guide.Core
             Last Judge|Journal|NAME_LAST_JUDGE
             Cogwork Dancers|Journal|NAME_CLOCKWORK_DANCER
             Grand Mother Silk|Journal|NAME_SILK_BOSS
+            Reaper|Titles|CHAPEL_REAPER_MAIN
             Silkspear|UI|INV_NAME_SKILL_THROW
             Swift Step|UI|INV_NAME_SKILL_SPRINT
             Drifter's Cloak|UI|INV_NAME_DRESS_BROLLY

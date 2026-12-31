@@ -130,6 +130,8 @@ In "Only masks" the panel says how many rooms are left to cross ("Mask shard · 
 
 A save already in a later act is not sent back to earlier fights or bells. Act 3 objectives only show once the save is in Act 3. How to unlock Act 3 and a 100 % route are not built yet.
 
+**Before Moorwing** the guide takes you to the Reaper Crest first, when the way to its chapel is open. Once you leave the chapel with the crest you respawn at its door, two rooms from the boss, until you rest at a bench. If the fight inside the chapel beats you again and again, the panel offers to skip it.
+
 **Known gaps**
 
 - No known route across one Blasted Steps ledge before the Last Judge.

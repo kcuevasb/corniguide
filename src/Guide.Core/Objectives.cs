@@ -79,6 +79,28 @@ namespace Guide.Core
         }
     }
 
+    /// <summary>
+    /// Something worth doing right before a fight, though nothing demands it: a place that
+    /// leaves the respawn point close by, for one. Its steps end once the last one is done.
+    /// </summary>
+    public sealed class Detour
+    {
+        /// <summary>The event of the map it goes before.</summary>
+        public string Before;
+
+        /// <summary>Area that has to be open already: this is no reason to open a way.</summary>
+        public string Door;
+
+        public List<Step> Steps;
+
+        /// <summary>
+        /// The first step not done; null when over, or when the save does not say. Nothing
+        /// depends on a detour, so in doubt there is none.
+        /// </summary>
+        public Step Current(Func<string, object> read) =>
+            false.Equals(read(Steps[Steps.Count - 1].Done.Field)) ? Steps.First(step => !step.IsMet(read)) : null;
+    }
+
     public sealed class ObjectiveList
     {
         /// <summary>Save fields that give each ability, or open each act, the graph asks for.</summary>
@@ -114,12 +136,19 @@ namespace Guide.Core
         {
 #pragma warning disable CS0649 // filled by the JSON deserializer
             public List<Step> Steps;
+            public List<Detour> Detours;
 #pragma warning restore CS0649
         }
 
         public IReadOnlyList<Step> Steps { get; }
 
-        private ObjectiveList(List<Step> steps) => Steps = steps;
+        public IReadOnlyList<Detour> Detours { get; }
+
+        private ObjectiveList(List<Step> steps, List<Detour> detours)
+        {
+            Steps = steps;
+            Detours = detours;
+        }
 
         public static ObjectiveList Load(string json)
         {
@@ -127,11 +156,15 @@ namespace Guide.Core
             try { data = JsonConvert.DeserializeObject<Data>(json); }
             catch (JsonException error) { throw new FormatException(error.Message, error); }
             if (data?.Steps == null || data.Steps.Count == 0) throw new FormatException("No steps.");
-            var broken = data.Steps.FirstOrDefault(step =>
+            var detours = data.Detours ?? new List<Detour>();
+            if (detours.Any(detour => detour?.Before == null || detour.Door == null || detour.Steps == null || detour.Steps.Count == 0))
+                throw new FormatException("Incomplete detour.");
+            var all = data.Steps.Concat(detours.SelectMany(detour => detour.Steps)).ToList();
+            var broken = all.FirstOrDefault(step =>
                 step == null || step.What == null || step.Node == null || step.Done?.Field == null || step.Done.Value == null && step.Done.AtLeast == null);
-            if (broken != null || data.Steps.Contains(null))
+            if (broken != null || all.Contains(null))
                 throw new FormatException("Incomplete step: " + broken?.Id);
-            return new ObjectiveList(data.Steps);
+            return new ObjectiveList(data.Steps, detours);
         }
 
         /// <summary>First unfinished step moved by the offset; null past the end.</summary>

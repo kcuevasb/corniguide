@@ -405,5 +405,37 @@
         "atLeast": 8
       }
     }
+  ],
+  "detours": [
+    {
+      "before": "event:mapper/4127289c-12aa-4bb2-84ca-ef581aa3941c",
+      "door": "greymoor/greymoor-chapel-entrance#room",
+      "steps": [
+        {
+          "id": "reaper-crest", "kind": "ability",
+          "what": "Consigue el Blasón de la Reaper",
+          "where": "Si el jefe te vence, reaparecerás cerca",
+          "en": { "what": "Get the Reaper Crest", "where": "If the boss beats you, you respawn nearby" },
+          "zh": { "what": "获得 Reaper 纹章", "where": "若败给首领，会在附近重生" },
+          "node": "greymoor/greymoor-chapel-of-the-reaper#upper-area",
+          "done": {
+            "field": "completedMemory_reaper",
+            "equals": true
+          }
+        },
+        {
+          "id": "reaper-door", "kind": "ability",
+          "what": "Sal de la capilla",
+          "where": "Reaparecerás en su puerta hasta que uses un banco",
+          "en": { "what": "Leave the chapel", "where": "You respawn at its door until you rest at a bench" },
+          "zh": { "what": "离开教堂", "where": "在长椅休息前，会在教堂门口重生" },
+          "node": "greymoor/greymoor-chapel-entrance#room",
+          "done": {
+            "field": "chapelClosed_reaper",
+            "equals": true
+          }
+        }
+      ]
+    }
   ]
 }

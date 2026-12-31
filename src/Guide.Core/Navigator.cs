@@ -119,23 +119,38 @@ namespace Guide.Core
                 return guidance;
             }
 
+            // Something worth doing before the fight ahead takes the goal's place for now.
+            var goal = step.Node;
+            var detour = Before(graph, objectives, read, guidance.Node, route, goal, have, left,
+                (to, without) => From(guidance.Node, to, without));
+            if (detour != null)
+            {
+                step = detour;
+                route = From(guidance.Node, step.Node, left);
+                guidance.What = step.WhatIn(texts);
+                guidance.Where = step.WhereIn(texts);
+                guidance.Emblem = step.Kind;
+                guidance.MarkX = guidance.MarkY = null;
+            }
+
             route = Kept(graph, previous, route, scene, step.Node, have, left, to => From(guidance.Node, to, left)) ?? route;
             guidance.Scene = scene;
             guidance.Goal = step.Node;
             guidance.Have = have;
             guidance.Left = left;
 
-            if (route.PendingEventId != null)
+            var pending = graph.Events.FirstOrDefault(e => e.Id == route.PendingEventId);
+            var here = pending != null && graph.Node(pending.Node)?.Scene == scene;
+            // On the way to a detour the panel keeps saying why to go: nothing else explains it.
+            if (pending != null && (detour == null || here))
             {
-                guidance.PendingEventId = route.PendingEventId;
-                var pending = graph.Events.First(e => e.Id == route.PendingEventId);
-                var here = graph.Node(pending.Node)?.Scene == scene;
+                guidance.PendingEventId = pending.Id;
                 guidance.What = string.Format(texts.Before, PendingText(pending.Kind, texts),
                     here ? texts.Here : InArea(pending.Node, texts));
                 guidance.Emblem = PendingEmblem(pending.Kind);
                 guidance.Where = string.Format(texts.Then, step.WhatIn(texts));
                 if (tough != null && IsFight(pending.Kind) && tough(pending.Id)
-                    && From(guidance.Node, step.Node, new HashSet<string>(left) { pending.Id }) != null)
+                    && From(guidance.Node, goal, new HashSet<string>(left) { pending.Id }) != null)
                     guidance.OfferEventId = pending.Id;
             }
 
@@ -150,6 +165,40 @@ namespace Guide.Core
             guidance.ExitScene = route.NextExitScene;
             Aim(graph, route, x, y, guidance);
             return guidance;
+        }
+
+        /// <summary>
+        /// The step to take before the fight the route leads to, or null for none. Only with an
+        /// open way to its door: a detour is no reason to open one, nor to climb out of the arena.
+        /// </summary>
+        private static Step Before(Graph graph, ObjectiveList objectives, Func<string, object> read, string node,
+            Route route, string goal, ISet<string> have, ISet<string> left, Func<string, ISet<string>, Route> find)
+        {
+            var room = graph.Node(node)?.Scene;
+            foreach (var detour in objectives.Detours)
+            {
+                if (have.Contains(detour.Before)) continue;
+                var step = detour.Current(read);
+                if (step == null) continue;
+
+                var ahead = route;
+                if (detour.Steps.Any(each => graph.Node(each.Node)?.Scene == room))
+                {
+                    // Already there: what this place itself asks for hides the fight ahead.
+                    var past = new HashSet<string>(have);
+                    past.UnionWith(graph.Events.Where(e => graph.Node(e.Node)?.Scene == room).Select(e => e.Id));
+                    ahead = Pathfinder.Find(graph, node, goal, past, left);
+                }
+                else
+                {
+                    var door = route.PendingEventId == detour.Before ? find(detour.Door, left) : null;
+                    if (door == null || door.PendingEventId != null) continue;
+                }
+
+                if (ahead?.PendingEventId == detour.Before && find(step.Node, left) != null) return step;
+            }
+
+            return null;
         }
 
         /// <summary>

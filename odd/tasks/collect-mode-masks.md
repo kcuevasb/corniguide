@@ -87,6 +87,16 @@ them up one by one. The menu should offer "story", "only masks", and later the o
 - Second report that day: two won fights in Hunter's March were still asked for. The one by the map shop
   (`ant04_battleCompleted`) and the Chapel of the Beast boss (`defeatedBoneFlyerGiant`) have flags of their own.
 
+## Reaper Crest before Moorwing (owner, 2026-12-31)
+
+- Leaving the chapel with the crest moves the respawn point to its door until a bench is used. Read in the
+  game's files (`chapel_door_control` in Greymoor_20b) and seen in the owner's report of 2026-12-30: each
+  death to Moorwing put them back at that door, two rooms from the fight.
+- `detours` in `data/objectives.json`: what to do before a given fight, and the area that must be open.
+- No detour once the boss is beaten or the caravan took its place, down in the arena with no open way back,
+  or when the save does not say whether the chapel is closed.
+- Not seen in play yet with the mod: check it in the next report of a save before Moorwing.
+
 ## Fish (owner, 2026-12-12: "cuéntalos")
 
 - The save keeps each fish caught as an inventory item "Reelbug <name>" (5 species, 7 fish seen in play).

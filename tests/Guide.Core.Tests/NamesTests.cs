@@ -8,6 +8,7 @@ public class NamesTests
         switch (sheet + ":" + key)
         {
             case "Journal:NAME_MOSSBONE_MOTHER": return "苔藓之母";
+            case "Titles:CHAPEL_REAPER_MAIN": return "Parca";
             case "Journal:NAME_LACE": return "蕾丝";
             case "Journal:NAME_LOST_LACE": return "遗失蕾丝";
             case "Journal:NAME_CLOCKWORK_DANCER": return "机枢舞者";
@@ -25,6 +26,7 @@ public class NamesTests
     [Theory]
     [InlineData("击败 Moss Mother", "击败苔藓之母")]
     [InlineData("The Marrow 钟殿", "髓骨洞窟钟殿")]
+    [InlineData("Consigue el Blasón de la Reaper", "Consigue el Blasón de la Parca")]
     [InlineData("Defeat Lace", "Defeat 蕾丝")]
     [InlineData("击败 Lost Lace", "击败遗失蕾丝")]
     [InlineData("击败 Cogwork Dancers", "击败机枢舞者")]
