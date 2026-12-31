@@ -376,6 +376,57 @@
    "y": 15.09
   },
   {
+   "id": "spool:gift:FleaCaravan",
+   "needs": [
+    [
+     "@flag",
+     "CaravanTroupeLocation>=2"
+    ]
+   ],
+   "node": "blasted-steps/last-judge-arena#room",
+   "saved": [
+    [
+     "@flag",
+     "MetCaravanTroupeLeaderJudge"
+    ]
+   ],
+   "scene": "Coral_Judge_Arena"
+  },
+  {
+   "id": "spool:gift:Sherma",
+   "needs": [
+    [
+     "@flag",
+     "shermaQuestActive"
+    ]
+   ],
+   "node": "whiteward/whiteward-sherma-gauntlet#room",
+   "saved": [
+    [
+     "@quest",
+     "Save Sherma"
+    ]
+   ],
+   "scene": "Ward_09"
+  },
+  {
+   "id": "spool:shop:Frey",
+   "needs": [
+    [
+     "@quest",
+     "Save Courier Short"
+    ]
+   ],
+   "node": "bellhart/belltown#lower-area",
+   "saved": [
+    [
+     "@flag",
+     "PurchasedBelltownSpoolSegment"
+    ]
+   ],
+   "scene": "Belltown"
+  },
+  {
    "id": "spool:shop:Grindle",
    "node": "blasted-steps/blasted-steps-grindle#upper-half",
    "saved": [
@@ -385,6 +436,23 @@
     ]
    ],
    "scene": "Coral_42"
+  },
+  {
+   "id": "spool:shop:Jubilana",
+   "needs": [
+    [
+     "@quest",
+     "Save City Merchant Bridge"
+    ]
+   ],
+   "node": "choral-chambers/songclave#base",
+   "saved": [
+    [
+     "@flag",
+     "MerchantEnclaveSpoolPiece"
+    ]
+   ],
+   "scene": "Song_Enclave"
   }
  ],
  "tools": [

@@ -1,4 +1,9 @@
 {
   "event:mapper/4127289c-12aa-4bb2-84ca-ef581aa3941c": "defeatedVampireGnatBoss",
-  "event:mapper/4bd95899-f90e-47f9-bc51-40ba084b1c1c": "CaravanTroupeLocation>=1"
+  "event:mapper/4bd95899-f90e-47f9-bc51-40ba084b1c1c": "CaravanTroupeLocation>=1",
+  "event:mapper/bfcd6eb8-0950-4eb2-aa56-b19687fe846d": "visitedBoneBottom",
+  "event:mapper/70fad4ac-ce80-4d88-b703-b3c687686ccf": [
+    "Weave_12",
+    "weaver_lift_power_chamber"
+  ]
 }

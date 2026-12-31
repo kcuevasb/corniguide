@@ -36,10 +36,32 @@ public class StrandedAreaTests
     }
 
     [Theory]
-    [InlineData(50, 15, null)]     // nowhere to have come from
-    [InlineData(300, 15, "floor")] // too far from it to still be there
+    [InlineData(300, 15, "floor")] // too far from it, and nothing leads there
     public void OtherwiseItSaysThereIsNoRoute(double x, double y, string lastNode) =>
         Assert.Null(At(x, y, lastNode).ExitScene);
+
+    // From the player's log: ledges the map lets you onto and never off again, where the panel
+    // said there was nothing within reach until they stepped off.
+    [Fact]
+    public void WhereTheMapHasNoWayOffItGuidesFromTheAreaThatLeadsThere()
+    {
+        var graph = Graph.Load(@"{
+          ""nodes"":[
+            {""id"":""far"",""scene"":""S"",""x"":10,""y"":5,""w"":10,""h"":10},
+            {""id"":""floor"",""scene"":""S"",""x"":50,""y"":5,""w"":20,""h"":10},
+            {""id"":""perch"",""scene"":""S"",""x"":50,""y"":40,""w"":10,""h"":10},
+            {""id"":""goal"",""scene"":""T""}],
+          ""edges"":[
+            {""from"":""far"",""to"":""perch"",""exitScene"":null,""any"":[[]]},
+            {""from"":""floor"",""to"":""perch"",""exitScene"":null,""any"":[[]]},
+            {""from"":""floor"",""to"":""goal"",""exitScene"":""T"",""any"":[[]]}],
+          ""events"":[]}");
+
+        var guidance = Navigator.Compute(graph, Objectives, field => false, 0, "S", 50, 40, "perch", new HashSet<string>());
+
+        Assert.Equal("floor", guidance.Node);
+        Assert.Equal("T", guidance.ExitScene);
+    }
 
     private static Graph Real()
     {

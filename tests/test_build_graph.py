@@ -155,6 +155,12 @@ class SeenWayTests(unittest.TestCase):
 
         self.assertEqual([[]], graph["edges"][0]["any"])
 
+    def test_a_way_may_open_with_what_the_player_has_by_then(self):
+        graph = {"edges": [{"from": "a", "to": "b", "exitScene": None, "any": [["doubleJump"]]}]}
+        for _ in range(2):  # Doing it again changes nothing.
+            open_seen(graph, [{"from": "a", "to": "b", "with": ["clingGrip", "dash"]}])
+            self.assertEqual([["doubleJump"], ["clingGrip", "dash"]], graph["edges"][0]["any"])
+
     def test_a_seen_way_the_map_no_longer_has_is_an_error(self):
         with self.assertRaises(ValueError):
             open_seen({"edges": []}, [{"from": "a", "to": "b"}])

@@ -95,13 +95,19 @@ def convert(room_graph, map_logic, tokens):
 
 
 def open_seen(graph, ways):
-    """Free the ways the source asks something for but the owner was seen to pass without it."""
+    """Free the ways the source asks something for but the owner was seen to pass without it.
+
+    One with a "with" list opens for a player who can do all of that, besides what the source asks.
+    """
     for way in ways:
         found = [e for e in graph["edges"] if e["from"] == way["from"] and e["to"] == way["to"]]
         if not found:
             raise ValueError(f"seen way not in the map: {way['from']} -> {way['to']}")
         for edge in found:
-            edge["any"] = [[]]
+            if "with" not in way:
+                edge["any"] = [[]]
+            elif way["with"] not in edge["any"]:
+                edge["any"].append(way["with"])
 
 
 def move_fights(graph, fights):

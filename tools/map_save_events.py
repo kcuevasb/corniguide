@@ -137,13 +137,18 @@ def distinct(table, kinds):
     return {event: keys for event, keys in table.items() if sound(event)}
 
 
+def by_hand(found):
+    """What was looked up one by one: a flag of the save, or [room, object]."""
+    return {event: [["@flag", where] if isinstance(where, str) else where] for event, where in found.items()}
+
+
 def main(dump_path):
     graph = json.loads((ROOT / "data" / "graph.json").read_text(encoding="utf-8"))
     rows = json.loads(pathlib.Path(dump_path).read_text(encoding="utf-8"))
     table = match(graph, rows)
-    # What the save marks with a flag of its own, not with an object in a room.
+    # What the save marks with a flag of its own, or with an object whose name says little.
     flags = json.loads((ROOT / "data" / "save_flags.json").read_text(encoding="utf-8"))
-    table.update({event: [["@flag", flag]] for event, flag in flags.items()})
+    table.update(by_hand(flags))
     output = ROOT / "data" / "save_events.json"
     output.write_text(json.dumps(table, separators=(",", ":"), sort_keys=True), encoding="utf-8")
 

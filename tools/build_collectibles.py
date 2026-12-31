@@ -123,6 +123,10 @@ BOUGHT = {
     "masks": [("mask:shop:Pebb", "PurchasedBonebottomHeartPiece", "bone-bottom/bone-bottom-town#ground-level")],
     "spools": [
         ("spool:shop:Grindle", "purchasedGrindleSpoolPiece", "blasted-steps/blasted-steps-grindle#upper-half"),
+        ("spool:shop:Frey", "PurchasedBelltownSpoolSegment", "bellhart/belltown#lower-area"),
+        ("spool:shop:Jubilana", "MerchantEnclaveSpoolPiece", "choral-chambers/songclave#base"),
+        # The caravan leader hands it over the first time they talk there.
+        ("spool:gift:FleaCaravan", "MetCaravanTroupeLeaderJudge", "blasted-steps/last-judge-arena#room"),
         # Not tookGreymoor17Spool: the save has the flag, but Greymoor_17 holds no spool fragment.
     ],
 }
@@ -133,6 +137,16 @@ BOUGHT = {
 # two shards short); the map names the room where it is run.
 QUEST_REWARDS = {
     "masks": [("mask:race:Sprintmaster", "Sprintmaster Race", "far-fields/sprintmaster-cave#the-race")],
+    "spools": [("spool:gift:Sherma", "Save Sherma", "whiteward/whiteward-sherma-gauntlet#room")],
+}
+
+# When the game starts to offer it, read from its shop lists, rooms and code. Until then the
+# guide does not send the player there.
+OFFERED = {
+    "spool:shop:Frey": [["@quest", "Save Courier Short"]],
+    "spool:shop:Jubilana": [["@quest", "Save City Merchant Bridge"]],
+    "spool:gift:FleaCaravan": [["@flag", "CaravanTroupeLocation>=2"]],  # CoralJudge
+    "spool:gift:Sherma": [["@flag", "shermaQuestActive"]],
 }
 
 
@@ -142,7 +156,8 @@ def bought(graph):
     for source, table in (("@flag", BOUGHT), ("@quest", QUEST_REWARDS)):
         for kind, entries in table.items():
             found.setdefault(kind, []).extend(
-                {"id": id_, "scene": nodes[node]["scene"], "node": node, "saved": [[source, name]]}
+                {"id": id_, "scene": nodes[node]["scene"], "node": node, "saved": [[source, name]],
+                 **({"needs": OFFERED[id_]} if id_ in OFFERED else {})}
                 for id_, name, node in entries)
     return found
 

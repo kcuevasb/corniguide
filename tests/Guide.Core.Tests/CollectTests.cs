@@ -225,6 +225,38 @@ public class CollectTests
         Assert.Empty(asked);
     }
 
+    private static Collectables ShopGood(string source = "@quest", string name = "Missing Courier") => Collectables.Load(
+        @"{""masks"":[],""spools"":[{""id"":""spool:shop"",""scene"":""B"",""node"":""r/near"",""saved"":[[""@flag"",""Bought""]],
+           ""needs"":[[""" + source + @""",""" + name + @"""]]}]}");
+
+    [Fact]
+    public void WhatIsNotOnOfferYetIsNotATargetButStillCountsAsMissing()
+    {
+        var waiting = Guide(ShopGood());
+        Assert.Equal(Texts.Spanish.NothingInReach, waiting.What);
+        Assert.Null(waiting.ExitScene);
+
+        Assert.Equal("B", Guide(ShopGood(), (scene, id) => id == "Missing Courier").ExitScene);
+        Assert.Equal(Texts.Spanish.NothingLeft, Guide(ShopGood(), (scene, id) => id == "Bought").What);
+        Assert.Equal((0, 1), new Collect(ShopGood(), (scene, id) => false).Counts()["spools"]);
+    }
+
+    [Fact]
+    public void AFlagCanAskForAtLeastANumber()
+    {
+        var at = 1;
+        var check = Collectables.Route((scene, id) => false, tool => false, flag => false,
+            read: field => field == "Caravan" ? (object)at : null);
+
+        Assert.False(check("@flag", "Caravan>=2"));
+        at = 2;
+        Assert.True(check("@flag", "Caravan>=2"));
+    }
+
+    [Fact]
+    public void ABrokenConditionIsRefused() => Assert.Throws<FormatException>(() => Collectables.Load(
+        @"{""masks"":[{""id"":""m"",""node"":""n"",""saved"":[[""A"",""B""]],""needs"":[[""@quest""]]}]}"));
+
     [Fact]
     public void ListsWithoutSomeKindsStillLoad()
     {

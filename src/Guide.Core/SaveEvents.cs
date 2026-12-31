@@ -40,7 +40,7 @@ namespace Guide.Core
                     ? read != null && Holds(item[1], read) : isSet(item[0], item[1])))
                 .Select(pair => pair.Key));
 
-        private static bool Holds(string flag, Func<string, object> read)
+        internal static bool Holds(string flag, Func<string, object> read)
         {
             var parts = flag.Split(new[] { ">=" }, StringSplitOptions.None);
             var value = read(parts[0]);

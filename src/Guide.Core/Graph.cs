@@ -80,6 +80,13 @@ namespace Guide.Core
 
         public IEnumerable<Edge> EdgesFrom(string nodeId) => bySource[nodeId];
 
+        /// <summary>Areas of the same room that lead straight into this one, the nearest first.</summary>
+        public IEnumerable<string> Before(string nodeId, double x, double y) =>
+            byScene[Node(nodeId)?.Scene ?? ""]
+                .Where(node => node.Id != nodeId && bySource[node.Id].Any(edge => edge.To == nodeId))
+                .OrderBy(node => node.X.HasValue && node.Y.HasValue ? node.DistanceTo(x, y) : double.MaxValue)
+                .Select(node => node.Id).ToList();
+
         /// <summary>
         /// Some floors lie on the line between two areas, with the player a hair below it,
         /// so look this far above the position first.

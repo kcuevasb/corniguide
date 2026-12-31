@@ -71,6 +71,19 @@ namespace Guide.Core
                     if (found != null) guidance.Node = lastNode;
                 }
 
+                // Some ledges have no way off in the map at all. The player got there from
+                // somewhere in this room, so guide from the nearest area that leads there.
+                if (found == null && !graph.EdgesFrom(guidance.Node).Any())
+                {
+                    foreach (var before in graph.Before(guidance.Node, x, y))
+                    {
+                        found = From(before, to, without);
+                        if (found == null) continue;
+                        guidance.Node = before;
+                        break;
+                    }
+                }
+
                 return found;
             }
 
@@ -262,6 +275,7 @@ namespace Guide.Core
             foreach (var shard in collect.Pending())
             {
                 pending = true;
+                if (!collect.IsOffered(shard)) continue;
                 var route = search(shard.Node, new HashSet<string>());
                 if (route == null) continue;
                 // Fewest rooms to cross first, as the panel says, then fewest areas; one that

@@ -4,7 +4,7 @@ import unittest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "tools"))
 
-from map_save_events import match  # noqa: E402
+from map_save_events import by_hand, match  # noqa: E402
 
 
 def graph(*events, area=True):
@@ -114,6 +114,10 @@ class MatchTest(unittest.TestCase):
     def test_an_act_three_lever_cannot_take_what_an_earlier_one_could_claim(self):
         # Neither earlier switch gets the lever, and the Act 3 one must not either.
         self.assertEqual({}, match(acts([], [], ["act3"], kind="switch"), [item("Bone Lever")]))
+
+    def test_what_was_looked_up_by_hand_is_a_flag_or_an_object_of_a_room(self):
+        self.assertEqual({"a": [["@flag", "visited"]], "b": [["Weave_12", "power"]]},
+                         by_hand({"a": "visited", "b": ["Weave_12", "power"]}))
 
     def test_objects_of_an_added_scene_belong_to_its_room(self):
         rows = [item("Battle Scene", bundle="bone_01_boss")]

@@ -113,10 +113,25 @@ class BoughtTests(unittest.TestCase):
         self.assertEqual(1, len(masks_))
         self.assertEqual("bone-bottom/bone-bottom-town#ground-level", masks_[0]["node"])
         flags = {item["saved"][0][1] for item in found["spools"]}
-        self.assertEqual({"purchasedGrindleSpoolPiece"}, flags)
+        self.assertEqual({"purchasedGrindleSpoolPiece", "PurchasedBelltownSpoolSegment", "MerchantEnclaveSpoolPiece",
+                          "MetCaravanTroupeLeaderJudge", "Save Sherma"}, flags)
         for item in found["masks"] + found["spools"]:
             self.assertTrue(any(node["id"] == item["node"] and node["scene"] == item["scene"]
                                 for node in graph["nodes"]), item["id"])
+
+
+class NotOnOfferYetTests(unittest.TestCase):
+    def test_what_is_only_offered_later_says_what_it_waits_for(self):
+        graph = json.loads((ROOT / "data" / "graph.json").read_text(encoding="utf-8"))
+        found = {item["id"]: item for item in bought(graph)["spools"]}
+
+        self.assertEqual({
+            "spool:shop:Frey": ("Belltown", [["@quest", "Save Courier Short"]]),
+            "spool:shop:Jubilana": ("Song_Enclave", [["@quest", "Save City Merchant Bridge"]]),
+            "spool:gift:FleaCaravan": ("Coral_Judge_Arena", [["@flag", "CaravanTroupeLocation>=2"]]),
+            "spool:gift:Sherma": ("Ward_09", [["@flag", "shermaQuestActive"]]),
+        }, {id_: (item["scene"], item["needs"]) for id_, item in found.items() if "needs" in item})
+        self.assertNotIn("needs", found["spool:shop:Grindle"])
 
 
 class NoPhantomTests(unittest.TestCase):
@@ -124,7 +139,7 @@ class NoPhantomTests(unittest.TestCase):
         # The save has a flag for Greymoor_17, but the room holds no spool fragment.
         items = json.loads((ROOT / "data" / "collectibles.json").read_text(encoding="utf-8"))
         self.assertNotIn("Greymoor_17", [item["scene"] for item in items["spools"]])
-        self.assertEqual(14, len(items["spools"]))
+        self.assertEqual(18, len(items["spools"]))
 
 
 class FinishedQuestTests(unittest.TestCase):

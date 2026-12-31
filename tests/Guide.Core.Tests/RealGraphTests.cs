@@ -152,6 +152,18 @@ public class RealGraphTests
         Assert.Equal("Belltown_06", above.ExitScene);
     }
 
+    // From the player's log: with the lever pulled, the guide went on asking for it.
+    [Theory]
+    [InlineData("weavenest atla power activation", "Weave_12", "weaver_lift_power_chamber")]
+    [InlineData("reach bone bottom", "@flag", "visitedBoneBottom")]
+    public void WhatThePlayerAlreadyDidIsReadFromTheSave(string label, string scene, string name)
+    {
+        var events = SaveEvents.Load(File.ReadAllText(Path.Combine(DataFolder(), "save_events.json")));
+        var done = events.Done((room, item) => room == scene && item == name, field => scene == "@flag" && field == name);
+
+        Assert.Contains(Load().Events.Single(e => e.Label == label).Id, done);
+    }
+
     [Fact]
     public void AgainstTheClosedArenaWallInTheMarrowYouAreStillOutside()
     {
@@ -189,8 +201,7 @@ public class RealGraphTests
             done.Add(step.Done.Field);
             from = step.Node;
         }
-        // Known gap: the graph only crosses one Blasted Steps ledge with later abilities.
-        Assert.Equal("last-judge", string.Join(", ", unreachable));
+        Assert.Empty(unreachable);
     }
 
     private static ObjectiveList Objectives() =>

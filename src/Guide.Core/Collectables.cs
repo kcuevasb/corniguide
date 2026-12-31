@@ -22,6 +22,15 @@ namespace Guide.Core
         /// <summary>Room name and object name the save remembers it by.</summary>
         public List<List<string>> Saved;
 
+        /// <summary>
+        /// What has to hold before the game offers it (a shop good, a reward), asked the same way
+        /// as <see cref="Saved"/>; null when it is there from the start.
+        /// </summary>
+        public List<List<string>> Needs;
+
+        public bool IsOffered(Func<string, string, bool> isSet) =>
+            Needs == null || Needs.All(item => isSet(item[0], item[1]));
+
         /// <summary>True when any one of the saved objects means it is taken; else all of them.</summary>
         public bool Any;
 
@@ -42,12 +51,13 @@ namespace Guide.Core
 
         /// <summary>
         /// One way to ask whether something is taken: tools by name, purchases and rewards by the
-        /// save's flag, the rest by room and object.
+        /// save's flag, or a number of the save's being at least so much ("field>=2"), the rest by
+        /// room and object.
         /// </summary>
         public static Func<string, string, bool> Route(Func<string, string, bool> isSet, Func<string, bool> ownsTool,
-            Func<string, bool> flag, Func<string, bool> questDone = null) =>
+            Func<string, bool> flag, Func<string, bool> questDone = null, Func<string, object> read = null) =>
             (scene, name) => scene == ToolScene ? ownsTool(name)
-                : scene == FlagScene ? flag(name)
+                : scene == FlagScene ? name.Contains(">=") ? read != null && SaveEvents.Holds(name, read) : flag(name)
                 : scene == QuestScene ? questDone != null && questDone(name)
                 : isSet(scene, name);
 
@@ -92,7 +102,8 @@ namespace Guide.Core
             {
                 var broken = list.FirstOrDefault(shard => shard == null || shard.Id == null || shard.Node == null
                     || shard.Saved == null || shard.Saved.Count == 0
-                    || shard.Saved.Any(item => item == null || item.Count != 2));
+                    || shard.Saved.Concat(shard.Needs ?? new List<List<string>>())
+                        .Any(item => item == null || item.Count != 2));
                 if (list.Contains(null) || broken != null)
                     throw new FormatException("Incomplete collectibles: " + kind + " " + broken?.Id);
                 foreach (var shard in list) shard.Kind = kind;
@@ -120,6 +131,9 @@ namespace Guide.Core
         /// <summary>What of the chosen kinds the save does not have yet.</summary>
         public IEnumerable<Shard> Pending() =>
             kinds.SelectMany(kind => items.Of(kind)).Where(shard => !shard.IsTaken(isSet));
+
+        /// <summary>False while the game does not offer it yet: still missing, but no place to go to.</summary>
+        public bool IsOffered(Shard shard) => shard.IsOffered(isSet);
 
         /// <summary>Taken and total for each kind, to leave a trace in the play report.</summary>
         public IDictionary<string, (int Taken, int Total)> Counts() =>

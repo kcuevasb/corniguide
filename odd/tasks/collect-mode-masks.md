@@ -71,9 +71,19 @@ them up one by one. The menu should offer "story", "only masks", and later the o
 - Listed only where the map gives a reliable place: Pebb (mask), Grindle (spool).
 - Greymoor_17 (spool) was listed until 2026-12-31: the flag exists, but the room file holds no
   "Silk Spool" object, so the guide sent the player to a fragment that is not there.
-- NOT listed, room unverified: `PurchasedBelltownShellFragment`, `PurchasedBelltownSpoolSegment`,
-  `MerchantEnclaveShellFragment`, `MerchantEnclaveSpoolPiece`, `BoneBottomShellFrag1`, `pilgrimQuestSpoolCollected`.
-- Game says 20 mask shards and 18 spool fragments; listed 15 and 15 now.
+- Added 2026-12-31, each with its room and its condition read from the game's files: Frey's and Jubilana's
+  shops, the flea caravan leader and Sherma. `needs` holds the condition: until it is met the item counts
+  as missing but is no target. The 18 spool fragments of the game are all listed.
+- NOT listed, room unverified: `PurchasedBelltownShellFragment`, `MerchantEnclaveShellFragment`,
+  `BoneBottomShellFrag1`, `pilgrimQuestSpoolCollected`.
+- Game says 20 mask shards and 18 spool fragments; listed 16 and 18 now.
+
+## From the play report of 2026-12-31
+
+- "No known route" to the Last Judge: one climb in Coral_02 asked for abilities found after the Citadel.
+  Opened for cling grip + cloak + dash. Deduced, not seen in play: check it in the next report.
+- Atla's power lever and having reached Bone Bottom are now read from the save.
+- On ledges the map has no way off, the guide goes on from the area that leads there.
 
 ## Fish (owner, 2026-12-12: "cuéntalos")
 
